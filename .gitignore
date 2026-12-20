@@ -1,0 +1,11 @@
+# Godot
+.godot/
+*.translation
+export/
+build/
+# Acceptance-test scratch folders (created by tests/acceptance/game/runner.gd)
+.acceptance-tmp/
+# Local game data when run from the project folder
+save/
+logs/
+*.log

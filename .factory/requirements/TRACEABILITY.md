@@ -1,0 +1,175 @@
+# Traceability: Mustangimaa v1 requirements → acceptance tests
+
+Requirements: `.factory/requirements/REQUIREMENTS.md` v1 (requirements_sha256 6968e533…cd04a, sign-off decision 968CBDD7).
+Tests: `projects/mustangimaa/tests/acceptance/` (locked by `tests/acceptance/.lock`). Contract for the developer:
+`tests/acceptance/README.md`.
+
+- **game/…** = GDScript, run headless: `godot --headless --path . -s res://tests/acceptance/game/runner.gd`
+- **static/…** = node:test, no packages: `node --test tests/acceptance/static/`
+- Paths below are relative to `tests/acceptance/`. Test names start with the requirement ID they cover.
+- 141 tests: 114 GDScript, 27 static (1 of them runs only in the release job with `MUSTANGIMAA_EXE`).
+
+## Functional requirements
+
+| Requirement | Test file :: test name | Notes |
+|---|---|---|
+| FR-001 / AC-1 | `game/suites/test_fr001_fr002_profiles.gd::FR-001 / AC-1: with no profiles the game opens profile creation directly` | |
+| FR-001 / AC-2 | `game/suites/test_fr001_fr002_profiles.gd::FR-001 / AC-2: start screen lists every profile with picture and name plus the New player button` | |
+| FR-001 / AC-3 | `game/suites/test_fr001_fr002_profiles.gd::FR-001 / AC-3: choosing a profile resumes in the stall with Tuisk selected and the same bars` | |
+| FR-001 / AC-4 | `game/suites/test_fr001_fr002_profiles.gd::FR-001 / AC-4: with 4 profiles there is no New player button and a spoken parent hint is shown` | Spoken = the hint has a voice file; when the UI plays it is MANUAL (UX review) |
+| FR-002 / AC-1 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-1: names of 1-20 letters, spaces or hyphens are accepted, others rejected kindly` | |
+| FR-002 / AC-2 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-2: a name that exists in another letter case is rejected with a message` | Message has a voice file |
+| FR-002 / AC-3 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-3: boy or girl and at least 8 faces; the chosen picture shows on the start screen` | Faces differing in skin and hair checked by data; look of faces MANUAL |
+| FR-002 / AC-4 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-4: five age groups, each with a picture` | |
+| FR-002 / AC-5 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-5: read-aloud defaults on for 3-6 and off for 7+` | |
+| FR-002 / AC-6 | `game/suites/test_fr001_fr002_profiles.gd::FR-002 / AC-6: confirming creates the profile file and starts on the home farm` | |
+| FR-003 / AC-1 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-003 / AC-1: with CAPITAL letters every game text is upper case, including Õ Ä Ö Ü Š Ž` | |
+| FR-003 / AC-2 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-003 / AC-2: with small print letters texts keep normal case in the print font` | |
+| FR-003 / AC-3 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-003 / AC-3: with joined-up letters the handwriting font has every character of every game text` | |
+| FR-003 / AC-4 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-003 / AC-4: a parent's letter-case change applies at once and is saved in the profile` | |
+| FR-004 / AC-1 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-004 / AC-1: arrow keys, WASD and the gamepad are mapped to movement` | PARTIAL: input mapping automated; character movement and third-person camera follow are MANUAL (3D scene, playtest in UX review) |
+| FR-004 / AC-2 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-004 / AC-2: ages 3-6 reach any place from the Where shall we go menu without steering` | Logic arrival automated; the walk in 3D is MANUAL |
+| FR-004 / AC-3 | MANUAL | Collision with buildings and fences and not falling out of the world are 3D physics in the scenes, not in the logic layer; checked by a playtest walk along every fence and building in the UX review |
+| FR-005 / AC-1 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-005 / AC-1: a new profile has a pony and a horse in their own stalls and is asked to name both` | |
+| FR-005 / AC-2 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-005 / AC-2: horse names follow the profile-name rules and show on the stall sign` | |
+| FR-005 / AC-3 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-005 / AC-3: at least 6 real coat colours with Estonian names and voice` | PARTIAL: the colour shown on the 3D model is MANUAL (UI review) |
+| FR-005 / AC-4 | `game/suites/test_fr003_fr005_letters_farm_horses.gd::FR-005 / AC-4: horse name and colour are the same after quitting and resuming` | |
+| FR-006 / AC-1 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-1: five bars, each with its own picture so they are told apart without colour` | Placement in the screen corner MANUAL (UI review) |
+| FR-006 / AC-2 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-2: from full bars no bar falls below 25 in 20 minutes without care` | |
+| FR-006 / AC-3 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-3: riding drains energy and cleanliness faster than standing in the stall` | |
+| FR-006 / AC-4 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-4: bars do not fall while the game is closed` | |
+| FR-006 / AC-5 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-5: a bar under 25 makes the horse signal within 5 s and its picture blink at most once a second` | Neigh/snort animation and looking at the trough MANUAL |
+| FR-006 / AC-6 | `game/suites/test_fr006_fr008_bars_care.gd::FR-006 / AC-6: mood falls when another bar is under 25 and does not fall when all are over 50` | |
+| FR-007 / AC-1 | `game/suites/test_fr006_fr008_bars_care.gd::FR-007 / AC-1: brushing from 40 raises cleanliness by at least 20, never over 100, and the horse is content` | Contentment = event; the head-down animation is MANUAL |
+| FR-007 / AC-2 | `game/suites/test_fr006_fr008_bars_care.gd::FR-007 / AC-2: combing mane and tail raises cleanliness and mood` | |
+| FR-007 / AC-3 | `game/suites/test_fr006_fr008_bars_care.gd::FR-007 / AC-3: cleaning all four hooves raises cleanliness` | |
+| FR-007 / AC-4 | `game/suites/test_fr006_fr008_bars_care.gd::FR-007 / AC-4: filling the water bucket raises thirst bar by at least 40` | |
+| FR-007 / AC-5 | `game/suites/test_fr006_fr008_bars_care.gd::FR-007 / AC-5: for ages 3-6 every stroke over the horse moves the care action forward` | |
+| FR-008 / AC-1 | `game/suites/test_fr006_fr008_bars_care.gd::FR-008 / AC-1: hay or oats raise the food bar by at least 30` | |
+| FR-008 / AC-2 | `game/suites/test_fr006_fr008_bars_care.gd::FR-008 / AC-2: each treat raises mood and the horse shows joy` | |
+| FR-008 / AC-3 | `game/suites/test_fr006_fr008_bars_care.gd::FR-008 / AC-3: a fourth treat within 10 minutes gives a tummy ache, a kind message and no riding` | |
+| FR-008 / AC-4 | `game/suites/test_fr006_fr008_bars_care.gd::FR-008 / AC-4: after 3 minutes the horse is well again and no bar is lowered for good` | |
+| FR-009 / AC-1 | `game/suites/test_fr009_fr012_math.gd::FR-009 / AC-1: the gate shows (and with read-aloud speaks) a task from the profile's current stage` | |
+| FR-009 / AC-2 | `game/suites/test_fr009_fr012_math.gd::FR-009 / AC-2: a right answer opens the gate with spoken praise and the horse may go on` | |
+| FR-009 / AC-3 | `game/suites/test_fr009_fr012_math.gd::FR-009 / AC-3: the task has no time limit` | |
+| FR-009 / AC-4 | `game/suites/test_fr009_fr012_math.gd::FR-009 / AC-4: ages 3-6 pick from three pictures; ages 7+ type the number or pick from four` | |
+| FR-010 / AC-1 | `game/suites/test_fr009_fr012_math.gd::FR-010 / AC-1: 1000 tasks per stage stay inside the stage and have exactly one right choice` | All 29 stages, task kinds per README |
+| FR-010 / AC-2 | `game/suites/test_fr009_fr012_math.gd::FR-010 / AC-2: two tasks in a row are never exactly the same` | |
+| FR-010 / AC-3 | `game/suites/test_fr009_fr012_math.gd::FR-010 / AC-3: tasks for ages 3-6 show as many pictures as the numbers and can be solved without reading` | |
+| FR-010 / AC-4 | `game/suites/test_fr009_fr012_math.gd::FR-010 / AC-4: a new profile's first task is from stage 1 of its age group` | |
+| FR-011 / AC-1 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-1: after 2 hours on a stage with at least half right, the next task is from the next stage` | |
+| FR-011 / AC-2 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-2: 9 of the last 10 right (10+ solved) moves up at once, whatever the time` | |
+| FR-011 / AC-3 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-3: under half right at 2 hours: no move up and a picture hint until half are right again` | |
+| FR-011 / AC-4 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-4: on the last stage the stage stays and tasks mix all stages of the group` | |
+| FR-011 / AC-5 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-5: the stage never goes down by itself` | Parent change of age group: FR-026 / AC-1 |
+| FR-011 / AC-6 | `game/suites/test_fr009_fr012_math.gd::FR-011 / AC-6: stage, time on stage and the last 10 results are saved` | |
+| FR-012 / AC-1 | `game/suites/test_fr009_fr012_math.gd::FR-012 / AC-1: a first wrong answer takes nothing away, is not called wrong, gives a kind hint and a retry` | No red marking: MANUAL (UI review) |
+| FR-012 / AC-2 | `game/suites/test_fr009_fr012_math.gd::FR-012 / AC-2: after the third wrong answer the solution is shown step by step and the shown answer opens the gate` | |
+| FR-013 / AC-1 | `game/suites/test_fr013_fr017_riding.gd::FR-013 / AC-1: the rider wears a helmet; the first time a voice explains why` | Helmet model on the head MANUAL |
+| FR-013 / AC-2 | `game/suites/test_fr013_fr017_riding.gd::FR-013 / AC-2: ages 7+ speed up one gait, slow down, stop and turn with the arrows and the reins move` | Rein animation MANUAL; rein state automated |
+| FR-013 / AC-3 | `game/suites/test_fr013_fr017_riding.gd::FR-013 / AC-3: ages 3-6 the horse goes along the course by itself and never leaves it` | |
+| FR-013 / AC-4 | `game/suites/test_fr013_fr017_riding.gd::FR-013 / AC-4: a horse with tummy ache or energy under 10 does not let the rider on and the game says why` | |
+| FR-013 / AC-5 | `game/suites/test_fr013_fr017_riding.gd::FR-013 / AC-5: the pony rides and jumps like the horse` | |
+| FR-014 / AC-1 | `game/suites/test_fr013_fr017_riding.gd::FR-014 / AC-1: a jump inside the window is clean (windows 0.60/0.60/0.35/0.25/0.18 s)` | |
+| FR-014 / AC-2 | `game/suites/test_fr013_fr017_riding.gd::FR-014 / AC-2: a jump before or after the window knocks the rail down, one fault, nobody falls` | |
+| FR-014 / AC-3 | `game/suites/test_fr013_fr017_riding.gd::FR-014 / AC-3: no jump: the horse stops, one fault, the game says Vajuta hüpet and the horse tries again` | |
+| FR-014 / AC-4 | `game/suites/test_fr013_fr017_riding.gd::FR-014 / AC-4: the obstacle glows in the window for ages 3-9 and never for 10+` | Glow state automated; the visual glow MANUAL |
+| FR-014 (keys) | `game/suites/test_nfr_sec_runtime.gd::NFR-003: every menu works with keyboard only and with gamepad only (ui actions mapped)` | Also checks jump = Space / gamepad A |
+| FR-015 (courses) | `game/suites/test_fr013_fr017_riding.gd::FR-015: two courses: Ponirada 4 low bars 30-40 cm, Niidurada 6 obstacles 50-60 cm with one turn` | |
+| FR-015 / AC-1 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-1: crossing the finish shows time with one decimal, faults, stars and spoken praise` | |
+| FR-015 / AC-2 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-2: time star at or under the target time for 7+, always for 3-6` | |
+| FR-015 / AC-3 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-3: clean star only with no faults` | |
+| FR-015 / AC-4 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-4: mood star when mood is at least 50 at the finish` | |
+| FR-015 / AC-5 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-5: a better result (more stars, then faster) is saved as the horse's best on that course` | |
+| FR-015 / AC-6 | `game/suites/test_fr013_fr017_riding.gd::FR-015 / AC-6: ending a ride from the Esc menu gives no result and no penalty` | |
+| FR-016 / AC-1 | `game/suites/test_fr013_fr017_riding.gd::FR-016 / AC-1: three stars on Ponirada opens Niidurada with a spoken message` | |
+| FR-016 / AC-2 | `game/suites/test_fr013_fr017_riding.gd::FR-016 / AC-2: Niidurada opens after 5 finished Ponirada rides even without three stars` | |
+| FR-017 / AC-1 | `game/suites/test_fr013_fr017_riding.gd::FR-017 / AC-1: the first finished ride on a course gives its rosette` | |
+| FR-017 / AC-2 | `game/suites/test_fr013_fr017_riding.gd::FR-017 / AC-2: 1, 2 or 3 stars give the bronze, silver or gold medal of the course once` | |
+| FR-017 / AC-3 | `game/suites/test_fr013_fr017_riding.gd::FR-017 / AC-3: gold on both courses gives the cup` | |
+| FR-017 / AC-4 | `game/suites/test_fr013_fr017_riding.gd::FR-017 / AC-4: awards are in the trophy cabinet with the course name, read aloud` | Cabinet 3D display MANUAL |
+| FR-018 / AC-1 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-018 / AC-1: care, right answers, clean jumps and finished rides get spoken praise, at least 5 different lines` | Happy animation MANUAL |
+| FR-018 / AC-2 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-018 / AC-2: mistakes are never called wrong and there is no game over`<br>`static/content.test.mjs::FR-018 / AC-2: no text calls a mistake wrong, and there is no losing or game over` | No red colour or harsh sound: MANUAL (UX/UI review) |
+| FR-018 / AC-3 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-018 / AC-3: first-time voice explanations for care, gate and riding, at most 15 s, skippable, only once` | Picture support MANUAL |
+| FR-019 / AC-1 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-019 / AC-1: with read-aloud on new texts are spoken automatically; with it off they are not` | |
+| FR-019 / AC-2 | MANUAL | Reading a button's name on keyboard/gamepad focus or 0.5 s mouse hover is UI-control behaviour in the scenes, which the logic layer cannot observe headless; checked in the UX review with keyboard, gamepad and mouse on every menu |
+| FR-019 / AC-3 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-019 / AC-3: the speaker button reads a text aloud even with read-aloud off` | |
+| FR-019 / AC-4 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-019 / AC-4: every spoken part of generated tasks has an Estonian voice file`<br>`static/content.test.mjs::FR-019 / AC-4: every text and every number 0-1000 has an Estonian voice file; a missing one fails the build` | |
+| FR-019 / AC-5 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-019 / AC-5: a new text interrupts the one being read, voices never overlap` | |
+| FR-020 / AC-1 | MANUAL | Hoof sound per surface and its tempo per gait are audio presentation in the 3D scenes; no headless observable without dictating the audio design; checked by listening in the UX review (grass, sand, wood × walk, trot, canter) |
+| FR-020 / AC-2 | MANUAL | Smooth music and ambience cross-fade between places is audio presentation; checked by listening in the UX review |
+| FR-020 / AC-3 | MANUAL | Neigh/snort sounds for content, nervous and signalling horse; the signal itself is automated in FR-006 / AC-5, the sound is checked by listening |
+| FR-020 / AC-4 | `game/suites/test_fr018_fr020_voice_sound.gd::FR-020 / AC-4: music, sound and voice volume 0-100 apply at once and are saved` | |
+| FR-021 / AC-1 | `game/suites/test_fr021_fr024_saves.gd::FR-021 / AC-1: care, a solved task, a finished ride, a horse name and a settings change are on disk within 2 s` | |
+| FR-021 / AC-2 | `game/suites/test_fr021_fr024_saves.gd::FR-021 / AC-2: closing the window saves the profile first` | Window X and Alt+F4 must call the same quit path (MANUAL check in UX review) |
+| FR-021 / AC-3 | `game/suites/test_fr021_fr024_saves.gd::FR-021 / AC-3: an interrupted save leaves a whole old or new profile; the old one is kept as backup` | PARTIAL: interrupted writes simulated with half files; killing the real process mid-save is MANUAL (release check: Task Manager kill during autosave) |
+| FR-021 / AC-4 | `game/suites/test_fr021_fr024_saves.gd::FR-021 / AC-4: everything saved is the same after loading` | |
+| FR-022 / AC-1 | `game/suites/test_fr021_fr024_saves.gd::FR-022 / AC-1: each profile is its own file in the save folder next to the exe` | |
+| FR-022 / AC-2 | `game/suites/test_fr021_fr024_saves.gd::FR-022 / AC-2: when the exe folder is read-only saves go to Documents/Mustangimaa/save without errors` | Real read-only USB stick / Program Files: MANUAL release check |
+| FR-022 / AC-3 | `game/suites/test_fr021_fr024_saves.gd::FR-022 / AC-3: parent settings show the full save folder path` | |
+| FR-023 / AC-1 | `game/suites/test_fr021_fr024_saves.gd::FR-023 / AC-1: a copied game folder shows all profiles with the same progress` | Second physical PC: MANUAL release check |
+| FR-023 / AC-2 | `game/suites/test_fr021_fr024_saves.gd::FR-023 / AC-2: a profile file from another PC appears next to the existing ones` | |
+| FR-023 / AC-3 | `game/suites/test_fr021_fr024_saves.gd::FR-023 / AC-3: with more than 4 files the 4 last played show and no file is changed` | |
+| FR-024 / AC-1 | `game/suites/test_fr021_fr024_saves.gd::FR-024 / AC-1: a corrupt profile file does not crash the game and the backup is used` | |
+| FR-024 / AC-2 | `game/suites/test_fr021_fr024_saves.gd::FR-024 / AC-2: with the backup also broken the profile shows a message, the file becomes .rikutud and others work` | |
+| FR-025 / AC-1 | `game/suites/test_fr025_fr029_parent.gd::FR-025 / AC-1: the gear opens a multiplication a × b with a, b in 6-9, typed in, never read aloud` | |
+| FR-025 / AC-2 | `game/suites/test_fr025_fr029_parent.gd::FR-025 / AC-2: the right answer opens settings; a wrong one returns to where the player was and the next gate has a new task` | |
+| FR-026 / AC-1 | `game/suites/test_fr025_fr029_parent.gd::FR-026 / AC-1: changing the age group saves it and restarts math at stage 1; horses, awards and courses stay` | |
+| FR-026 / AC-2 | `game/suites/test_fr025_fr029_parent.gd::FR-026 / AC-2: letter case and read-aloud changes apply at once and are saved in the profile` | |
+| FR-026 / AC-3 | `game/suites/test_fr025_fr029_parent.gd::FR-026 / AC-3: graphics quality and full screen apply without restart and are saved for the computer` | PARTIAL: the visible rendering change is MANUAL (UI review) |
+| FR-026 / AC-4 | `game/suites/test_fr025_fr029_parent.gd::FR-026 / AC-4: deleting a profile needs a second confirmation and removes its file and backup` | |
+| FR-026 / AC-5 | `game/suites/test_fr025_fr029_parent.gd::FR-026 / AC-5: on first start the graphics quality is medium` | |
+| FR-027 / AC-1 | `game/suites/test_fr025_fr029_parent.gd::FR-027 / AC-1: reminder options off, 15, 30, 45, 60 minutes; off by default` | |
+| FR-027 / AC-2 | `game/suites/test_fr025_fr029_parent.gd::FR-027 / AC-2: after 30 minutes the horse says it wants to rest, the game saves, offers End game, going on needs the parent gate` | |
+| FR-028 / AC-1 | `game/suites/test_fr025_fr029_parent.gd::FR-028 / AC-1: math progress shows age group, stage and its name, tasks solved, last-20 percent and play time per profile` | |
+| FR-029 / AC-1 | `game/suites/test_fr025_fr029_parent.gd::FR-029 / AC-1: Esc or the gamepad menu pauses (bars and play time stop) with Continue, Switch player and Exit, each with a picture` | |
+| FR-029 / AC-2 | `game/suites/test_fr025_fr029_parent.gd::FR-029 / AC-2: Switch player and Exit save the profile and open the start screen or close the game` | |
+
+## Non-functional requirements
+
+| Requirement | Test file :: test name | Notes |
+|---|---|---|
+| NFR-001 | `static/supply-chain.test.mjs::NFR-001: every GitHub action is pinned to a full commit SHA`<br>`static/supply-chain.test.mjs::NFR-001 / NFR-005: CI uses one exact Godot version (x.y[.z]-stable) everywhere`<br>`static/supply-chain.test.mjs::NFR-001: Renovate updates Godot and actions automatically, waiting 3 days for new versions`<br>`static/supply-chain.test.mjs::NFR-001: CI runs on every push and pull request and publishes releases without manual steps`<br>`static/supply-chain.test.mjs::NFR-001: every CI job finishes within one hour (timeout-minutes <= 60)` | PARTIAL: the end-to-end "patch released in under 1 hour" is measured on the first real release run (MANUAL, release check) |
+| NFR-002 | `static/supply-chain.test.mjs::NFR-002: no runtime addons or GDExtensions; at most 15 direct dependencies` | ADR justification of dev tools: architecture review |
+| NFR-003 | `game/suites/test_nfr_sec_runtime.gd::NFR-003: every menu works with keyboard only and with gamepad only (ui actions mapped)`; also FR-006 / AC-5 (blink ≤ 1/s), FR-009 / AC-3 (no time limit), FR-029 / AC-1 (menu pictures), FR-019 tests | PARTIAL: contrast 4.5:1 / 3:1, visible focus, 48 × 48 px buttons and 24 px text at 1920 × 1080, mouse-only use are MANUAL (UX and UI review with a checklist; pixels and colours live in the scenes/theme) |
+| NFR-004 | `static/security.test.mjs::NFR-004: no telemetry, update check or crash-report endpoints in code or settings`; also SEC-002 tests and `NFR-006: with a writable game folder nothing is written outside it` | |
+| NFR-005 | `static/supply-chain.test.mjs::NFR-001 / NFR-005: CI uses one exact Godot version (x.y[.z]-stable) everywhere`<br>`static/supply-chain.test.mjs::NFR-005: GDScript only (no C#/.NET); RUNBOOK has the Godot end-of-life and Windows 10 plan` | "Latest stable at start" checked by the architecture review |
+| NFR-006 | `game/suites/test_fr021_fr024_saves.gd::NFR-006: with a writable game folder nothing is written outside it`<br>`static/security.test.mjs::SEC-004 / NFR-006: Godot file logging is off or kept out of user:// (no logs in %APPDATA%)`<br>`static/supply-chain.test.mjs::NFR-006 / NFR-009: export preset is one Windows x86_64 exe with the data embedded; no other platforms` | PARTIAL: no installer, admin rights or registry entries, nothing in %APPDATA%/%LOCALAPPDATA% (incl. Godot shader cache), runs from a USB stick: MANUAL release check on a clean Windows PC |
+| NFR-007 | `static/supply-chain.test.mjs::NFR-007: the exe is at most 800 MB (release job sets MUSTANGIMAA_EXE)`<br>`static/supply-chain.test.mjs::NFR-007: the release workflow runs the size check on the built exe` | First test is skipped locally; it runs in the release job |
+| NFR-008 | MANUAL | Frame rate on the minimum PC (4 cores, 8 GB, Iris Xe, low quality, 1080p, ≥ 30 fps while riding) and ≤ 15 s to the start screen need that hardware; the requirement itself says the benchmark scene is checked on the reference PC before release |
+| NFR-009 | `static/supply-chain.test.mjs::NFR-006 / NFR-009: export preset is one Windows x86_64 exe with the data embedded; no other platforms` | Smoke test on Windows 11 and Windows 10 22H2: MANUAL release check |
+| NFR-010 | `static/content.test.mjs::NFR-010: all texts are in one Estonian translation file registered in project.godot`<br>`static/content.test.mjs::NFR-010: scene texts are translation keys, not hard-coded Estonian` | |
+| NFR-011 | `static/content.test.mjs::NFR-011: every asset file has a source, an allowed licence and an author in assets/ASSETS.csv`<br>`static/content.test.mjs::NFR-011: LITSENTSID.txt names every asset author and licence` | Shipping LITSENTSID.txt: in the NFR-012 release test |
+| NFR-012 | `static/supply-chain.test.mjs::NFR-012 / SEC-007: the release is built in CI and ships the exe, SHA-256 checksum, CycloneDX SBOM and signed provenance`<br>`static/supply-chain.test.mjs::NFR-012: the Estonian guide explains the SmartScreen warning and how to check the checksum` | Actual release assets verified on the first release (MANUAL) |
+| NFR-013 | `static/supply-chain.test.mjs::NFR-013: CI runs the acceptance tests headless on Windows and checks the test lock`; the GDScript suite itself runs headless | |
+| NFR-014 | `game/suites/test_nfr_sec_runtime.gd::NFR-014: bad input never crashes the game, shows no technical error and keeps the saved progress`; also FR-021 / AC-3, FR-024 tests, SEC-004 | PARTIAL: an engine crash mid-game is MANUAL (release check) |
+
+## Security and privacy
+
+| Requirement | Test file :: test name | Notes |
+|---|---|---|
+| SEC-001 | `game/suites/test_fr001_fr002_profiles.gd::SEC-001: only name, picture, age group, progress and settings are stored; the name hint suggests a nickname` | |
+| SEC-002 | `static/security.test.mjs::SEC-002: no Godot network classes, shell_open or web links in the game (CI check)`<br>`static/security.test.mjs::SEC-002: the texts shown to the child contain no web links` | Runs in CI via NFR-013 |
+| SEC-003 | `game/suites/test_fr021_fr024_saves.gd::SEC-003: unknown fields are ignored; out-of-range values, oversize, non-UTF-8 and non-object files are rejected`<br>`game/suites/test_fr021_fr024_saves.gd::SEC-003: Godot resources, scenes, scripts and packs in the save folder are never loaded`<br>`static/security.test.mjs::SEC-003: save data is parsed as plain JSON; no deserialiser that can create objects or load packs` | |
+| SEC-004 | `game/suites/test_nfr_sec_runtime.gd::SEC-004: logs stay in the game folder, never hold profile names, at most 1 MB each, oldest removed`<br>`static/security.test.mjs::SEC-004 / NFR-006: Godot file logging is off or kept out of user:// (no logs in %APPDATA%)` | "No crash reports sent": SEC-002 tests |
+| SEC-005 | `game/suites/test_fr025_fr029_parent.gd::SEC-005: settings and profile deletion are only reachable through the parent gate`<br>`static/security.test.mjs::SEC-005: the guide documents the parent gate as a child lock, not a security mechanism` | |
+| SEC-006 | `game/suites/test_fr021_fr024_saves.gd::SEC-006: deleting removes the backup too; .rikutud files are kept until a parent removes them`<br>`static/security.test.mjs::SEC-006: the settings text tells the parent that .rikutud files are kept until removed by hand` | |
+| SEC-007 | `static/supply-chain.test.mjs::NFR-012 / SEC-007: the release is built in CI and ships the exe, SHA-256 checksum, CycloneDX SBOM and signed provenance`<br>`static/supply-chain.test.mjs::SEC-007: no prebuilt exe or pck is committed; release files come only from CI` | |
+
+## MANUAL summary (for the UX/UI reviews and the release check)
+
+FR-004 AC-3; FR-019 AC-2; FR-020 AC-1, AC-2, AC-3; NFR-008. Partial manual parts (visuals, animations, audio,
+real hardware or a real second PC) are listed in the Notes column above.
+
+## First run (before implementation), 2026-12-20
+
+- `node --test tests/acceptance/static/`: 27 tests, 1 passed (SEC-007 no committed exe), 25 failed, 1 skipped
+  (NFR-007 size, release only). Every failure is a missing implementation artefact (no workflows, project.godot,
+  export_presets.cfg, src/, i18n/texts.csv, assets/ASSETS.csv, JUHEND.md, Godot in renovate.json, Godot EOL plan in RUNBOOK.md); no syntax or configuration errors.
+- GDScript suite: not executed in this environment. Godot is not installed and the factory guard forbids
+  downloads; there is also no `project.godot` yet, so Godot cannot open the project. Expected result once the
+  developer creates `project.godot` and before the facade exists: 112 tests fail with
+  `NOT IMPLEMENTED: res://src/core/core.gd does not exist` (the runner checks for the facade before each test),
+  and the 2 core-independent tests (FR-004 / AC-1, NFR-003 input) fail on missing input actions. The first CI run on a Windows
+  runner with the pinned Godot version is the first real execution. A suite that does not load is reported as
+  `FAIL [suite did not load]` and exits 1, so a GDScript syntax error cannot pass silently.
