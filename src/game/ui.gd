@@ -1,11 +1,27 @@
 extends CanvasLayer
 ## Screens and menus. Every screen is rebuilt from the facade when the facade's screen changes; every text comes
 ## from the text keys (NFR-010) through core.text(). Buttons are focusable, so keyboard and gamepad work (NFR-003).
+## With read-aloud on, every control says its name on keyboard/gamepad focus and after 0.5 s of mouse hover
+## (FR-019 AC-2, see voice()).
 
 const Catalog = preload("res://src/core/catalog.gd")
+const Texts = preload("res://src/core/texts.gd")
 const SettingsUi = preload("res://src/game/ui_settings.gd")
 const ICON := "res://assets/ui/%s.svg"
 const SYMBOLS := {"op.plus": "+", "op.minus": "−", "op.times": "×", "op.divided": ":", "word.equals": "="}
+const HOVER_SECONDS := 0.5
+
+# NFR-003 colours. Contrast ratios (WCAG, computed for the dev report): white button text on NORMAL 6.8:1, on HOVER
+# 5.4:1, on PRESSED 9.4:1; TEXT on the panel 11.0:1 and ERROR on the panel 6.9:1 (worst case: the 92 % panel over
+# black); the focus RING on the panel 11.1:1; the SELECTED border on PRESSED 6.5:1.
+const PANEL := Color(0.98, 0.95, 0.88, 0.92)
+const NORMAL := Color(0.22, 0.40, 0.18)
+const HOVER := Color(0.27, 0.46, 0.22)
+const PRESSED := Color(0.16, 0.31, 0.13)
+const TEXT := Color(0.2, 0.15, 0.1)
+const ERROR := Color(0.08, 0.27, 0.55)
+const RING := Color(0.10, 0.12, 0.40)
+const SELECTED := Color(1.0, 0.82, 0.25)
 
 var core
 var _root: Control
@@ -18,6 +34,15 @@ var _bars := {}
 var _ride_info: Label
 var _care_info: Label
 var _blink := 0.0
+var _quiet := false          # true while the UI itself moves the focus: no name is read then
+var _focus_next: Control     # the control that gets the focus after a rebuild (e.g. the field with an error)
+var _rebuilt_at := 0
+var _mouse_moved_at := 0
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_moved_at = Time.get_ticks_msec()
 
 
 func setup(c) -> void:
@@ -39,8 +64,9 @@ func setup(c) -> void:
 func refresh(delta: float, force := false) -> void:
 	var key := _screen_key()
 	if key != _shown or force:
+		var same_screen := key.get_slice("/", 0) == _shown.get_slice("/", 0)
 		_shown = key
-		_rebuild()
+		_rebuild(same_screen)
 	_live(delta)
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
@@ -69,7 +95,7 @@ func care_progress(p: float) -> void:
 		_care_info.text = "%s %d %%" % [core.text("care.stroke"), int(p * 100.0)]
 	if p >= 1.0 or p <= 0.0:
 		_form["care"] = false
-		_rebuild()
+		_rebuild(true)
 
 
 func _screen_key() -> String:
@@ -82,12 +108,16 @@ func _screen_key() -> String:
 	return s
 
 
-func _rebuild() -> void:
+## same_screen: the screen only changed state (a choice, an error), so the focus stays on the same control (UX-4).
+func _rebuild(same_screen := false) -> void:
+	var was: Control = _root.get_viewport().gui_get_focus_owner() if _root.is_inside_tree() else null
+	var keep: String = str(was.get_meta("fid", "")) if same_screen and was != null and _root.is_ancestor_of(was) else ""
 	for c in _root.get_children():
 		c.queue_free()
 	_bars = {}
 	_ride_info = null
 	_care_info = null
+	_focus_next = null
 	_apply_font()
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _side_panel() else Control.PRESET_CENTER)
@@ -95,6 +125,7 @@ func _rebuild() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(560, 0) if _side_panel() else Vector2(900, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true   # a focused control (e.g. a field with an error) scrolls into view
 	panel.add_child(scroll)
 	_box = VBoxContainer.new()
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -111,12 +142,30 @@ func _rebuild() -> void:
 		"settings": SettingsUi.build(self, core)
 		"confirm_delete": _confirm()
 		"reminder": _reminder()
+	_fit(panel, scroll)
+	_fit_after_layout(panel, scroll)
+	_rebuilt_at = Time.get_ticks_msec()
+	_quiet = true
+	if _focus_next != null:
+		_focus_next.grab_focus()
+	elif keep == "" or not _focus_fid(_box, keep):
+		_focus_first(_box)
+	_quiet = false
+
+
+func _fit(panel: PanelContainer, scroll: ScrollContainer) -> void:
 	panel.reset_size()
 	scroll.custom_minimum_size.y = minf(_box.get_combined_minimum_size().y + 10, _root.size.y - 80)
 	panel.reset_size()
 	panel.position = Vector2(30, (_root.size.y - panel.size.y) / 2) if _side_panel() \
 		else (_root.size - panel.size) / 2
-	_focus_first(_box)
+
+
+## Flow rows know their height only after the first layout pass, so fit the panel again one frame later.
+func _fit_after_layout(panel: PanelContainer, scroll: ScrollContainer) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(panel) and is_instance_valid(scroll) and is_instance_valid(_box) and _box.is_inside_tree():
+		_fit(panel, scroll)
 
 
 func _side_panel() -> bool:
@@ -130,23 +179,41 @@ func _apply_font() -> void:
 	theme.default_font_size = 34
 	theme.set_constant("icon_max_width", "Button", 72)
 	var panel := StyleBoxFlat.new()
-	panel.bg_color = Color(0.98, 0.95, 0.88, 0.92)
+	panel.bg_color = PANEL
 	panel.set_corner_radius_all(24)
 	panel.set_content_margin_all(24)
 	theme.set_stylebox("panel", "PanelContainer", panel)
-	for state in ["normal", "hover", "pressed", "focus"]:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 		var b := StyleBoxFlat.new()
-		b.bg_color = {"normal": Color(0.36, 0.55, 0.30), "hover": Color(0.42, 0.63, 0.35),
-			"pressed": Color(0.28, 0.45, 0.24), "focus": Color(0, 0, 0, 0)}[state]
+		b.bg_color = {"normal": NORMAL, "hover": HOVER, "pressed": PRESSED, "hover_pressed": PRESSED,
+			"focus": Color(0, 0, 0, 0)}[state]
 		b.set_corner_radius_all(16)
 		b.set_content_margin_all(12)
+		if state in ["pressed", "hover_pressed"]:
+			# The selected choice (toggle buttons) has a thick light border, not only a darker colour (UX-3).
+			b.set_border_width_all(6)
+			b.border_color = SELECTED
 		if state == "focus":
+			# A dark ring outside the button, on the light panel (NFR-003: the focus is clearly visible).
 			b.draw_center = false
 			b.set_border_width_all(5)
-			b.border_color = Color(1.0, 0.75, 0.1)
+			b.set_expand_margin_all(5)
+			b.border_color = RING
 		theme.set_stylebox(state, "Button", b)
-	theme.set_color("font_color", "Label", Color(0.2, 0.15, 0.1))
-	theme.set_color("font_color", "Button", Color.WHITE)
+	for state in ["normal", "focus"]:
+		# Text fields: dark text on white (contrast 13:1), the same dark ring as buttons when focused.
+		var e := StyleBoxFlat.new()
+		e.bg_color = Color.WHITE
+		e.set_corner_radius_all(12)
+		e.set_content_margin_all(12)
+		e.set_border_width_all(3 if state == "normal" else 5)
+		e.border_color = TEXT if state == "normal" else RING
+		theme.set_stylebox(state, "LineEdit", e)
+	theme.set_color("font_color", "LineEdit", TEXT)
+	theme.set_color("caret_color", "LineEdit", TEXT)
+	theme.set_color("font_color", "Label", TEXT)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		theme.set_color(c, "Button", Color.WHITE)
 	_root.theme = theme
 	_toast.add_theme_font_override("font", theme.default_font)
 
@@ -157,6 +224,16 @@ func _focus_first(n: Node) -> bool:
 			c.grab_focus()
 			return true
 		if _focus_first(c):
+			return true
+	return false
+
+
+func _focus_fid(n: Node, fid: String) -> bool:
+	for c in n.get_children():
+		if c is Control and str(c.get_meta("fid", "")) == fid and c.focus_mode != Control.FOCUS_NONE:
+			c.grab_focus()
+			return true
+		if _focus_fid(c, fid):
 			return true
 	return false
 
@@ -182,16 +259,74 @@ func plain(s: String, parent: Node = null) -> Label:
 	return l
 
 
-func button(key: String, action: Callable, icon := "", parent: Node = null) -> Button:
+## A button. key: its visible text and spoken name. icon: a picture; with a key too, the button is a tile with the
+## picture above its name. name_key: the spoken name when the button shows no text key (pictures, numbers, names).
+func button(key: String, action: Callable, icon := "", parent: Node = null, name_key := "") -> Button:
 	var b := Button.new()
 	b.text = core.text(key) if key != "" else ""
 	if icon != "":
 		b.icon = load(ICON % icon)
 		b.expand_icon = false
-	b.custom_minimum_size = Vector2(96, 96) if key == "" else Vector2(0, 72)
+	if icon != "" and key != "":
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size", 24)   # NFR-003 minimum text height
+		b.custom_minimum_size = Vector2(150, 0)
+	else:
+		b.custom_minimum_size = Vector2(96, 96) if key == "" else Vector2(0, 72)
 	b.pressed.connect(action)
 	(parent if parent != null else _box).add_child(b)
+	b.set_meta("fid", "%s|%s|%s" % [key, icon, name_key])
+	voice(b, name_key if name_key != "" else key)
 	return b
+
+
+## Shows a choice as selected (pressed, with a border) instead of dimming the others (UX-3, NFR-003 contrast).
+func select(b: Button, on: bool) -> void:
+	b.toggle_mode = true
+	b.button_pressed = on
+
+
+## An on/off choice as two buttons "Sees" / "Väljas", shown like every other choice (a switch would show its state
+## only by a small low-contrast picture). on_change gets the new value.
+func on_off(title_key: String, on: bool, on_change: Callable) -> void:
+	label(title_key)
+	var r := row()
+	for v in [true, false]:
+		var value: bool = v
+		var b := button("settings.on" if v else "settings.off", func(): on_change.call(value), "", r)
+		b.set_meta("fid", "%s|%s" % [title_key, v])
+		select(b, on == v)
+
+
+## FR-019 AC-2: the control says its name (text key) on keyboard or gamepad focus and after the mouse has rested on
+## it for 0.5 s, when read-aloud is on.
+func voice(c: Control, key: String) -> void:
+	if key == "":
+		return
+	if not c.has_meta("fid"):
+		c.set_meta("fid", key)
+	c.focus_entered.connect(func():
+		if not _quiet:
+			_say_name(key))
+	c.mouse_entered.connect(func():
+		var token := Time.get_ticks_usec()
+		c.set_meta("hover", token)
+		get_tree().create_timer(HOVER_SECONDS).timeout.connect(func():
+			# A control that appears under a resting mouse (after a rebuild) is not "hovered" by the player.
+			if is_instance_valid(c) and c.get_meta("hover", -1) == token and _mouse_moved_at > _rebuilt_at:
+				_say_name(key)))
+	c.mouse_exited.connect(func(): c.remove_meta("hover"))
+
+
+func _say_name(key: String) -> void:
+	var form_choice = null
+	if core.screen() == "profile_create":
+		form_choice = _form.get("read")
+		if form_choice == null and str(_form.get("age", "")) != "":
+			form_choice = core.default_read_aloud(_form["age"])
+	if core.names_read_aloud(form_choice):
+		core.speak_name(key)
 
 
 func row() -> HFlowContainer:
@@ -203,7 +338,7 @@ func row() -> HFlowContainer:
 
 
 func speaker(keys: Array, parent: Node = null) -> void:
-	button("", func(): _speak(keys), "speaker", parent)
+	button("common.speaker", func(): _speak(keys), "speaker", parent)
 
 
 func _speak(keys: Array) -> void:
@@ -212,7 +347,24 @@ func _speak(keys: Array) -> void:
 
 
 func _gear(parent: Node) -> void:
-	button("", func(): core.open_parent_gate(), "gear", parent)
+	button("parent.title", func(): core.open_parent_gate(), "gear", parent)
+
+
+## An error or hint about one field, shown right under that field: dark blue text in a bordered box, so it is not
+## shown by colour alone and never in red (FR-012, FR-018 AC-2).
+func _error(key: String) -> void:
+	var box := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(1, 1, 1, 0.6)
+	style.set_border_width_all(3)
+	style.border_color = ERROR
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(10)
+	box.add_theme_stylebox_override("panel", style)
+	_box.add_child(box)
+	var l := plain(core.text(key), box)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_color", ERROR)
 
 
 # ------------------------------------------------------------------ screens
@@ -229,6 +381,7 @@ func _start() -> void:
 			var id: String = p["id"]
 			var b := button("", func(): core.select_profile(id), "faces/%s_%s" % [p["avatar"]["gender"], p["avatar"]["face"]], r)
 			b.text = p["name"]
+			b.set_meta("fid", "profile|" + id)
 		else:
 			plain(core.text(p["message_key"]), r)
 	if s["new_player_button"]:
@@ -249,55 +402,68 @@ func _create() -> void:
 	name.custom_minimum_size.x = 600
 	name.text_changed.connect(func(t): _form["name"] = t)
 	_box.add_child(name)
+	voice(name, "create.name")
+	if _form.get("error_field", "") == "name":
+		_error(_form["error"])
+		_focus_next = name
 	label("name.hint")
-	var err := plain(core.text(_form.get("error", "common.next")) if _form.has("error") else "")
-	err.add_theme_color_override("font_color", Color(1, 0.8, 0.3))
 	label("create.picture")
 	var g := row()
 	for gender in ["girl", "boy"]:
 		var gg: String = gender
-		var b := button("create." + gender, func(): _set_form("gender", gg), "", g)
-		b.modulate = Color.WHITE if _form["gender"] == gender else Color(1, 1, 1, 0.55)
+		select(button("create." + gender, func(): _set_form("gender", gg), "", g), _form["gender"] == gender)
 	var faces := row()
 	for f in Catalog.face_ids():
 		var ff: String = f
-		var b := button("", func(): _set_form("face", ff), "faces/%s_%s" % [_form["gender"], f], faces)
-		b.modulate = Color.WHITE if _form["face"] == f else Color(1, 1, 1, 0.45)
-	_choices("create.age", core.age_groups().map(func(a): return a["id"]), "age", "age.")
+		var b := button("", func(): _set_form("face", ff), "faces/%s_%s" % [_form["gender"], f], faces, "create.picture")
+		b.set_meta("fid", "face|" + f)
+		select(b, _form["face"] == f)
+	var ages := _choices("create.age", core.age_groups().map(func(a): return a["id"]), "age", "age.")
+	if _form.get("error_field", "") == "age":
+		_error(_form["error"])
+		_focus_next = ages[0]
 	_choices("create.letters", core.letter_cases(), "case", "case.")
-	label("create.read_aloud")
-	var read := CheckButton.new()
-	read.button_pressed = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
-	read.toggled.connect(func(on): _form["read"] = on)
-	_box.add_child(read)
+	var read: bool = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
+	on_off("create.read_aloud", read, func(on): _set_form("read", on))
 	button("create.start", _create_profile)
 
 
-func _choices(title_key: String, ids: Array, field: String, prefix: String) -> void:
+func _choices(title_key: String, ids: Array, field: String, prefix: String) -> Array:
 	label(title_key)
 	var r := row()
+	var out := []
 	for id in ids:
 		var v: String = id
 		var b := button(prefix + v, func(): _set_form(field, v), "", r)
-		b.modulate = Color.WHITE if _form[field] == v else Color(1, 1, 1, 0.55)
+		select(b, _form[field] == v)
+		out.append(b)
+	return out
 
 
 func _set_form(field: String, value) -> void:
 	_form[field] = value
-	_rebuild()
+	if _form.get("error_field", "") == field:
+		_form.erase("error")
+		_form.erase("error_field")
+	_rebuild(true)
+
+
+## Every profile-form error is shown under its field, spoken, and the focus moves to that field (UX-2).
+func _form_error(field: String, key: String) -> void:
+	_form["error"] = key
+	_form["error_field"] = field
+	core.speak(key)
+	_rebuild(true)
 
 
 func _create_profile() -> void:
 	var read = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
 	var check: Dictionary = core.validate_profile_name(_form.get("name", ""))
 	if not check["ok"]:
-		_form["error"] = check["message_key"]
-		core.speak(check["message_key"])
-		_rebuild()
+		_form_error("name", check["message_key"])
 		return
 	if _form["age"] == "":
-		_form["error"] = "create.age"
-		_rebuild()
+		_form_error("age", "create.age")
 		return
 	var r: Dictionary = core.create_profile({"name": _form["name"], "gender": _form["gender"], "face": _form["face"],
 		"age_group": _form["age"], "letter_case": _form["case"], "read_aloud": read})
@@ -312,7 +478,7 @@ func _farm() -> void:
 		return
 	var top := row()
 	_gear(top)
-	button("", func(): core.pause(), "menu/continue", top)
+	button("pause.title", func(): core.pause(), "menu/continue", top)
 	for b in Catalog.BARS:
 		var r := row()
 		var icon := TextureRect.new()
@@ -343,7 +509,7 @@ func _farm() -> void:
 	for p in Catalog.PLACES:
 		if p != loc and not (p in Catalog.OUTSIDE_GATE):
 			var pp: String = p
-			button("", func(): core.travel_to(pp), "places/" + p, places).tooltip_text = core.text("place." + p)
+			button("place." + p, func(): core.travel_to(pp), "places/" + p, places)
 	for p in Catalog.PLACES:
 		if p != loc:
 			var pp: String = p
@@ -359,8 +525,8 @@ func _stall_actions() -> void:
 	var care := row()
 	for a in Catalog.CARE_ACTIONS:
 		var aa: String = a
-		button("", func(): _begin_care(aa), "care/" + a, care).tooltip_text = core.text("care." + a)
-	button("", func(): core.fill_water(), "care/water", care).tooltip_text = core.text("care.water")
+		button("care." + a, func(): _begin_care(aa), "care/" + a, care)
+	button("care.water", func(): core.fill_water(), "care/water", care)
 	var more := row()
 	button("stall.feed", func(): _set_form("panel", "food"), "food/hay", more)
 	button("stall.treats", func(): _set_form("panel", "treats"), "food/carrot", more)
@@ -371,14 +537,14 @@ func _stall_actions() -> void:
 func _begin_care(action: String) -> void:
 	if core.begin_care(action):
 		_form["care"] = true
-		_rebuild()
+		_rebuild(true)
 
 
 func _food_panel(kind: String) -> void:
 	var r := row()
 	for item in (Catalog.FEEDS if kind == "food" else Catalog.TREATS):
 		var it: String = item
-		button("", func(): core.feed(it), "food/" + item, r).tooltip_text = core.text("food." + item)
+		button("food." + item, func(): core.feed(it), "food/" + item, r)
 	button("common.back", func(): _set_form("panel", ""))
 
 
@@ -409,16 +575,26 @@ func _name_horse(id: String) -> void:
 	name.max_length = Catalog.NAME_MAX
 	name.text_changed.connect(func(t): _form["horse_name"] = t)
 	_box.add_child(name)
-	label("name.hint")
+	voice(name, "horse.name_title")
 	if _form.has("error"):
-		label(_form["error"])
+		_error(_form["error"])
+		_focus_next = name
+	label("name.hint")
 	label("horse.coat_title")
 	var coats := row()
 	for c in core.coat_colors():
 		var cid: String = c["id"]
 		var b := button(c["name_key"], func(): core.set_coat(id, cid), "", coats)
-		b.add_theme_color_override("font_color", Catalog.COAT_RGB[cid].lightened(0.2))
+		b.icon = _swatch(Catalog.COAT_RGB[cid])
 	button("common.done", func(): _finish_horse_name(id, suggestion))
+
+
+## A small square of the coat colour beside its name; the name text stays white for contrast (NFR-003).
+func _swatch(color: Color) -> Texture2D:
+	var img := Image.create(40, 40, false, Image.FORMAT_RGBA8)
+	img.fill(Color.WHITE)
+	img.fill_rect(Rect2i(3, 3, 34, 34), color)
+	return ImageTexture.create_from_image(img)
 
 
 func _finish_horse_name(id: String, suggestion: String) -> void:
@@ -427,7 +603,8 @@ func _finish_horse_name(id: String, suggestion: String) -> void:
 	_form.erase("error")
 	if not r["ok"]:
 		_form["error"] = r["message_key"]
-	_rebuild()
+		core.speak(r["message_key"])
+	_rebuild(true)
 
 
 func _gate() -> void:
@@ -445,12 +622,11 @@ func _gate() -> void:
 	var r := row()
 	for i in t["choices"].size():
 		var idx: int = i
-		var b: Button
+		var b := button("", func(): _show_answer(core.answer_choice(idx)), "", r, _answer_name(t["choices"][i]))
+		b.set_meta("fid", "answer|%d" % i)
 		if i < t["choice_pictures"].size():
-			b = button("", func(): _show_answer(core.answer_choice(idx)), "", r)
 			b.icon = load(t["choice_pictures"][i])
 		else:
-			b = button("", func(): _show_answer(core.answer_choice(idx)), "", r)
 			b.text = _answer_text(t["choices"][i])
 	if t["input_mode"] != "choice3":
 		label("gate.type_hint")
@@ -458,8 +634,18 @@ func _gate() -> void:
 		typed.custom_minimum_size.x = 300
 		typed.text_submitted.connect(func(s): _show_answer(core.answer_typed(s)))
 		_box.add_child(typed)
+		voice(typed, "gate.type_hint")
 	if _form.has("solution"):
 		plain(" ".join(_form["solution"].map(_show_word)))
+
+
+## The spoken name of an answer: a whole number 0-1000 or a shape has its own voice line.
+func _answer_name(v) -> String:
+	if (v is int or (v is float and v == floorf(v))) and v >= 0 and v <= 1000:
+		return "num.%d" % int(v)
+	if v is String and Texts.has_key("shape." + v):
+		return "shape." + v
+	return ""
 
 
 func _show_answer(r: Dictionary) -> void:
@@ -470,7 +656,7 @@ func _show_answer(r: Dictionary) -> void:
 		toast(r["hint_key"])
 	if r["show_solution"]:
 		_form["solution"] = r["solution_steps"]
-		_rebuild()
+		_rebuild(true)
 
 
 func _show_word(key: String) -> String:
@@ -496,7 +682,7 @@ func _icon(name: String, parent: Node) -> void:
 func _ride() -> void:
 	var res: Dictionary = core.last_ride_result()
 	var top := row()
-	button("", func(): core.pause(), "menu/continue", top)
+	button("pause.title", func(): core.pause(), "menu/continue", top)
 	if not res.is_empty() and not core.ride_state()["on_course"]:
 		_result(res)
 		return
@@ -545,6 +731,7 @@ func _parent_gate() -> void:
 	answer.custom_minimum_size.x = 300
 	answer.secret = false
 	_box.add_child(answer)
+	voice(answer, "parent.question")
 	answer.text_submitted.connect(func(s): core.answer_parent_gate(s))
 	button("parent.ok", func(): core.answer_parent_gate(answer.text))
 	button("common.back", func(): core.answer_parent_gate(""))
@@ -575,7 +762,8 @@ func _live(delta: float) -> void:
 			_bars[b].value = values.get(b, 0.0)
 			var ind: Dictionary = core.bar_indicator(b)
 			var on: bool = not ind["blinking"] or fmod(_blink * ind["blink_hz"], 1.0) < 0.5
-			_bars[b].modulate = Color.WHITE if on else Color(1, 0.4, 0.4)
+			# A low bar blinks by fading, never by turning red (FR-018 AC-2).
+			_bars[b].modulate = Color.WHITE if on else Color(1, 1, 1, 0.35)
 	if _ride_info != null:
 		var rs: Dictionary = core.ride_state()
 		if rs["on_course"]:

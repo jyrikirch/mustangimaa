@@ -11,11 +11,17 @@ service, so there is no image to build or deploy.
   checks) and job `scan` on Ubuntu with the template's unchanged install and scan steps (`.github/security-scan/`
   is an unchanged copy). The template's `image-scan` and `image` jobs are dropped because there is no image;
   trivy still scans the repository through scan.mjs.
-- `release.yml`: on every push to main, Windows runner, tests, `--export-release`, static checks with
-  `MUSTANGIMAA_EXE` (size), SHA-256 via `Get-FileHash`, CycloneDX SBOM (`tools/release/sbom.mjs`, Node standard
-  library), `actions/attest-build-provenance` (sigstore, `id-token: write`), `gh release create` with the exe,
-  checksum, SBOM, LITSENTSID.txt and JUHEND.md.
-- All actions pinned by full commit SHA; every job has `timeout-minutes` ≤ 60.
+- Job `release` in the same `ci.yml` (amended in iteration 2, ARCH-1 / SEC-F-3; the separate `release.yml` is
+  gone): `needs: [test, scan]` and runs only on a push to main, so it publishes only after the lock check, lint,
+  unit, acceptance and static tests and the scan of the same commit in the same run succeeded. Windows runner,
+  `--export-release`, static checks with `MUSTANGIMAA_EXE` (size), the `%APPDATA%` check
+  (`tools/release/check-no-appdata.sh`, NFR-006), SHA-256 via `Get-FileHash`, CycloneDX SBOM
+  (`tools/release/sbom.mjs`, Node standard library), `actions/attest-build-provenance` (sigstore,
+  `id-token: write`), `gh release create` with the exe, checksum, SBOM, LITSENTSID.txt and JUHEND.md.
+- The scan step keeps the template's lines. The factory's own `scan.mjs:46` is a confirmed false positive that
+  cannot be suppressed in the unchanged copy, so when the scan is COMPLETE with findings the step passes only if
+  `scan.mjs --check-triage` finds every finding ID in `.github/SCAN-TRIAGE.md`. INCOMPLETE always fails.
+- All actions pinned by full commit SHA; every job has `timeout-minutes` ≤ 60; one `GODOT_VERSION`.
 
 ## Alternatives considered (including "do nothing" and "write it ourselves")
 - Keep the Docker jobs: they would build nothing meaningful.

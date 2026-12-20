@@ -279,6 +279,21 @@ func speak(key: String) -> void:
 	_emit({"type": "say", "key": key})
 
 
+## FR-019 AC-2: is a control's name read when it gets focus or the mouse rests on it? With a profile its read-aloud
+## setting decides. Before a profile exists (start screen, new-player form) a child who cannot read yet could not
+## turn it on, so names are read unless the form's own read-aloud choice (`form_choice`, null = not chosen) is off.
+func names_read_aloud(form_choice = null) -> bool:
+	if not _cur.is_empty():
+		return bool(_cur["read_aloud"])
+	return true if form_choice == null else bool(form_choice)
+
+
+## Reads a control's name (FR-019 AC-2). Unlike speak(), no text is shown: the name is already on the screen.
+func speak_name(key: String) -> void:
+	if Texts.has_key(key):
+		_voice_play([key])
+
+
 func speaking() -> Array:
 	return [] if _voice.is_empty() else [_voice[0]["key"]]
 

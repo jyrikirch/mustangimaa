@@ -20,7 +20,9 @@ static func build(ui, core) -> void:
 			var mm: int = m
 			var b: Button = ui.button("", func(): _change(ui, core, "reminder_minutes", mm), "", r)
 			b.text = core.text("settings.off") if m == 0 else "%d %s" % [m, core.text("settings.minutes")]
-			b.modulate = Color.WHITE if int(s["reminder_minutes"]) == m else Color(1, 1, 1, 0.55)
+			b.set_meta("fid", "reminder|%d" % m)
+			ui.voice(b, "settings.off" if m == 0 else "num.%d" % m)
+			ui.select(b, int(s["reminder_minutes"]) == m)
 	for key in ["volume_music", "volume_sfx", "volume_voice"]:
 		ui.label("settings." + key)
 		var slider := HSlider.new()
@@ -32,6 +34,7 @@ static func build(ui, core) -> void:
 		var k: String = key
 		slider.value_changed.connect(func(v): core.set_setting(k, int(v)))
 		ui._box.add_child(slider)
+		ui.voice(slider, "settings." + key)
 	_pick(ui, core, "settings.graphics", "graphics_quality", Catalog.GRAPHICS, "gq.", s)
 	_toggle(ui, core, "settings.fullscreen", "fullscreen", s)
 	ui.label("settings.save_dir")
@@ -47,15 +50,11 @@ static func _pick(ui, core, title_key: String, key: String, ids: Array, prefix: 
 	for id in ids:
 		var v: String = id
 		var b: Button = ui.button(prefix + v, func(): _change(ui, core, key, v), "", r)
-		b.modulate = Color.WHITE if s[key] == v else Color(1, 1, 1, 0.55)
+		ui.select(b, s[key] == v)
 
 
 static func _toggle(ui, core, title_key: String, key: String, s: Dictionary) -> void:
-	ui.label(title_key)
-	var c := CheckButton.new()
-	c.button_pressed = bool(s[key])
-	c.toggled.connect(func(on): _change(ui, core, key, on))
-	ui._box.add_child(c)
+	ui.on_off(title_key, bool(s[key]), func(on): _change(ui, core, key, on))
 
 
 static func _change(ui, core, key: String, value) -> void:

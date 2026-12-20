@@ -7,7 +7,8 @@
   "lockFileMaintenance": { "enabled": true, "automerge": true },
   "packageRules": [
     { "matchUpdateTypes": ["patch", "minor", "digest", "pin"], "automerge": true, "automergeType": "branch", "minimumReleaseAge": "3 days" },
-    { "matchUpdateTypes": ["major"], "automerge": false, "labels": ["major-upgrade", "needs-review"] }
+    { "matchUpdateTypes": ["major"], "automerge": false, "labels": ["major-upgrade", "needs-review"] },
+    { "description": "ARCH-3: a Godot minor version changes project.godot config/features and reaches players through the auto-release, so only Godot patch versions auto-merge", "matchPackageNames": ["godotengine/godot"], "matchUpdateTypes": ["minor"], "automerge": false, "labels": ["godot-minor", "needs-review"] }
   ],
   "customManagers": [
     {

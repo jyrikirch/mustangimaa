@@ -70,6 +70,16 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 
+## NFR-006: the engine creates empty folders under %APPDATA%\Godot at start-up (no files: the shader cache and file
+## logging are off in project.godot). Remove them again on exit; removal only succeeds for empty folders, so
+## nothing with content (e.g. a developer's editor settings) is ever touched.
+func _exit_tree() -> void:
+	var dir := OS.get_user_data_dir()
+	for d in [dir.path_join("shader_cache"), dir, dir.get_base_dir(), dir.get_base_dir().get_base_dir()]:
+		if DirAccess.dir_exists_absolute(d):
+			DirAccess.remove_absolute(d)
+
+
 func _on_event(e: Dictionary) -> void:
 	match e.get("type", ""):
 		"say", "refusal", "course_unlocked":

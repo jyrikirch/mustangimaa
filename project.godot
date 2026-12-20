@@ -12,6 +12,8 @@ config/icon="res://assets/ui/app_icon.svg"
 boot_splash/show_image=false
 boot_splash/bg_color=Color(0.33, 0.55, 0.30, 1)
 run/disable_stdout=false
+; SEC-F-4: an override.cfg next to the exe (e.g. on a copied USB stick) must not change the game's settings.
+config/disable_project_settings_override=true
 
 [audio]
 
@@ -93,3 +95,5 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=false
 anti_aliasing/quality/msaa_3d=1
+; NFR-006 / ARCH-2: no shader cache files in %APPDATA% (the release job checks that no file appears there).
+shader_compiler/shader_cache/enabled=false

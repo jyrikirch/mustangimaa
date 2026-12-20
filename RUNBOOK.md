@@ -7,14 +7,15 @@ traffic and no secret in the runtime. The parent-facing guide is `JUHEND.md` (Es
 Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERSION`), console build on `PATH` as
 `godot`, Node.js LTS and Python 3 (tools only).
 1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`).
-2. Unit tests: `godot --headless --path . -s res://tests/unit/runner.gd` and `python -m unittest discover tests/unit`.
+2. Lint: `godot --headless --path . -s res://tools/ci/check_scripts.gd`. Unit tests:
+   `godot --headless --path . -s res://tests/unit/runner.gd` (all unit tests are GDScript).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/`.
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
 
-Generated content (commit the results):
+Generated content (commit the results; last generated with Python 3.15.2 and VLC 3.0.20 on Windows 11):
 - Number words `num.0`..`num.1000`: `python tools/i18n/numbers_et.py`.
 - Voice files for new texts: `python tools/voice/make_voice.py` (adds silent placeholders; `--report` counts them).
 - Handwriting font after a new character appears in a text: `python tools/fonts/make_cursive_font.py`.
@@ -22,15 +23,28 @@ Generated content (commit the results):
   the Ogg Vorbis encoding, see the script header).
 
 ## Release
-Every merge to `main` runs `.github/workflows/release.yml` on a Windows runner: lock check, all tests, export,
-SHA-256 checksum, CycloneDX SBOM (`tools/release/sbom.mjs`), sigstore build provenance
-(`actions/attest-build-provenance`) and a GitHub release `v0.1.<run number>` with the exe, checksum, SBOM,
-`LITSENTSID.txt` and `JUHEND.md`. No manual step. The release job also runs the static checks with
-`MUSTANGIMAA_EXE` set (exe at most 800 MB, NFR-007).
+Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after the
+`test` job (lock check, lint, unit, acceptance and static tests) and the `scan` job (the factory's security scan)
+succeeded for the same commit in the same run. It exports the exe, runs the static checks with `MUSTANGIMAA_EXE`
+set (exe at most 800 MB, NFR-007), runs the exe once with `%APPDATA%` pointed at an empty folder and fails if
+anything is left there (`tools/release/check-no-appdata.sh`, NFR-006), then makes the SHA-256 checksum, CycloneDX
+SBOM (`tools/release/sbom.mjs`), sigstore build provenance (`actions/attest-build-provenance`) and a GitHub
+release `v0.1.<run number>` with the exe, checksum, SBOM, `LITSENTSID.txt` and `JUHEND.md`. No manual step.
+Only release builds ship: debug builds and runs from source are never published.
+
+Scan findings: the scan job fails on an INCOMPLETE scan, and on any finding whose ID is not listed in
+`.github/SCAN-TRIAGE.md`. Fix a finding in the code; list an ID there only after the security review confirmed it
+as a false positive.
 
 Before announcing a release, run the manual release checks listed in `.factory/requirements/TRACEABILITY.md`
 (MANUAL rows): frame rate on the reference PC (NFR-008), kill during autosave (FR-021 AC-3), read-only USB stick
-(FR-022 AC-2), second PC (FR-023 AC-1), nothing in `%APPDATA%` on a clean PC (NFR-006).
+(FR-022 AC-2), second PC (FR-023 AC-1), nothing in `%APPDATA%` on a clean PC after a windowed session
+(NFR-006; the release job checks a headless run). The engine creates empty `%APPDATA%\Godot\app_userdata\Mustangimaa`
+folders at start-up; the game removes them again on a normal exit (`src/game/main.gd`), and the shader cache and
+Godot's file logging are off in `project.godot`, so no file is ever written there.
+
+Settings hardening: `project.godot` sets `application/config/disable_project_settings_override=true`, so an
+`override.cfg` placed next to the exe (for example on a copied USB stick) is ignored.
 
 ## Roll back
 Releases are immutable files. To roll back, mark the bad release as a pre-release (or delete it) on the GitHub
@@ -39,10 +53,10 @@ new release automatically. Players keep their `save` folder; the save format is 
 newer game never deletes an older file.
 
 ## Urgent security patch (target: < 1 h)
-1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in both workflows by hand. Renovate waits 3
+1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in `ci.yml` by hand. Renovate waits 3
    days for new versions (SMB-DEP-8); for an urgent fix merge the PR by hand and record why.
 2. CI goes green (tests, scans).
-3. Merge; the release workflow publishes the new exe, checksum, SBOM and provenance.
+3. Merge; the release job publishes the new exe, checksum, SBOM and provenance.
 4. Download, verify the checksum, start the exe.
 
 ## Rotating secrets
