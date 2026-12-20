@@ -1,6 +1,7 @@
-# Factory CI: test → scan → build → SBOM → sign → attest.
+# Factory CI for Mustangimaa (Godot 4, GDScript): tests on Windows, static security scans on Linux.
 # SMB-SUP-4: every action is pinned by full commit SHA (tag in the comment); Renovate
-# (helpers:pinGitHubActionDigests) keeps them current.
+# (helpers:pinGitHubActionDigests) keeps them current. GODOT_VERSION is the one pinned engine version; Renovate's
+# custom manager in renovate.json proposes new Godot releases. The release itself is built by release.yml.
 name: ci
 on:
   push: { branches: [main] }
@@ -8,31 +9,50 @@ on:
 permissions:
   contents: read
 concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }
+env:
+  GODOT_VERSION: 4.8-stable
 
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Acceptance-test lock intact
+        run: |
+          find tests/acceptance -type f ! -name .lock -print0 | sort -z | xargs -0 sha256sum -b > "$RUNNER_TEMP/lock"
+          diff -u tests/acceptance/.lock "$RUNNER_TEMP/lock"
+      - name: Install the pinned Godot (hash-checked)
+        run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot"
+      - name: Import the project (builds the translation resource)
+        run: godot --headless --path . --import
+      - name: Lint (GDScript parse check of every script)
+        run: godot --headless --path . -s res://tools/ci/check_scripts.gd
+      - name: Unit tests
+        run: godot --headless --path . -s res://tests/unit/runner.gd
+      - name: Acceptance tests (game logic, headless)
+        run: godot --headless --path . -s res://tests/acceptance/game/runner.gd
+      - name: Acceptance tests (static checks)
+        run: node --test tests/acceptance/static/
+
+  # SMB-SUP-5: one definition of the static scans, shared with the factory's security review and approval gate.
+  # .github/security-scan/ is an unchanged copy of the factory's tools/security-scan/ (the factory's scan reports
+  # any difference as a blocking finding) and of its CI installer. Versions come from scanners.json. semgrep comes
+  # from PyPI; gitleaks and trivy are the release archives checked against the SHA-256 pinned there. The scan
+  # runs on Linux because the pinned scanner builds are Linux builds; it executes no project code.
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version-file: .nvmrc, cache: npm }
-      - run: npm ci --ignore-scripts
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:unit
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:acceptance
-      - name: Acceptance-test lock intact
-        run: |
-          find tests/acceptance -type f ! -name .lock -print0 | sort -z | xargs -0 shasum -a 256 > /tmp/lock
-          diff -u tests/acceptance/.lock /tmp/lock
-      - run: npm audit --omit=dev --audit-level=high
-      # SMB-SUP-5: one definition of the static scans, shared with the factory's security review and approval
-      # gate. .github/security-scan/ is an unchanged copy of the factory's tools/security-scan/ (the factory's
-      # scan reports any difference as a blocking finding) and of its CI installer. Versions come from
-      # scanners.json. semgrep comes from PyPI; gitleaks and trivy are the release archives checked against the
-      # SHA-256 pinned there, because a Go build reports no version and the scan could not prove the pin.
+        with: { node-version: 24 }
       - name: Install the pinned scanners
         run: |
           set -euo pipefail
@@ -44,63 +64,5 @@ jobs:
           node .github/security-scan/scan.mjs . --out "$RUNNER_TEMP/security-scan" || rc=$?
           cat "$RUNNER_TEMP/security-scan/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
-
-  # The image is scanned on every pull request too, so a vulnerable base layer is caught before the merge and
-  # not only after it reaches main.
-  image-scan:
-    needs: verify
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with: { push: false, load: true, tags: "local/app:pr" }
-      - name: Scan the image with the pinned trivy
-        run: |
-          set -euo pipefail
-          bash .github/security-scan/install-pinned-scanner.sh .github/security-scan/scanners.json "$RUNNER_TEMP/scanners" trivy
-          "$RUNNER_TEMP/scanners/trivy" image --severity HIGH,CRITICAL --exit-code 1 local/app:pr
-
-  image:
-    needs: verify
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-      id-token: write        # keyless cosign + provenance
-      attestations: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { persist-credentials: false }
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - id: build
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          push: true
-          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
-          provenance: mode=max
-          sbom: true
-      - name: Scan the image with the pinned trivy
-        run: |
-          set -euo pipefail
-          bash .github/security-scan/install-pinned-scanner.sh .github/security-scan/scanners.json "$RUNNER_TEMP/scanners" trivy
-          "$RUNNER_TEMP/scanners/trivy" image --severity HIGH,CRITICAL --exit-code 1 "ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}"
-      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
-        with: { image: "ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}", format: cyclonedx-json, output-file: sbom.cdx.json }
-      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
-      - name: Sign image and attach SBOM
-        run: |
-          IMG="ghcr.io/${{ github.repository }}@${{ steps.build.outputs.digest }}"
-          cosign sign --yes "$IMG"
-          cosign attest --yes --type cyclonedx --predicate sbom.cdx.json "$IMG"
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with: { subject-name: "ghcr.io/${{ github.repository }}", subject-digest: "${{ steps.build.outputs.digest }}", push-to-registry: true }
-      # Deployment is handled by the platform (see the factory's platform/ directory). CI only
-      # publishes a signed, attested image. The platform pulls it and verifies the signature.
+  # The template's image-scan and image jobs are left out on purpose: Mustangimaa ships no container image, only a
+  # Windows exe built by release.yml (see ADR-003). trivy still scans the repository in the scan job above.

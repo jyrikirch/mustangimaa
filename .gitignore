@@ -1,11 +1,14 @@
 # Godot
 .godot/
 *.translation
+# Godot regenerates script UIDs on import; the game refers to scripts by path only
+*.uid
 export/
 build/
 # Acceptance-test scratch folders (created by tests/acceptance/game/runner.gd)
 .acceptance-tmp/
 # Local game data when run from the project folder
 save/
+seaded.json
 logs/
 *.log

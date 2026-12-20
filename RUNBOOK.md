@@ -1,7 +1,71 @@
 # Runbook: mustangimaa
+
+Mustangimaa is a single portable Windows exe (Godot 4, GDScript). There is no server, no database, no network
+traffic and no secret in the runtime. The parent-facing guide is `JUHEND.md` (Estonian).
+
+## Build and test locally
+Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERSION`), console build on `PATH` as
+`godot`, Node.js LTS and Python 3 (tools only).
+1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`).
+2. Unit tests: `godot --headless --path . -s res://tests/unit/runner.gd` and `python -m unittest discover tests/unit`.
+3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
+   `node --test tests/acceptance/static/`.
+4. Play from source: `godot --path .`.
+5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
+   (needs the export templates of the same Godot version).
+
+Generated content (commit the results):
+- Number words `num.0`..`num.1000`: `python tools/i18n/numbers_et.py`.
+- Voice files for new texts: `python tools/voice/make_voice.py` (adds silent placeholders; `--report` counts them).
+- Handwriting font after a new character appears in a text: `python tools/fonts/make_cursive_font.py`.
+- Pictures: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
+  the Ogg Vorbis encoding, see the script header).
+
 ## Release
+Every merge to `main` runs `.github/workflows/release.yml` on a Windows runner: lock check, all tests, export,
+SHA-256 checksum, CycloneDX SBOM (`tools/release/sbom.mjs`), sigstore build provenance
+(`actions/attest-build-provenance`) and a GitHub release `v0.1.<run number>` with the exe, checksum, SBOM,
+`LITSENTSID.txt` and `JUHEND.md`. No manual step. The release job also runs the static checks with
+`MUSTANGIMAA_EXE` set (exe at most 800 MB, NFR-007).
+
+Before announcing a release, run the manual release checks listed in `.factory/requirements/TRACEABILITY.md`
+(MANUAL rows): frame rate on the reference PC (NFR-008), kill during autosave (FR-021 AC-3), read-only USB stick
+(FR-022 AC-2), second PC (FR-023 AC-1), nothing in `%APPDATA%` on a clean PC (NFR-006).
+
 ## Roll back
+Releases are immutable files. To roll back, mark the bad release as a pre-release (or delete it) on the GitHub
+Releases page so the previous one is "Latest" again, then revert the faulty merge on `main`; the revert produces a
+new release automatically. Players keep their `save` folder; the save format is versioned (`format: 1`) and a
+newer game never deletes an older file.
+
 ## Urgent security patch (target: < 1 h)
-1. Renovate opens a PR, or bump the Godot version manually → 2. CI goes green (tests, scans, SBOM, provenance) → 3. auto-merge → 4. the release workflow publishes the new exe → 5. verify the checksum and start the exe.
+1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in both workflows by hand. Renovate waits 3
+   days for new versions (SMB-DEP-8); for an urgent fix merge the PR by hand and record why.
+2. CI goes green (tests, scans).
+3. Merge; the release workflow publishes the new exe, checksum, SBOM and provenance.
+4. Download, verify the checksum, start the exe.
+
+## Rotating secrets
+The game has no secrets. CI uses only the job's own `GITHUB_TOKEN` and keyless sigstore signing (`id-token`);
+there is nothing to rotate.
+
+## Logs and troubleshooting
+- Game log: `mustangimaa.log` (and the previous `mustangimaa.1.log`) next to the exe, or in
+  `Documents\Mustangimaa` when the exe folder is read-only. At most 1 MB each, no profile or horse names
+  (SEC-004). Godot's own file logging is off.
+- A profile that cannot be read is renamed to `<id>.json.rikutud` and is never deleted (FR-024).
+- Security-relevant events (unreadable save files, failed saves) are written to the log as plain lines; there is
+  no alerting because nothing leaves the PC. Review path: ask the parent for the log file.
+
 ## Runtime end-of-life plan (Godot, Windows 10)
+- Godot: the engine version is pinned exactly (`GODOT_VERSION` in the workflows) and Renovate proposes every new
+  stable release. When the pinned Godot minor line stops receiving fixes, the game moves to a supported Godot
+  version within 3 months (NFR-005): bump the version, run the full test suite, fix the scenes, release.
+- Windows 10: Microsoft ended mainstream support for Windows 10 22H2 on 14 October 2025. Mustangimaa supports
+  Windows 10 22H2 x64 for as long as the pinned Godot version supports it. When a Godot release drops Windows 10,
+  the release notes and `JUHEND.md` announce the last Mustangimaa version that runs on Windows 10, at least one
+  release ahead. Windows 11 x64 is the main platform.
+
 ## Contacts / escalation
+Project owner: the repository owner on GitHub (issues on the project repository). There is no on-call service;
+the game runs offline on the family PC.

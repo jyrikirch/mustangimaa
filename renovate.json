@@ -9,6 +9,17 @@
     { "matchUpdateTypes": ["patch", "minor", "digest", "pin"], "automerge": true, "automergeType": "branch", "minimumReleaseAge": "3 days" },
     { "matchUpdateTypes": ["major"], "automerge": false, "labels": ["major-upgrade", "needs-review"] }
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The pinned Godot engine version in the workflows (GODOT_VERSION: x.y[.z]-stable)",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": ["GODOT_VERSION:\\s*(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?-stable)"],
+      "depNameTemplate": "godotengine/godot",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?-stable$"
+    }
+  ],
   "minimumReleaseAge": "3 days",
   "prHourlyLimit": 0
 }
