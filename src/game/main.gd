@@ -5,7 +5,8 @@ extends Node
 const Core = preload("res://src/core/core.gd")
 const World = preload("res://src/game/world.gd")
 const Ui = preload("res://src/game/ui.gd")
-const VOICE := "res://assets/voice/%s.ogg"
+const VOICE := "res://assets/voice/%s.%s"
+const VOICE_EXTS := ["ogg", "wav", "mp3"]   # tools/voice/make_voice.py writes .ogg (or .wav when VLC is missing)
 const AUDIO := "res://assets/audio/%s.ogg"
 const RIDE_KEYS := {"move_up": "up", "move_down": "down", "move_left": "left", "move_right": "right", "jump": "jump"}
 const HOOF_PITCH := {"halt": 0.0, "walk": 0.8, "trot": 1.1, "canter": 1.4}
@@ -29,7 +30,7 @@ func _ready() -> void:
 	var exe_dir := OS.get_executable_path().get_base_dir()
 	if not OS.has_feature("template"):
 		exe_dir = ProjectSettings.globalize_path("res://")   # running from source: keep saves in the project
-	core = Core.new({"exe_dir": exe_dir})
+	core = Core.new({"exe_dir": exe_dir, "voice_length": _voice_length})
 	core.start()
 	world = World.new()
 	add_child(world)
@@ -107,11 +108,28 @@ func _play_voice() -> void:
 	if key == _spoken:
 		return
 	_spoken = key
-	if key == "" or not ResourceLoader.exists(VOICE % key):
+	var stream := _voice_stream(key)
+	if stream == null:
 		_voice.stop()
 		return
-	_voice.stream = load(VOICE % key)
+	_voice.stream = stream
 	_voice.play()
+
+
+func _voice_stream(key: String) -> AudioStream:
+	if key == "":
+		return null
+	for ext in VOICE_EXTS:
+		var path := VOICE % [key, ext]
+		if ResourceLoader.exists(path):
+			return load(path) as AudioStream
+	return null
+
+
+## Seconds of a key's voice file, so the core holds the voice channel until the line is finished.
+func _voice_length(key: String) -> float:
+	var stream := _voice_stream(key)
+	return 0.0 if stream == null else stream.get_length()
 
 
 func _play_place_sounds() -> void:

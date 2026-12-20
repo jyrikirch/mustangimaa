@@ -17,7 +17,16 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
 
 Generated content (commit the results; last generated with Python 3.15.2 and VLC 3.0.20 on Windows 11):
 - Number words `num.0`..`num.1000`: `python tools/i18n/numbers_et.py`.
-- Voice files for new texts: `python tools/voice/make_voice.py` (adds silent placeholders; `--report` counts them).
+- Voice lines (FR-018, FR-019): `python tools/voice/make_voice.py --generate` (needs internet; Python standard
+  library only). It sends each game text from `i18n/texts.csv` (never a profile or horse name) to the TartuNLP
+  public Estonian text-to-speech service (`https://api.tartunlp.ai`, `text-to-speech/v2`, speaker `mari`, speed
+  0.9), and replaces only files that are still the silent placeholder, as Ogg Vorbis via VLC (WAV without VLC). It
+  pauses 0.5 s between requests, retries busy answers, can be stopped and started again, and prints a summary
+  (failed, skipped, explanations over 15 s). Then run `godot --headless --path . --import` and the tests, and commit
+  `assets/voice/`. For a new text: `python tools/voice/make_voice.py` adds its placeholder, `--generate` speaks it.
+  `--check` (run in CI) fails while any file in `assets/voice/` equals `assets/audio/vaikus.ogg`.
+  Release check: the project owner confirms TartuNLP's licence terms for the synthesised speech
+  (`assets/ASSETS.csv`, `LITSENTSID.txt` record CC BY 4.0 with attribution until confirmed).
 - Handwriting font after a new character appears in a text: `python tools/fonts/make_cursive_font.py`.
 - Pictures: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
   the Ogg Vorbis encoding, see the script header).
@@ -52,10 +61,21 @@ Releases page so the previous one is "Latest" again, then revert the faulty merg
 new release automatically. Players keep their `save` folder; the save format is versioned (`format: 1`) and a
 newer game never deletes an older file.
 
-## Urgent security patch (target: < 1 h)
-1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in `ci.yml` by hand. Renovate waits 3
+## Dependency updates and urgent security patch (target: < 1 h)
+The automatic path (SMB-DEP-4, NFR-001): Renovate opens a pull request, the `pull_request` run of `ci.yml` runs
+`test` and `scan` on it, Renovate automerges the PR (patch, minor, digest, pin, security alerts; never majors or
+Godot minors) only when both checks passed, and the merge to `main` starts the release job. Renovate never
+automerges by direct branch push (`automergeType: "pr"`, checked by `tests/unit/test_renovate_ci.gd`) and
+`ignoreTests` is never set.
+
+One-time setup on GitHub (repository owner): protect `main` (Settings, Branches) with "Require status checks to
+pass before merging" and the required checks `test` and `scan`, so neither Renovate nor a person can merge past CI.
+Check: `gh api repos/{owner}/{repo}/branches/main/protection --jq .required_status_checks.contexts` lists both.
+
+Urgent fix:
+1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in `ci.yml` by hand in a PR. Renovate waits 3
    days for new versions (SMB-DEP-8); for an urgent fix merge the PR by hand and record why.
-2. CI goes green (tests, scans).
+2. CI goes green on the PR (`test`, `scan`).
 3. Merge; the release job publishes the new exe, checksum, SBOM and provenance.
 4. Download, verify the checksum, start the exe.
 

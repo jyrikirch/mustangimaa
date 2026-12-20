@@ -8,6 +8,9 @@ build/
 # Acceptance-test scratch folders (created by tests/acceptance/game/runner.gd)
 .acceptance-tmp/
 .unit-tmp/
+__pycache__/
+# Half-written voice lines of an interrupted tools/voice/make_voice.py --generate run
+assets/voice/.*.part.*
 # Local game data when run from the project folder
 save/
 seaded.json

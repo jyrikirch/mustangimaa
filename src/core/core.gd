@@ -40,6 +40,7 @@ var _cur_id := ""
 var _cur := {}
 var _events := []
 var _voice := []             # [{key, left, explain}], the one voice channel (FR-019 AC-5)
+var _voice_length := Callable()   # key -> seconds of its voice file (set by the game; empty in headless tests)
 var _travel := {}
 var _save_due := -1.0
 var _since_save := 0.0
@@ -64,6 +65,7 @@ func _init(config: Dictionary = {}) -> void:
 	_exe_dir = str(config.get("exe_dir", OS.get_executable_path().get_base_dir())).replace("\\", "/")
 	_docs_dir = str(config.get("documents_dir", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS))).replace("\\", "/")
 	_clock = config.get("clock", Callable(self, "_system_clock"))
+	_voice_length = config.get("voice_length", Callable())
 	if config.has("seed"):
 		_rng.seed = int(config["seed"])
 	else:
@@ -229,7 +231,11 @@ func _voice_play(keys: Array, interrupt := true, explain := false) -> void:
 	if interrupt:
 		_voice.clear()
 	for k in keys:
-		_voice.append({"key": k, "left": 0.6 + 0.065 * Texts.raw(k).length(), "explain": explain})
+		# The text-length estimate is the minimum; a longer recording is never cut off.
+		var secs := 0.6 + 0.065 * Texts.raw(k).length()
+		if _voice_length.is_valid():
+			secs = maxf(secs, float(_voice_length.call(k)) + 0.2)
+		_voice.append({"key": k, "left": secs, "explain": explain})
 
 
 ## A voice message: always spoken (praise-like messages, the horse talking, kind warnings).

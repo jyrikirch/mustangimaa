@@ -2,6 +2,7 @@
 # acceptance-test lock hashes and the shell scripts stay byte-identical on every machine.
 * text=auto eol=lf
 *.ogg binary
+*.wav binary
 *.ttf binary
 *.woff2 binary
 *.png binary

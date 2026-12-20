@@ -23,9 +23,12 @@ Varud
    Autor: Mustangimaa arendajad
    Litsents: CC0-1.0 (avalik omand)
 
-5. Hääled kaustas voice/
-   Autor: Mustangimaa arendajad
-   Litsents: CC0-1.0 (avalik omand)
+5. Hääled kaustas voice/ (eestikeelne ettelugemine)
+   Autor: TartuNLP, Tartu Ülikool (Neurokõne kõnesüntees, https://neurokone.ee); tekstid: Mustangimaa arendajad
+   Litsents: CC-BY-4.0 (Creative Commons Autorile viitamine 4.0), viide: "Kõnesüntees: TartuNLP Neurokõne"
+   Allikas: TartuNLP avalik kõnesünteesi teenus https://api.tartunlp.ai (text-to-speech/v2), loodud
+   tööriistaga tools/voice/make_voice.py
+   NB: litsentsitingimused tuleb enne väljalaset TartuNLP tingimustest üle kontrollida.
 
 Mängumootor
 -----------

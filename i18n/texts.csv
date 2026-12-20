@@ -89,7 +89,7 @@ mount.tired,Hobune on väsinud. Ta vajab puhkust ja süüa.
 mount.place,Selga saab istuda treeningväljakul või niidul.
 explain.care,Hoolitse hobuse eest! Liiguta hiirt hobuse kohal või vajuta tühikut. Iga liigutus teeb hobuse puhtamaks.
 explain.gate,Aediku uks avaneb arvutamisega. Vali õige vastus ja uks läheb lahti. Aega on nii palju kui vaja.
-explain.riding,Hobune jookseb tõkke poole. Kui tõke helendab või hobune on tõkke ees, vajuta hüpet.
+explain.riding,"Hobune jookseb tõkke poole. Kui tõke helendab või hobune on tõkke ees, vajuta hüpet."
 explain.helmet,Ratsutades kanname alati kiivrit. Kiiver hoiab pea kaitstuna.
 praise.1,Tubli!
 praise.2,Väga hea!
