@@ -58,6 +58,7 @@ func _process(delta: float) -> void:
 		return
 	for e in core.drain_events():
 		_on_event(e)
+	_farm_walk(delta)
 	world.show_state(core, delta)
 	ui.refresh(delta)
 	_play_voice()
@@ -175,11 +176,22 @@ func _apply_machine_settings() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(1024 if want["graphics_quality"] == "low" else 4096, true)
 
 
+## FR-004 AC-1: on the farm the movement actions (arrows, WASD, gamepad stick and pad) walk the character, unless
+## the player is using the menu (a menu control has the focus).
+func _farm_walk(delta: float) -> void:
+	if core.screen() != "farm":
+		return
+	var dir := Vector2.ZERO
+	if ui.walk_allowed():
+		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	world.walk(core, dir, delta)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		if not core.pause() and core.screen() == "pause":
 			core.pause_select("continue")
-		get_viewport().set_input_as_handled()
+		_handled()
 		return
 	if core.screen() == "ride":
 		for action in RIDE_KEYS:
@@ -190,6 +202,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if ui.care_active():
 		_care_input(event)
+		return
+	if core.screen() == "farm":
+		_farm_menu_input(event)
+
+
+## The farm has two modes: walking (no menu focus) and the menu. Tab or gamepad Y ("menu") switches between them;
+## gamepad B and a movement key the menu did not use (WASD, or an arrow at the menu's edge) go back to walking.
+func _farm_menu_input(event: InputEvent) -> void:
+	var leave := event.is_action_pressed("ui_cancel")
+	for action in RIDE_KEYS:
+		if action != "jump" and event.is_action_pressed(action):
+			leave = true
+	if event.is_action_pressed("menu"):
+		if ui.menu_focused():
+			ui.leave_menu()
+		else:
+			ui.enter_menu()
+		_handled()
+	elif leave and ui.menu_focused():
+		ui.leave_menu()
+		_handled()
+
+
+func _handled() -> void:
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
 
 
 ## FR-007: brushing is moving the mouse over the horse (the middle of the screen) or pressing jump/space.

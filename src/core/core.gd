@@ -545,6 +545,30 @@ func lead_horse_to(place) -> bool:
 	return true
 
 
+## FR-004 AC-1: the player's character walked into a place on the farm (the 3D world decides where the places are).
+## The horse stays where it is; only leading (lead_horse_to) takes it along. Ignored during a trip.
+func arrive_on_foot(place) -> bool:
+	if not _can_walk() or not _travel.is_empty() or not Catalog.PLACES.has(place):
+		return false
+	if place != _cur["location"]:
+		_care = {}
+		_cur["location"] = place
+		_mark_dirty()
+	return true
+
+
+## The trip started by travel_to or lead_horse_to: {to, horse, progress 0..1}, or {} when there is none.
+func travel_state() -> Dictionary:
+	if _travel.is_empty():
+		return {}
+	return {"to": _travel["to"], "horse": _travel["horse"],
+		"progress": clampf(1.0 - float(_travel["left"]) / TRAVEL_SECONDS, 0.0, 1.0)}
+
+
+func horse_location() -> String:
+	return "" if _cur.is_empty() else str(_cur["horse_location"])
+
+
 func _can_walk() -> bool:
 	return not _cur.is_empty() and _screen == "farm" and not _mounted
 

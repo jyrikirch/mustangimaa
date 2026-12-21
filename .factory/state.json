@@ -1,7 +1,7 @@
 {
   "project": "mustangimaa",
   "stage": "approval",
-  "iteration": 3,
+  "iteration": 4,
   "status": "running",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
@@ -131,6 +131,36 @@
       "iteration": 3,
       "result": "reviews done: arch pass, security pass, code pass, ux fail 2H (no walking character; jump opens pause), ui skipped",
       "ts": "2026-12-20T18:31:53Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 3,
+      "result": "ESCALATE; waiting: How to finish the game movement controls",
+      "ts": "2026-12-20T18:40:10Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 3,
+      "result": "human: one more round (iteration 4 only). Rework: (1) jump must not open the pause menu (UX-18/19); (2) walking character with collisions on the farm (UX-17); licence of GitHub main decided later",
+      "ts": "2026-12-21T04:56:02Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 4,
+      "result": "DEV_COMPLETE: walking character with collisions, jump no longer pauses; 114/114 game, 46 unit",
+      "ts": "2026-12-21T05:18:27Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 4,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-21T05:21:50Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 4,
+      "result": "reviews done: arch pass, security pass, code pass, ux pass, ui skipped",
+      "ts": "2026-12-21T05:34:35Z"
     }
   ]
 }

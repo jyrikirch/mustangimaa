@@ -8,7 +8,9 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
 `godot`, Node.js LTS and Python 3 (tools only).
 1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`).
 2. Lint: `godot --headless --path . -s res://tools/ci/check_scripts.gd`. Unit tests:
-   `godot --headless --path . -s res://tests/unit/runner.gd` (all unit tests are GDScript).
+   `godot --headless --path . -s res://tests/unit/runner.gd` (all unit tests are GDScript; they run on the first
+   frame, so the scene tests `test_farm_walk.gd` and `test_input_focus.gd` can build the world and the UI and send
+   real key and gamepad events through the viewport).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/`.
 4. Play from source: `godot --path .`.

@@ -7,6 +7,7 @@ const DIR := "res://tests/unit"
 
 var failures: Array = []
 var _current := ""
+var _started := false
 
 
 func check(ok: bool, what: String) -> void:
@@ -14,7 +15,17 @@ func check(ok: bool, what: String) -> void:
 		failures.append("%s: %s" % [_current, what])
 
 
-func _initialize() -> void:
+## The tests run on the first frame, not in _initialize: only then is the root viewport inside the tree, which the
+## scene-level tests (test_farm_walk.gd, test_input_focus.gd) need for focus and input.
+func _process(_delta: float) -> bool:
+	if _started:
+		return false
+	_started = true
+	_run()
+	return false
+
+
+func _run() -> void:
 	var count := 0
 	for f in DirAccess.get_files_at(DIR):
 		if not (f.begins_with("test_") and f.ends_with(".gd")):

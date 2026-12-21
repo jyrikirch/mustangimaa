@@ -41,6 +41,16 @@ Hoiatust näidatakse tavaliselt ainult esimesel korral.
 - Ühes arvutis saab olla kuni 4 mängijat.
 - Mäng salvestab ise. Salvestusnuppu ei ole.
 
+## Juhtimine
+
+- **Talus kõndimine:** nooleklahvid, WASD või mängupuldi juhtkang ja ristnupp. Aiad, hooned ja puud on ees;
+  aedikusse ja väljakule pääseb värava kaudu.
+- **Menüü talus:** Tab-klahv või mängupuldi Y-nupp viib menüüsse, seal liiguvad nooleklahvid nuppude vahel ja
+  Enter või tühik vajutab nuppu. Tagasi kõndima: WASD, mängupuldi B-nupp või uuesti Y. Hiirega saab nuppe alati
+  klõpsata.
+- **Ratsutamine:** nooleklahvid või juhtkang juhivad hobust, tühik või mängupuldi A-nupp on hüpe.
+- **Paus:** Esc või mängupuldi menüünupp.
+
 ## Lapsevanema värav ja seaded
 
 Hammasratta nupp avab lapsevanema värava: korrutustehe, mille vastus tuleb kirjutada numbritega.

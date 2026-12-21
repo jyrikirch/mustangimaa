@@ -10,6 +10,7 @@ const SettingsUi = preload("res://src/game/ui_settings.gd")
 const ICON := "res://assets/ui/%s.svg"
 const SYMBOLS := {"op.plus": "+", "op.minus": "−", "op.times": "×", "op.divided": ":", "word.equals": "="}
 const HOVER_SECONDS := 0.5
+const RESULT_FOCUS_DELAY := 0.8
 
 # NFR-003 colours. Contrast ratios (WCAG, computed for the dev report): white button text on NORMAL 6.8:1, on HOVER
 # 5.4:1, on PRESSED 9.4:1; TEXT on the panel 11.0:1 and ERROR on the panel 6.9:1 (worst case: the 92 % panel over
@@ -38,11 +39,15 @@ var _quiet := false          # true while the UI itself moves the focus: no name
 var _focus_next: Control     # the control that gets the focus after a rebuild (e.g. the field with an error)
 var _rebuilt_at := 0
 var _mouse_moved_at := 0
+var _delay_focus: Control    # gets the focus after _delay_left seconds (the ride result, UX-19)
+var _delay_left := 0.0
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_mouse_moved_at = Time.get_ticks_msec()
+	elif event is InputEventMouseButton and event.pressed and _walk_view():
+		leave_menu.call_deferred()   # a mouse click on the farm leaves no focus behind: the arrow keys walk again
 
 
 func setup(c) -> void:
@@ -114,6 +119,9 @@ func _rebuild(same_screen := false) -> void:
 	var keep: String = str(was.get_meta("fid", "")) if same_screen and was != null and _root.is_ancestor_of(was) else ""
 	for c in _root.get_children():
 		c.queue_free()
+	if _root.is_inside_tree():
+		_root.get_viewport().gui_release_focus()   # the old controls stay until freed; none may keep the focus
+	_delay_focus = null
 	_bars = {}
 	_ride_info = null
 	_care_info = null
@@ -148,6 +156,12 @@ func _rebuild(same_screen := false) -> void:
 	_quiet = true
 	if _focus_next != null:
 		_focus_next.grab_focus()
+	elif _delay_focus != null or care_active():
+		pass   # a jump/brush press (Space, gamepad A = ui_accept) must not land on a button
+	elif _walk_view():
+		# FR-004 AC-1: the farm starts in walking mode; only a player already in the menu stays in it.
+		if keep != "" and not _focus_fid(_box, keep):
+			_focus_first(_box)
 	elif keep == "" or not _focus_fid(_box, keep):
 		_focus_first(_box)
 	_quiet = false
@@ -218,9 +232,35 @@ func _apply_font() -> void:
 	_toast.add_theme_font_override("font", theme.default_font)
 
 
+## The farm without a form or brushing: the movement keys walk unless the menu has the focus.
+func _walk_view() -> bool:
+	return core != null and core.screen() == "farm" and core.horses_needing_name().is_empty() and not care_active()
+
+
+func menu_focused() -> bool:
+	var f := _root.get_viewport().gui_get_focus_owner() if _root.is_inside_tree() else null
+	return f != null and _root.is_ancestor_of(f)
+
+
+## FR-004 AC-1: whether the movement actions walk the character now (main.gd polls them only then).
+func walk_allowed() -> bool:
+	return _walk_view() and not menu_focused()
+
+
+## Tab or gamepad Y on the farm: into the menu (its first control, read aloud) or back to walking.
+func enter_menu() -> void:
+	if _walk_view():
+		_focus_first(_box)
+
+
+func leave_menu() -> void:
+	if _walk_view() and _root.is_inside_tree():
+		_root.get_viewport().gui_release_focus()
+
+
 func _focus_first(n: Node) -> bool:
 	for c in n.get_children():
-		if c is BaseButton or c is LineEdit:
+		if (c is BaseButton or c is LineEdit) and c.focus_mode != Control.FOCUS_NONE:
 			c.grab_focus()
 			return true
 		if _focus_first(c):
@@ -682,7 +722,9 @@ func _icon(name: String, parent: Node) -> void:
 func _ride() -> void:
 	var res: Dictionary = core.last_ride_result()
 	var top := row()
-	button("pause.title", func(): core.pause(), "menu/continue", top)
+	# UX-18: Space and gamepad A are both "jump" and "ui_accept", so the Pause button never takes the focus on the
+	# ride; Esc and the gamepad menu button pause, and the mouse can still click it.
+	button("pause.title", func(): core.pause(), "menu/continue", top).focus_mode = Control.FOCUS_NONE
 	if not res.is_empty() and not core.ride_state()["on_course"]:
 		_result(res)
 		return
@@ -709,7 +751,9 @@ func _result(res: Dictionary) -> void:
 		_icon("star" if res["stars"][s] else "star_empty", stars)
 		plain(core.text("result.star." + s), stars)
 	var course: String = res["course"]
-	button("result.again", func(): core.start_course(course))
+	# UX-19: the focus goes to "Uuesti", but only after a moment, so a jump pressed as the ride ends restarts nothing.
+	_delay_focus = button("result.again", func(): core.start_course(course))
+	_delay_left = RESULT_FOCUS_DELAY
 	button("act.dismount", func(): core.dismount())
 
 
@@ -756,6 +800,12 @@ func _reminder() -> void:
 
 func _live(delta: float) -> void:
 	_blink += delta
+	if _delay_focus != null:
+		_delay_left -= delta
+		if _delay_left <= 0.0:
+			if is_instance_valid(_delay_focus) and _delay_focus.is_inside_tree() and not menu_focused():
+				_delay_focus.grab_focus()
+			_delay_focus = null
 	if not _bars.is_empty():
 		var values: Dictionary = core.bars()
 		for b in _bars:
