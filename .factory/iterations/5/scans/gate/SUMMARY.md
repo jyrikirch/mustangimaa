@@ -1,12 +1,12 @@
 # Static security scan: mustangimaa
 
-Result: **COMPLETE** · findings 1 · blocking 1 · commit e6a38325d82c · scanned files 2777 · tree 45c1be125a1a · config 4be08d7bc10a · 2026-12-24T07:50:45Z
+Result: **COMPLETE** · findings 1 · blocking 1 · commit ec3ca18b2aba · scanned files 2777 · tree 4e87b8bbecba · config 4be08d7bc10a · 2026-12-24T08:33:33Z
 
 ## Scanners
 | Scanner | Status | Version (pinned) | Canary | Coverage | Findings | Blocking |
 |---|---|---|---|---|---|---|
 | semgrep | ran | 1.189.0 (1.189.0) | detected | rules 695, files 1480, errors 2 | 1 | 1 |
-| gitleaks | ran | 8.30.1 (8.30.1) | detected | files 2777, commits 8 | 0 | 0 |
+| gitleaks | ran | 8.30.1 (8.30.1) | detected | files 2777, commits 9 | 0 | 0 |
 | trivy | ran | 0.77.0 (0.77.0) | detected | targets 0 | 0 | 0 |
 | npm-audit | not_applicable (no package-lock.json) | - (any) | skipped | - | 0 | 0 |
 

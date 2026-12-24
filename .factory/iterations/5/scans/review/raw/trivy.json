@@ -3,8 +3,8 @@
   "Trivy": {
     "Version": "0.77.0"
   },
-  "ReportID": "01a2a6ff-b071-75ec-ae5a-dd986d488a9a",
-  "CreatedAt": "2026-12-24T09:41:44.4333882+02:00",
-  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-GVW8aE/tree",
+  "ReportID": "01a2a716-233a-7e3e-843b-c8e8a3fd12b8",
+  "CreatedAt": "2026-12-24T10:06:15.6109334+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-V1rfLE/tree",
   "ArtifactType": "filesystem"
 }

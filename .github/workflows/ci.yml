@@ -40,8 +40,12 @@ jobs:
         run: godot --headless --path . -s res://tests/unit/runner.gd
       - name: Acceptance tests (game logic, headless)
         run: godot --headless --path . -s res://tests/acceptance/game/runner.gd
+      # Files, not the folder: Node 24 loads a folder argument as a module. failglob: no matching file fails the step
+      # (node --test itself passes with zero tests). The release job runs the same command.
       - name: Acceptance tests (static checks)
-        run: node --test tests/acceptance/static/
+        run: |
+          shopt -s failglob
+          node --test tests/acceptance/static/*.test.mjs
       # FR-018, FR-019, NFR-003: fails while any file in assets/voice/ equals the silent placeholder
       # assets/audio/vaikus.ogg, so a game without its Estonian voice can never be released (gate item 2, UX-12).
       - name: No silent voice placeholder
@@ -115,7 +119,9 @@ jobs:
       - name: Static acceptance checks on the built exe (size limit NFR-007)
         env:
           MUSTANGIMAA_EXE: build/Mustangimaa.exe
-        run: node --test tests/acceptance/static/
+        run: |
+          shopt -s failglob
+          node --test tests/acceptance/static/*.test.mjs
       - name: Nothing is written to %APPDATA% (NFR-006)
         run: bash tools/release/check-no-appdata.sh build/Mustangimaa.exe
       - name: SHA-256 checksum

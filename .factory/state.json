@@ -215,6 +215,30 @@
       "iteration": 5,
       "result": "PASS; opening a pull request and waiting for CI",
       "ts": "2026-12-24T07:53:40Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "CI on pull request 2: scan pass, 114 game and 46 unit tests pass on GitHub, static tests step fails (Node 24 does not take a folder after --test); small CI fix in the same round",
+      "ts": "2026-12-24T07:55:46Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 5,
+      "result": "DEV_COMPLETE (second CI fix): static tests step names the files, works on Node 24, cannot pass with zero tests",
+      "ts": "2026-12-24T08:04:19Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "repeated reviews done: arch pass, security pass, code pass, ux pass, ui skipped; human accepts manual NFR-008 measurement for version 1",
+      "ts": "2026-12-24T08:30:18Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 5,
+      "result": "repeated gate PASS; pushing the CI fix to pull request 2",
+      "ts": "2026-12-24T08:36:53Z"
     }
   ]
 }

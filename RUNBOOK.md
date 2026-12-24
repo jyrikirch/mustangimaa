@@ -12,7 +12,8 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
    frame, so the scene tests `test_farm_walk.gd` and `test_input_focus.gd` can build the world and the UI and send
    real key and gamepad events through the viewport).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
-   `node --test tests/acceptance/static/`.
+   `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
+   a folder; the summary must show 27 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).

@@ -4,17 +4,17 @@
  "config": "tools/security-scan/scanners.json",
  "config_sha256": "4be08d7bc10a108ec2d22d59ed50aa33b2d2b71fbe4c81f825efb37309d743c1",
  "repo": "mustangimaa",
- "git_head": "e6a38325d82c3f2defa5b3fef02c784ad90417a7",
+ "git_head": "ec3ca18b2aba26d4f83fe811cf18a5937468ff19",
  "source": {
   "files": 2777,
-  "tree_sha256": "45c1be125a1a2e2e8f283cabe86d827b6dfd5505c17c4e817633608ae2fc9d85",
+  "tree_sha256": "4e87b8bbecbac2016d7c9695fdadb50e4b0f22c30f7bcdd31345bb604f165c7a",
   "excluded": [
    ".factory"
   ],
   "links_skipped": []
  },
- "started": "2026-12-24T07:48:53Z",
- "finished": "2026-12-24T07:50:45Z",
+ "started": "2026-12-24T08:31:36Z",
+ "finished": "2026-12-24T08:33:33Z",
  "complete": true,
  "problems": [],
  "scanners": {
@@ -69,7 +69,7 @@
     "errors": 2
    },
    "output": "raw/semgrep.json",
-   "output_sha256": "ead4cd0ae89bc79f7f35f3509a5879294c8bdc703e6ec1c4e817f84e1a50ee2a",
+   "output_sha256": "00e43bc251425515a9fb8e96282a5ccb58ea85b8650ec83e2310f29e5f8ce06e",
    "findings": 1,
    "blocking": 1
   },
@@ -86,7 +86,7 @@
    "exit_code": 0,
    "coverage": {
     "files": 2777,
-    "commits": 8
+    "commits": 9
    },
    "output": "raw/gitleaks.json",
    "output_sha256": "7c352376df347c66832ef759f3bc2fa483a62eb549a96be55903cd49b46ee237",
@@ -114,7 +114,7 @@
     "targets": 0
    },
    "output": "raw/trivy.json",
-   "output_sha256": "d275f8f438686811d92c55a8a27467e4537d63d67e1d235858f098ddb993057b",
+   "output_sha256": "f845753034d972364de3ddbe8a97f2021629fb61f1368e9281ae9b5253cd2e4b",
    "findings": 0,
    "blocking": 0
   },
