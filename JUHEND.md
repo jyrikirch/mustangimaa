@@ -78,6 +78,13 @@ ainult sellesse arvutisse. Logifail (`mustangimaa.log`) on mängu kaustas, on ku
 
 ## Teadaolevad piirangud (versioon 0.1)
 
-- Ettelugemise hääled on esimeses versioonis veel vaiksed kohatäited. Eestikeelsed hääled lisatakse uuemas
-  väljalaskes; mängu tekstid on kogu aeg ekraanil näha.
+- Ettelugemise hääl on arvutihääl (TartuNLP Neurokõne kõnesüntees), mitte inimese salvestus.
 - Hobused, talu ja rajad on lihtsatest 3D-kujunditest.
+
+## Litsentsid
+
+- Mäng on tasuta. Ettelugemise häälte litsents on CC BY-NC-SA 4.0: hääli ei tohi kasutada ärilisel eesmärgil.
+  See on TartuNLP kõnemudeli litsents; loodud helifailide kohta TartuNLP eraldi tingimusi kirja pannud ei ole ja
+  projekti omanik on sellega arvestanud.
+- Lähtekoodi litsents on GPL-3.0. See ei kehti häälefailidele.
+- Kõigi varude autorid ja litsentsid on failis `LITSENTSID.txt`.

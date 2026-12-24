@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
   "stage": "release",
-  "iteration": 4,
-  "status": "awaiting_human",
+  "iteration": 5,
+  "status": "approved",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -173,6 +173,48 @@
       "iteration": 4,
       "result": "branch protection on main set (test, scan); 75 min CI accepted; waiting: Fix the licence commit on GitHub main",
       "ts": "2026-12-21T05:51:27Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "human keeps GPL-3.0; main joined into iteration-4; pull request 1 opened; waiting for CI",
+      "ts": "2026-12-24T07:19:40Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "CI on pull request 1: scan pass, test fail (unzip missing on the Windows runner in install-godot.sh, tests never started); waiting: Extra round for CI, and the voice licence",
+      "ts": "2026-12-24T07:21:26Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "human: allow iteration 5; accept CC BY-NC-SA 4.0 for the voices. Rework: (1) CI install script must not need unzip; (2) correct the voice licence records",
+      "ts": "2026-12-24T07:26:25Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 5,
+      "result": "DEV_COMPLETE: CI install script works without unzip, voice licence records corrected, NFR-011 test narrowed for voices by human decision; 114/114 game, 26/27 static",
+      "ts": "2026-12-24T07:39:54Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-24T07:42:17Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "reviews done: arch pass, security pass, code pass, ux pass, ui skipped",
+      "ts": "2026-12-24T07:47:34Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 5,
+      "result": "PASS; opening a pull request and waiting for CI",
+      "ts": "2026-12-24T07:53:40Z"
     }
   ]
 }

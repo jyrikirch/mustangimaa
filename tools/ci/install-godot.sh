@@ -21,13 +21,21 @@ for f in "$editor" "$templates"; do
   sha512sum -c "${f}.sha512"
 done
 
-unzip -q -o "$editor"
-cp "Godot_v${ver}_win64_console.exe" godot.exe
+# Git Bash on the GitHub runner has no unzip, and its own tar cannot read zip files. The tar.exe that ships with
+# Windows can (a .tpz is a zip file too).
+wintar="$(cygpath -u "$SYSTEMROOT")/System32/tar.exe"
+
+"$wintar" -xf "$editor"
+# The console build finds the editor by its own file name and refuses to run when renamed ("Invalid wrapper
+# executable name"), so `godot` is a one-line launcher for the bash steps.
+printf '#!/usr/bin/env bash\nexec "$(dirname "$0")/Godot_v%s_win64_console.exe" "$@"\n' "$ver" > godot
+chmod +x godot
 
 # Export templates go where the editor looks for them: %APPDATA%/Godot/export_templates/<x.y.stable>/
 tdir="$(cygpath -u "$APPDATA")/Godot/export_templates/${ver/-/.}"
 mkdir -p "$tdir"
-unzip -q -o -j "$templates" -d "$tdir"
+# The archive holds one folder, templates/; its files go straight into $tdir.
+"$wintar" -xf "$templates" --strip-components=1 -C "$(cygpath -w "$tdir")"
 
 echo "$(cygpath -w "$dest")" >> "$GITHUB_PATH"
-"./godot.exe" --headless --version
+./godot --headless --version

@@ -31,3 +31,14 @@ music (FR-020), and a voice file for every text and every number 0–1000 (FR-01
 - Exit cost: low; any file can be replaced by a better asset with the same name.
 - Known gap: voice lines are silent and sounds are synthesised, not recorded (FR-019 AC-1..3, FR-020 "päris
   salvestatud"); reported as a known limitation and listed for the manual release checks.
+
+## Amendment 2026-12-24 (iteration 5): voice licence
+- The voice files are no longer silent: the human generated them with the TartuNLP text-to-speech service in
+  iteration 3. They were recorded as CC BY 4.0, which nothing supports.
+- They are now recorded as CC-BY-NC-SA-4.0, the licence on the model card of TartuNLP's model
+  (<https://huggingface.co/tartuNLP/fastpitch-est>), which also asks for prior written consent for commercial use.
+  TartuNLP does not state terms for the generated audio.
+- NFR-011 allows other licences only by the human's decision. The human accepted this one, with that open point,
+  for the voice files of the free game (decision 389EC9B3).
+- Consequences: the voices, and a game that contains them, may not be used commercially. The repository's GPL-3.0
+  `LICENSE` covers the code, not `assets/voice/`. Exit: replace the files in `assets/voice/`.

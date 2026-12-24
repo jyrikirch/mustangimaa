@@ -18,6 +18,7 @@ replaced, each one atomically, so stopping and starting again continues where it
 The service returns WAV. When VLC is installed in its default folder (as for tools/audio/make_sounds.py) the line
 is saved as Ogg Vorbis (<key>.ogg, the placeholder's own name); otherwise it is saved as <key>.wav and the
 placeholder <key>.ogg is removed. The game loads either. Afterwards run `godot --headless --path . --import`.
+Licence of the generated lines: CC-BY-NC-SA-4.0 (the TartuNLP model's licence; no commercial use), see LITSENTSID.txt.
 """
 import csv
 import filecmp

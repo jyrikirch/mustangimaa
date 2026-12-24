@@ -27,8 +27,11 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
   (failed, skipped, explanations over 15 s). Then run `godot --headless --path . --import` and the tests, and commit
   `assets/voice/`. For a new text: `python tools/voice/make_voice.py` adds its placeholder, `--generate` speaks it.
   `--check` (run in CI) fails while any file in `assets/voice/` equals `assets/audio/vaikus.ogg`.
-  Release check: the project owner confirms TartuNLP's licence terms for the synthesised speech
-  (`assets/ASSETS.csv`, `LITSENTSID.txt` record CC BY 4.0 with attribution until confirmed).
+  Licence of the voices: CC-BY-NC-SA-4.0, so no commercial use; the game must stay free while it contains them.
+  This is the licence of the TartuNLP model (<https://huggingface.co/tartuNLP/fastpitch-est>); TartuNLP does not
+  state terms for the generated audio, and the project owner accepted that (decision 389EC9B3). The repository's
+  GPL-3.0 `LICENSE` covers the code, not `assets/voice/`. Records: `assets/ASSETS.csv` and `LITSENTSID.txt` (with
+  the paper the model card asks to cite).
 - Handwriting font after a new character appears in a text: `python tools/fonts/make_cursive_font.py`.
 - Pictures: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
   the Ogg Vorbis encoding, see the script header).

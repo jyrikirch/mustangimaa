@@ -56,7 +56,9 @@ function register() {
 
 test('NFR-011: every asset file has a source, an allowed licence and an author in assets/ASSETS.csv', () => {
   const entries = register();
-  const badLicence = entries.filter((e) => !ALLOWED.has(norm(e.license ?? ''))).map((e) => `${e.path}: ${e.license}`);
+  // The only exception, by the user's decision 389EC9B3: CC BY-NC-SA 4.0 for the voice files, entry path exactly `voice/`.
+  const byDecision = (e) => e.path === 'voice/' && e.license === 'CC-BY-NC-SA-4.0';
+  const badLicence = entries.filter((e) => !ALLOWED.has(norm(e.license ?? '')) && !byDecision(e)).map((e) => `${e.path}: ${e.license}`);
   assert.deepEqual(badLicence, [], `licences outside CC0 / CC BY 4.0 / SIL OFL / MIT-BSD:\n${badLicence.join('\n')}`);
   const incomplete = entries.filter((e) => !e.path || !e.source || !e.author).map((e) => e.path);
   assert.deepEqual(incomplete, [], `entries without source or author: ${incomplete.join(', ')}`);
