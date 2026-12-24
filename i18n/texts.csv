@@ -1,0 +1,1255 @@
+keys,et
+app.title,Mustangimaa
+common.yes,Jah
+common.no,Ei
+common.next,Edasi
+common.back,Tagasi
+common.done,Valmis
+common.speaker,Loe ette
+common.close,Sulge
+start.title,Kes mängib?
+start.new_player,Uus mängija
+start.parent,Lapsevanemale
+start.full,Mängijaid on juba neli. Lapsevanem saab seadetes mõne mängija kustutada.
+start.unreadable,Seda mängijat ei saanud avada
+create.name,Mis on sinu nimi?
+create.picture,Vali oma pilt
+create.boy,Poiss
+create.girl,Tüdruk
+create.age,Kui vana sa oled?
+create.letters,Milliste tähtedega kirjutame?
+create.read_aloud,Kas loeme kõik tekstid ette?
+create.start,Alustame!
+name.hint,Võid kasutada hüüdnime.
+name.empty,Kirjuta siia nimi.
+name.too_long,Nimi võib olla kuni 20 tähte pikk.
+name.invalid_chars,"Nimes saavad olla tähed, tühik ja sidekriips."
+name.duplicate,See nimi on juba olemas. Vali mõni teine nimi.
+msg.try_again,Proovime uuesti!
+age.3-4,3-4 aastat
+age.5-6,5-6 aastat
+age.7-9,7-9 aastat
+age.10-12,10-12 aastat
+age.13+,13 aastat ja rohkem
+case.upper,SUURED TRÜKITÄHED
+case.lower,väikesed trükitähed
+case.cursive,kirjatähed
+horse.pony,Poni
+horse.horse,Hobune
+horse.suggest.pony,Täpi
+horse.suggest.horse,Tuisk
+horse.name_title,Pane hobusele nimi
+horse.take_suggestion,Võta see nimi
+horse.coat_title,Vali karvavärv
+horse.choose,Vali hobune
+coat.bay,Kõrb
+coat.chestnut,Raudjas
+coat.grey,Hallik
+coat.dun,Kõrvik
+coat.black,Must
+coat.white,Valge
+bar.food,Kõht täis
+bar.water,Janu
+bar.energy,Energia
+bar.clean,Puhtus
+bar.mood,Tuju
+farm.where_to_go,Kuhu lähme?
+place.stall,Tall
+place.paddock,Aedik
+place.arena,Treeningväljak
+place.meadow,Niit
+act.lead.stall,Vii hobune talli
+act.lead.paddock,Vii hobune aedikusse
+act.lead.arena,Vii hobune väljakule
+act.lead.meadow,Vii hobune niidule
+act.mount,Istu selga
+act.dismount,Tule seljast maha
+act.start.pony,Alusta Ponirada
+act.start.meadow,Alusta Niidurada
+care.brush,Harja hobust
+care.comb,Kammi lakka ja saba
+care.hooves,Puhasta kabjad
+care.water,Täida joogiämber
+care.stroke,Liiguta hiirt hobuse kohal või vajuta tühikut.
+stall.feed,Toit
+stall.treats,Maiused
+stall.cabinet,Auhinnakapp
+stall.switch_horse,Vaheta hobust
+cabinet.empty,Kapp on veel tühi. Sõida rada ja saad auhinna!
+food.hay,Hein
+food.oats,Kaer
+food.carrot,Porgand
+food.apple,Õun
+food.bread_crust,Leivakoorik
+food.sugar_cube,Suhkrutükk
+food.swede,Kaalikas
+msg.too_many_treats,Liiga palju maiuseid teeb hobuse kõhu haigeks. Hobune heidab natukeseks puhkama.
+mount.colic,Hobusel on kõht haige. Ta vajab nüüd puhkust.
+mount.tired,Hobune on väsinud. Ta vajab puhkust ja süüa.
+mount.place,Selga saab istuda treeningväljakul või niidul.
+explain.care,Hoolitse hobuse eest! Liiguta hiirt hobuse kohal või vajuta tühikut. Iga liigutus teeb hobuse puhtamaks.
+explain.gate,Aediku uks avaneb arvutamisega. Vali õige vastus ja uks läheb lahti. Aega on nii palju kui vaja.
+explain.riding,"Hobune jookseb tõkke poole. Kui tõke helendab või hobune on tõkke ees, vajuta hüpet."
+explain.helmet,Ratsutades kanname alati kiivrit. Kiiver hoiab pea kaitstuna.
+praise.1,Tubli!
+praise.2,Väga hea!
+praise.3,Sa oled vahva!
+praise.4,Hästi tehtud!
+praise.5,Suurepärane!
+praise.6,Hobune on sinuga väga rahul!
+praise.7,Imeline!
+praise.8,Nii hästi läks!
+hint.1,Loeme koos!
+hint.2,"Proovi veel kord, sa saad hakkama!"
+gate.title,Aediku uks
+gate.choose,Vali üks vastus.
+gate.type_number,Kirjuta vastus numbritega.
+gate.type_hint,Kirjuta vastus ja vajuta sisestusklahvi.
+gate.solution,Vaatame koos samm-sammult.
+gate.solution_is,Vastus on
+gate.hint_picture,Vihje
+ride.press_jump,Vajuta hüpet!
+ride.time,Aeg
+ride.faults,Vead
+ride.seconds,sekundit
+course.pony,Ponirada
+course.meadow,Niidurada
+course.meadow_unlocked,Niidurada on nüüd lahti! Proovi uut rada talu niidul.
+course.locked,Niidurada avaneb pärast Ponirada.
+result.title,Rada on läbi!
+result.star.time,Aja täht
+result.star.clean,Puhtuse täht
+result.star.mood,Tuju täht
+result.again,Sõida uuesti
+award.rosette.pony,Ponirada rosett
+award.rosette.meadow,Niidurada rosett
+award.medal.bronze.pony,Ponirada pronksmedal
+award.medal.silver.pony,Ponirada hõbemedal
+award.medal.gold.pony,Ponirada kuldmedal
+award.medal.bronze.meadow,Niidurada pronksmedal
+award.medal.silver.meadow,Niidurada hõbemedal
+award.medal.gold.meadow,Niidurada kuldmedal
+award.trophy,Suur karikas
+pause.title,Paus
+pause.continue,Jätka
+pause.switch_player,Vaheta mängijat
+pause.quit,Välju
+pause.end_ride,Lõpeta sõit
+parent.title,Lapsevanemale
+parent.question,Kirjuta vastus numbritega
+parent.ok,Ava seaded
+settings.title,Seaded
+settings.profile,Mängija
+settings.age_group,Vanuserühm
+settings.letter_case,Tähetüüp
+settings.read_aloud,Ettelugemine
+settings.on,Sees
+settings.off,Väljas
+settings.volume_music,Muusika valjus
+settings.volume_sfx,Helide valjus
+settings.volume_voice,Hääle valjus
+settings.graphics,Graafika
+gq.low,Madal
+gq.medium,Keskmine
+gq.high,Kõrge
+settings.fullscreen,Täisekraan
+settings.reminder,Mänguaja meeldetuletus
+settings.minutes,minutit
+settings.save_dir,Salvestuskaust
+settings.rikutud,"Kui mõnda mängijat ei saanud avada, jääb tema fail salvestuskausta laiendiga .rikutud. Mäng neid faile ei kustuta, lapsevanem saab need ise kustutada."
+settings.gate_note,"Lapsevanema värav on lapselukk, mitte turvalukk."
+settings.delete,Kustuta mängija
+settings.overview,Arvutamise edenemine
+settings.no_profile,Mängijat pole valitud.
+confirm.delete,Kas kustutame selle mängija? Seda ei saa tagasi võtta.
+confirm.yes,"Jah, kustuta"
+confirm.no,"Ei, jäta alles"
+overview.age,Vanuserühm
+overview.stage,Aste
+overview.solved,Lahendatud
+overview.recent20,Viimase 20 õiged
+overview.play_time,Mänguaeg
+reminder.rest,"{horse} tahab puhata, tule homme tagasi!"
+reminder.end_game,Lõpeta mäng
+reminder.continue,Mängi edasi
+stage.3-4.1,Loendamine 1-3
+stage.3-4.2,Loendamine 1-5
+stage.3-4.3,Kus on rohkem?
+stage.3-4.4,Kujundite sobitamine
+stage.5-6.1,Liitmine 5 piires
+stage.5-6.2,Liitmine ja lahutamine 5 piires
+stage.5-6.3,Liitmine ja lahutamine 10 piires
+stage.5-6.4,Loendamine 20-ni
+stage.7-9.1,Liitmine ja lahutamine 20 piires
+stage.7-9.2,Liitmine ja lahutamine 100 piires
+stage.7-9.3,"Korrutamine 2, 5 ja 10-ga"
+stage.7-9.4,Korrutustabel
+stage.7-9.5,Raha
+stage.7-9.6,Kell
+stage.10-12.1,Korrutamine ja jagamine 100 piires
+stage.10-12.2,Murrud
+stage.10-12.3,Protsendid ja allahindlus
+stage.10-12.4,Mõõtühikud
+stage.13+.1,Protsendid
+stage.13+.2,Kasum
+stage.13+.3,Eelarve
+stage.13+.4,Lihtvõrrandid
+task.count.apple,Mitu õuna sa näed?
+task.count.carrot,Mitu porgandit sa näed?
+task.count.horseshoe,Mitu hobuserauda sa näed?
+task.compare.apple,Kus on rohkem õunu?
+task.compare.carrot,Kus on rohkem porgandeid?
+task.compare.horseshoe,Kus on rohkem hobuseraudu?
+task.shape,Leia sama kujund:
+shape.circle,ring
+shape.square,ruut
+shape.triangle,kolmnurk
+shape.star,täht
+shape.heart,süda
+op.plus,pluss
+op.minus,miinus
+op.times,korda
+op.divided,jagatud
+word.equals,võrdub
+word.is,on
+word.x,iks
+word.clock,kell
+word.euro,euro
+word.euros,eurot
+word.cents,senti
+word.percent,protsenti
+word.of_number,arvust
+task.how_much,Kui palju see on?
+task.money.have,Sul on
+task.money.costs.apple,Õunad maksavad
+task.money.costs.carrot,Porgandid maksavad
+task.money.costs.horseshoe,Hobuseraud maksab
+task.money.change,Mitu senti saad tagasi?
+task.clock,Mis kell on?
+clock.quarter,veerand
+clock.half,pool
+clock.three_quarters,kolmveerand
+task.fraction.2,Kui palju on pool arvust
+task.fraction.3,Kui palju on kolmandik arvust
+task.fraction.4,Kui palju on veerand arvust
+task.percent_of,Kui palju on
+task.price,Asi maksab
+task.discount,Allahindlus on
+task.increase,Hind tõuseb
+task.new_price,Mis on uus hind eurodes?
+task.units.how_many,Mitu
+unit.cm,sentimeetrit
+unit.m,meetrit
+unit.g,grammi
+unit.kg,kilogrammi
+unit.min,minutit
+unit.h,tundi
+task.profit.sold,Müüsid hobusetarvikud hinnaga
+task.profit.bought,Ostsid need hinnaga
+task.profit.costs,Muud kulud olid
+task.profit.question,Kui suur on kasum eurodes?
+task.budget.have,Sul on
+task.budget.price,Üks heinapall maksab
+task.budget.question,Mitu heinapalli saad osta?
+task.find_x,Leia iks!
+num.0,null
+num.1,üks
+num.2,kaks
+num.3,kolm
+num.4,neli
+num.5,viis
+num.6,kuus
+num.7,seitse
+num.8,kaheksa
+num.9,üheksa
+num.10,kümme
+num.11,üksteist
+num.12,kaksteist
+num.13,kolmteist
+num.14,neliteist
+num.15,viisteist
+num.16,kuusteist
+num.17,seitseteist
+num.18,kaheksateist
+num.19,üheksateist
+num.20,kakskümmend
+num.21,kakskümmend üks
+num.22,kakskümmend kaks
+num.23,kakskümmend kolm
+num.24,kakskümmend neli
+num.25,kakskümmend viis
+num.26,kakskümmend kuus
+num.27,kakskümmend seitse
+num.28,kakskümmend kaheksa
+num.29,kakskümmend üheksa
+num.30,kolmkümmend
+num.31,kolmkümmend üks
+num.32,kolmkümmend kaks
+num.33,kolmkümmend kolm
+num.34,kolmkümmend neli
+num.35,kolmkümmend viis
+num.36,kolmkümmend kuus
+num.37,kolmkümmend seitse
+num.38,kolmkümmend kaheksa
+num.39,kolmkümmend üheksa
+num.40,nelikümmend
+num.41,nelikümmend üks
+num.42,nelikümmend kaks
+num.43,nelikümmend kolm
+num.44,nelikümmend neli
+num.45,nelikümmend viis
+num.46,nelikümmend kuus
+num.47,nelikümmend seitse
+num.48,nelikümmend kaheksa
+num.49,nelikümmend üheksa
+num.50,viiskümmend
+num.51,viiskümmend üks
+num.52,viiskümmend kaks
+num.53,viiskümmend kolm
+num.54,viiskümmend neli
+num.55,viiskümmend viis
+num.56,viiskümmend kuus
+num.57,viiskümmend seitse
+num.58,viiskümmend kaheksa
+num.59,viiskümmend üheksa
+num.60,kuuskümmend
+num.61,kuuskümmend üks
+num.62,kuuskümmend kaks
+num.63,kuuskümmend kolm
+num.64,kuuskümmend neli
+num.65,kuuskümmend viis
+num.66,kuuskümmend kuus
+num.67,kuuskümmend seitse
+num.68,kuuskümmend kaheksa
+num.69,kuuskümmend üheksa
+num.70,seitsekümmend
+num.71,seitsekümmend üks
+num.72,seitsekümmend kaks
+num.73,seitsekümmend kolm
+num.74,seitsekümmend neli
+num.75,seitsekümmend viis
+num.76,seitsekümmend kuus
+num.77,seitsekümmend seitse
+num.78,seitsekümmend kaheksa
+num.79,seitsekümmend üheksa
+num.80,kaheksakümmend
+num.81,kaheksakümmend üks
+num.82,kaheksakümmend kaks
+num.83,kaheksakümmend kolm
+num.84,kaheksakümmend neli
+num.85,kaheksakümmend viis
+num.86,kaheksakümmend kuus
+num.87,kaheksakümmend seitse
+num.88,kaheksakümmend kaheksa
+num.89,kaheksakümmend üheksa
+num.90,üheksakümmend
+num.91,üheksakümmend üks
+num.92,üheksakümmend kaks
+num.93,üheksakümmend kolm
+num.94,üheksakümmend neli
+num.95,üheksakümmend viis
+num.96,üheksakümmend kuus
+num.97,üheksakümmend seitse
+num.98,üheksakümmend kaheksa
+num.99,üheksakümmend üheksa
+num.100,sada
+num.101,sada üks
+num.102,sada kaks
+num.103,sada kolm
+num.104,sada neli
+num.105,sada viis
+num.106,sada kuus
+num.107,sada seitse
+num.108,sada kaheksa
+num.109,sada üheksa
+num.110,sada kümme
+num.111,sada üksteist
+num.112,sada kaksteist
+num.113,sada kolmteist
+num.114,sada neliteist
+num.115,sada viisteist
+num.116,sada kuusteist
+num.117,sada seitseteist
+num.118,sada kaheksateist
+num.119,sada üheksateist
+num.120,sada kakskümmend
+num.121,sada kakskümmend üks
+num.122,sada kakskümmend kaks
+num.123,sada kakskümmend kolm
+num.124,sada kakskümmend neli
+num.125,sada kakskümmend viis
+num.126,sada kakskümmend kuus
+num.127,sada kakskümmend seitse
+num.128,sada kakskümmend kaheksa
+num.129,sada kakskümmend üheksa
+num.130,sada kolmkümmend
+num.131,sada kolmkümmend üks
+num.132,sada kolmkümmend kaks
+num.133,sada kolmkümmend kolm
+num.134,sada kolmkümmend neli
+num.135,sada kolmkümmend viis
+num.136,sada kolmkümmend kuus
+num.137,sada kolmkümmend seitse
+num.138,sada kolmkümmend kaheksa
+num.139,sada kolmkümmend üheksa
+num.140,sada nelikümmend
+num.141,sada nelikümmend üks
+num.142,sada nelikümmend kaks
+num.143,sada nelikümmend kolm
+num.144,sada nelikümmend neli
+num.145,sada nelikümmend viis
+num.146,sada nelikümmend kuus
+num.147,sada nelikümmend seitse
+num.148,sada nelikümmend kaheksa
+num.149,sada nelikümmend üheksa
+num.150,sada viiskümmend
+num.151,sada viiskümmend üks
+num.152,sada viiskümmend kaks
+num.153,sada viiskümmend kolm
+num.154,sada viiskümmend neli
+num.155,sada viiskümmend viis
+num.156,sada viiskümmend kuus
+num.157,sada viiskümmend seitse
+num.158,sada viiskümmend kaheksa
+num.159,sada viiskümmend üheksa
+num.160,sada kuuskümmend
+num.161,sada kuuskümmend üks
+num.162,sada kuuskümmend kaks
+num.163,sada kuuskümmend kolm
+num.164,sada kuuskümmend neli
+num.165,sada kuuskümmend viis
+num.166,sada kuuskümmend kuus
+num.167,sada kuuskümmend seitse
+num.168,sada kuuskümmend kaheksa
+num.169,sada kuuskümmend üheksa
+num.170,sada seitsekümmend
+num.171,sada seitsekümmend üks
+num.172,sada seitsekümmend kaks
+num.173,sada seitsekümmend kolm
+num.174,sada seitsekümmend neli
+num.175,sada seitsekümmend viis
+num.176,sada seitsekümmend kuus
+num.177,sada seitsekümmend seitse
+num.178,sada seitsekümmend kaheksa
+num.179,sada seitsekümmend üheksa
+num.180,sada kaheksakümmend
+num.181,sada kaheksakümmend üks
+num.182,sada kaheksakümmend kaks
+num.183,sada kaheksakümmend kolm
+num.184,sada kaheksakümmend neli
+num.185,sada kaheksakümmend viis
+num.186,sada kaheksakümmend kuus
+num.187,sada kaheksakümmend seitse
+num.188,sada kaheksakümmend kaheksa
+num.189,sada kaheksakümmend üheksa
+num.190,sada üheksakümmend
+num.191,sada üheksakümmend üks
+num.192,sada üheksakümmend kaks
+num.193,sada üheksakümmend kolm
+num.194,sada üheksakümmend neli
+num.195,sada üheksakümmend viis
+num.196,sada üheksakümmend kuus
+num.197,sada üheksakümmend seitse
+num.198,sada üheksakümmend kaheksa
+num.199,sada üheksakümmend üheksa
+num.200,kakssada
+num.201,kakssada üks
+num.202,kakssada kaks
+num.203,kakssada kolm
+num.204,kakssada neli
+num.205,kakssada viis
+num.206,kakssada kuus
+num.207,kakssada seitse
+num.208,kakssada kaheksa
+num.209,kakssada üheksa
+num.210,kakssada kümme
+num.211,kakssada üksteist
+num.212,kakssada kaksteist
+num.213,kakssada kolmteist
+num.214,kakssada neliteist
+num.215,kakssada viisteist
+num.216,kakssada kuusteist
+num.217,kakssada seitseteist
+num.218,kakssada kaheksateist
+num.219,kakssada üheksateist
+num.220,kakssada kakskümmend
+num.221,kakssada kakskümmend üks
+num.222,kakssada kakskümmend kaks
+num.223,kakssada kakskümmend kolm
+num.224,kakssada kakskümmend neli
+num.225,kakssada kakskümmend viis
+num.226,kakssada kakskümmend kuus
+num.227,kakssada kakskümmend seitse
+num.228,kakssada kakskümmend kaheksa
+num.229,kakssada kakskümmend üheksa
+num.230,kakssada kolmkümmend
+num.231,kakssada kolmkümmend üks
+num.232,kakssada kolmkümmend kaks
+num.233,kakssada kolmkümmend kolm
+num.234,kakssada kolmkümmend neli
+num.235,kakssada kolmkümmend viis
+num.236,kakssada kolmkümmend kuus
+num.237,kakssada kolmkümmend seitse
+num.238,kakssada kolmkümmend kaheksa
+num.239,kakssada kolmkümmend üheksa
+num.240,kakssada nelikümmend
+num.241,kakssada nelikümmend üks
+num.242,kakssada nelikümmend kaks
+num.243,kakssada nelikümmend kolm
+num.244,kakssada nelikümmend neli
+num.245,kakssada nelikümmend viis
+num.246,kakssada nelikümmend kuus
+num.247,kakssada nelikümmend seitse
+num.248,kakssada nelikümmend kaheksa
+num.249,kakssada nelikümmend üheksa
+num.250,kakssada viiskümmend
+num.251,kakssada viiskümmend üks
+num.252,kakssada viiskümmend kaks
+num.253,kakssada viiskümmend kolm
+num.254,kakssada viiskümmend neli
+num.255,kakssada viiskümmend viis
+num.256,kakssada viiskümmend kuus
+num.257,kakssada viiskümmend seitse
+num.258,kakssada viiskümmend kaheksa
+num.259,kakssada viiskümmend üheksa
+num.260,kakssada kuuskümmend
+num.261,kakssada kuuskümmend üks
+num.262,kakssada kuuskümmend kaks
+num.263,kakssada kuuskümmend kolm
+num.264,kakssada kuuskümmend neli
+num.265,kakssada kuuskümmend viis
+num.266,kakssada kuuskümmend kuus
+num.267,kakssada kuuskümmend seitse
+num.268,kakssada kuuskümmend kaheksa
+num.269,kakssada kuuskümmend üheksa
+num.270,kakssada seitsekümmend
+num.271,kakssada seitsekümmend üks
+num.272,kakssada seitsekümmend kaks
+num.273,kakssada seitsekümmend kolm
+num.274,kakssada seitsekümmend neli
+num.275,kakssada seitsekümmend viis
+num.276,kakssada seitsekümmend kuus
+num.277,kakssada seitsekümmend seitse
+num.278,kakssada seitsekümmend kaheksa
+num.279,kakssada seitsekümmend üheksa
+num.280,kakssada kaheksakümmend
+num.281,kakssada kaheksakümmend üks
+num.282,kakssada kaheksakümmend kaks
+num.283,kakssada kaheksakümmend kolm
+num.284,kakssada kaheksakümmend neli
+num.285,kakssada kaheksakümmend viis
+num.286,kakssada kaheksakümmend kuus
+num.287,kakssada kaheksakümmend seitse
+num.288,kakssada kaheksakümmend kaheksa
+num.289,kakssada kaheksakümmend üheksa
+num.290,kakssada üheksakümmend
+num.291,kakssada üheksakümmend üks
+num.292,kakssada üheksakümmend kaks
+num.293,kakssada üheksakümmend kolm
+num.294,kakssada üheksakümmend neli
+num.295,kakssada üheksakümmend viis
+num.296,kakssada üheksakümmend kuus
+num.297,kakssada üheksakümmend seitse
+num.298,kakssada üheksakümmend kaheksa
+num.299,kakssada üheksakümmend üheksa
+num.300,kolmsada
+num.301,kolmsada üks
+num.302,kolmsada kaks
+num.303,kolmsada kolm
+num.304,kolmsada neli
+num.305,kolmsada viis
+num.306,kolmsada kuus
+num.307,kolmsada seitse
+num.308,kolmsada kaheksa
+num.309,kolmsada üheksa
+num.310,kolmsada kümme
+num.311,kolmsada üksteist
+num.312,kolmsada kaksteist
+num.313,kolmsada kolmteist
+num.314,kolmsada neliteist
+num.315,kolmsada viisteist
+num.316,kolmsada kuusteist
+num.317,kolmsada seitseteist
+num.318,kolmsada kaheksateist
+num.319,kolmsada üheksateist
+num.320,kolmsada kakskümmend
+num.321,kolmsada kakskümmend üks
+num.322,kolmsada kakskümmend kaks
+num.323,kolmsada kakskümmend kolm
+num.324,kolmsada kakskümmend neli
+num.325,kolmsada kakskümmend viis
+num.326,kolmsada kakskümmend kuus
+num.327,kolmsada kakskümmend seitse
+num.328,kolmsada kakskümmend kaheksa
+num.329,kolmsada kakskümmend üheksa
+num.330,kolmsada kolmkümmend
+num.331,kolmsada kolmkümmend üks
+num.332,kolmsada kolmkümmend kaks
+num.333,kolmsada kolmkümmend kolm
+num.334,kolmsada kolmkümmend neli
+num.335,kolmsada kolmkümmend viis
+num.336,kolmsada kolmkümmend kuus
+num.337,kolmsada kolmkümmend seitse
+num.338,kolmsada kolmkümmend kaheksa
+num.339,kolmsada kolmkümmend üheksa
+num.340,kolmsada nelikümmend
+num.341,kolmsada nelikümmend üks
+num.342,kolmsada nelikümmend kaks
+num.343,kolmsada nelikümmend kolm
+num.344,kolmsada nelikümmend neli
+num.345,kolmsada nelikümmend viis
+num.346,kolmsada nelikümmend kuus
+num.347,kolmsada nelikümmend seitse
+num.348,kolmsada nelikümmend kaheksa
+num.349,kolmsada nelikümmend üheksa
+num.350,kolmsada viiskümmend
+num.351,kolmsada viiskümmend üks
+num.352,kolmsada viiskümmend kaks
+num.353,kolmsada viiskümmend kolm
+num.354,kolmsada viiskümmend neli
+num.355,kolmsada viiskümmend viis
+num.356,kolmsada viiskümmend kuus
+num.357,kolmsada viiskümmend seitse
+num.358,kolmsada viiskümmend kaheksa
+num.359,kolmsada viiskümmend üheksa
+num.360,kolmsada kuuskümmend
+num.361,kolmsada kuuskümmend üks
+num.362,kolmsada kuuskümmend kaks
+num.363,kolmsada kuuskümmend kolm
+num.364,kolmsada kuuskümmend neli
+num.365,kolmsada kuuskümmend viis
+num.366,kolmsada kuuskümmend kuus
+num.367,kolmsada kuuskümmend seitse
+num.368,kolmsada kuuskümmend kaheksa
+num.369,kolmsada kuuskümmend üheksa
+num.370,kolmsada seitsekümmend
+num.371,kolmsada seitsekümmend üks
+num.372,kolmsada seitsekümmend kaks
+num.373,kolmsada seitsekümmend kolm
+num.374,kolmsada seitsekümmend neli
+num.375,kolmsada seitsekümmend viis
+num.376,kolmsada seitsekümmend kuus
+num.377,kolmsada seitsekümmend seitse
+num.378,kolmsada seitsekümmend kaheksa
+num.379,kolmsada seitsekümmend üheksa
+num.380,kolmsada kaheksakümmend
+num.381,kolmsada kaheksakümmend üks
+num.382,kolmsada kaheksakümmend kaks
+num.383,kolmsada kaheksakümmend kolm
+num.384,kolmsada kaheksakümmend neli
+num.385,kolmsada kaheksakümmend viis
+num.386,kolmsada kaheksakümmend kuus
+num.387,kolmsada kaheksakümmend seitse
+num.388,kolmsada kaheksakümmend kaheksa
+num.389,kolmsada kaheksakümmend üheksa
+num.390,kolmsada üheksakümmend
+num.391,kolmsada üheksakümmend üks
+num.392,kolmsada üheksakümmend kaks
+num.393,kolmsada üheksakümmend kolm
+num.394,kolmsada üheksakümmend neli
+num.395,kolmsada üheksakümmend viis
+num.396,kolmsada üheksakümmend kuus
+num.397,kolmsada üheksakümmend seitse
+num.398,kolmsada üheksakümmend kaheksa
+num.399,kolmsada üheksakümmend üheksa
+num.400,nelisada
+num.401,nelisada üks
+num.402,nelisada kaks
+num.403,nelisada kolm
+num.404,nelisada neli
+num.405,nelisada viis
+num.406,nelisada kuus
+num.407,nelisada seitse
+num.408,nelisada kaheksa
+num.409,nelisada üheksa
+num.410,nelisada kümme
+num.411,nelisada üksteist
+num.412,nelisada kaksteist
+num.413,nelisada kolmteist
+num.414,nelisada neliteist
+num.415,nelisada viisteist
+num.416,nelisada kuusteist
+num.417,nelisada seitseteist
+num.418,nelisada kaheksateist
+num.419,nelisada üheksateist
+num.420,nelisada kakskümmend
+num.421,nelisada kakskümmend üks
+num.422,nelisada kakskümmend kaks
+num.423,nelisada kakskümmend kolm
+num.424,nelisada kakskümmend neli
+num.425,nelisada kakskümmend viis
+num.426,nelisada kakskümmend kuus
+num.427,nelisada kakskümmend seitse
+num.428,nelisada kakskümmend kaheksa
+num.429,nelisada kakskümmend üheksa
+num.430,nelisada kolmkümmend
+num.431,nelisada kolmkümmend üks
+num.432,nelisada kolmkümmend kaks
+num.433,nelisada kolmkümmend kolm
+num.434,nelisada kolmkümmend neli
+num.435,nelisada kolmkümmend viis
+num.436,nelisada kolmkümmend kuus
+num.437,nelisada kolmkümmend seitse
+num.438,nelisada kolmkümmend kaheksa
+num.439,nelisada kolmkümmend üheksa
+num.440,nelisada nelikümmend
+num.441,nelisada nelikümmend üks
+num.442,nelisada nelikümmend kaks
+num.443,nelisada nelikümmend kolm
+num.444,nelisada nelikümmend neli
+num.445,nelisada nelikümmend viis
+num.446,nelisada nelikümmend kuus
+num.447,nelisada nelikümmend seitse
+num.448,nelisada nelikümmend kaheksa
+num.449,nelisada nelikümmend üheksa
+num.450,nelisada viiskümmend
+num.451,nelisada viiskümmend üks
+num.452,nelisada viiskümmend kaks
+num.453,nelisada viiskümmend kolm
+num.454,nelisada viiskümmend neli
+num.455,nelisada viiskümmend viis
+num.456,nelisada viiskümmend kuus
+num.457,nelisada viiskümmend seitse
+num.458,nelisada viiskümmend kaheksa
+num.459,nelisada viiskümmend üheksa
+num.460,nelisada kuuskümmend
+num.461,nelisada kuuskümmend üks
+num.462,nelisada kuuskümmend kaks
+num.463,nelisada kuuskümmend kolm
+num.464,nelisada kuuskümmend neli
+num.465,nelisada kuuskümmend viis
+num.466,nelisada kuuskümmend kuus
+num.467,nelisada kuuskümmend seitse
+num.468,nelisada kuuskümmend kaheksa
+num.469,nelisada kuuskümmend üheksa
+num.470,nelisada seitsekümmend
+num.471,nelisada seitsekümmend üks
+num.472,nelisada seitsekümmend kaks
+num.473,nelisada seitsekümmend kolm
+num.474,nelisada seitsekümmend neli
+num.475,nelisada seitsekümmend viis
+num.476,nelisada seitsekümmend kuus
+num.477,nelisada seitsekümmend seitse
+num.478,nelisada seitsekümmend kaheksa
+num.479,nelisada seitsekümmend üheksa
+num.480,nelisada kaheksakümmend
+num.481,nelisada kaheksakümmend üks
+num.482,nelisada kaheksakümmend kaks
+num.483,nelisada kaheksakümmend kolm
+num.484,nelisada kaheksakümmend neli
+num.485,nelisada kaheksakümmend viis
+num.486,nelisada kaheksakümmend kuus
+num.487,nelisada kaheksakümmend seitse
+num.488,nelisada kaheksakümmend kaheksa
+num.489,nelisada kaheksakümmend üheksa
+num.490,nelisada üheksakümmend
+num.491,nelisada üheksakümmend üks
+num.492,nelisada üheksakümmend kaks
+num.493,nelisada üheksakümmend kolm
+num.494,nelisada üheksakümmend neli
+num.495,nelisada üheksakümmend viis
+num.496,nelisada üheksakümmend kuus
+num.497,nelisada üheksakümmend seitse
+num.498,nelisada üheksakümmend kaheksa
+num.499,nelisada üheksakümmend üheksa
+num.500,viissada
+num.501,viissada üks
+num.502,viissada kaks
+num.503,viissada kolm
+num.504,viissada neli
+num.505,viissada viis
+num.506,viissada kuus
+num.507,viissada seitse
+num.508,viissada kaheksa
+num.509,viissada üheksa
+num.510,viissada kümme
+num.511,viissada üksteist
+num.512,viissada kaksteist
+num.513,viissada kolmteist
+num.514,viissada neliteist
+num.515,viissada viisteist
+num.516,viissada kuusteist
+num.517,viissada seitseteist
+num.518,viissada kaheksateist
+num.519,viissada üheksateist
+num.520,viissada kakskümmend
+num.521,viissada kakskümmend üks
+num.522,viissada kakskümmend kaks
+num.523,viissada kakskümmend kolm
+num.524,viissada kakskümmend neli
+num.525,viissada kakskümmend viis
+num.526,viissada kakskümmend kuus
+num.527,viissada kakskümmend seitse
+num.528,viissada kakskümmend kaheksa
+num.529,viissada kakskümmend üheksa
+num.530,viissada kolmkümmend
+num.531,viissada kolmkümmend üks
+num.532,viissada kolmkümmend kaks
+num.533,viissada kolmkümmend kolm
+num.534,viissada kolmkümmend neli
+num.535,viissada kolmkümmend viis
+num.536,viissada kolmkümmend kuus
+num.537,viissada kolmkümmend seitse
+num.538,viissada kolmkümmend kaheksa
+num.539,viissada kolmkümmend üheksa
+num.540,viissada nelikümmend
+num.541,viissada nelikümmend üks
+num.542,viissada nelikümmend kaks
+num.543,viissada nelikümmend kolm
+num.544,viissada nelikümmend neli
+num.545,viissada nelikümmend viis
+num.546,viissada nelikümmend kuus
+num.547,viissada nelikümmend seitse
+num.548,viissada nelikümmend kaheksa
+num.549,viissada nelikümmend üheksa
+num.550,viissada viiskümmend
+num.551,viissada viiskümmend üks
+num.552,viissada viiskümmend kaks
+num.553,viissada viiskümmend kolm
+num.554,viissada viiskümmend neli
+num.555,viissada viiskümmend viis
+num.556,viissada viiskümmend kuus
+num.557,viissada viiskümmend seitse
+num.558,viissada viiskümmend kaheksa
+num.559,viissada viiskümmend üheksa
+num.560,viissada kuuskümmend
+num.561,viissada kuuskümmend üks
+num.562,viissada kuuskümmend kaks
+num.563,viissada kuuskümmend kolm
+num.564,viissada kuuskümmend neli
+num.565,viissada kuuskümmend viis
+num.566,viissada kuuskümmend kuus
+num.567,viissada kuuskümmend seitse
+num.568,viissada kuuskümmend kaheksa
+num.569,viissada kuuskümmend üheksa
+num.570,viissada seitsekümmend
+num.571,viissada seitsekümmend üks
+num.572,viissada seitsekümmend kaks
+num.573,viissada seitsekümmend kolm
+num.574,viissada seitsekümmend neli
+num.575,viissada seitsekümmend viis
+num.576,viissada seitsekümmend kuus
+num.577,viissada seitsekümmend seitse
+num.578,viissada seitsekümmend kaheksa
+num.579,viissada seitsekümmend üheksa
+num.580,viissada kaheksakümmend
+num.581,viissada kaheksakümmend üks
+num.582,viissada kaheksakümmend kaks
+num.583,viissada kaheksakümmend kolm
+num.584,viissada kaheksakümmend neli
+num.585,viissada kaheksakümmend viis
+num.586,viissada kaheksakümmend kuus
+num.587,viissada kaheksakümmend seitse
+num.588,viissada kaheksakümmend kaheksa
+num.589,viissada kaheksakümmend üheksa
+num.590,viissada üheksakümmend
+num.591,viissada üheksakümmend üks
+num.592,viissada üheksakümmend kaks
+num.593,viissada üheksakümmend kolm
+num.594,viissada üheksakümmend neli
+num.595,viissada üheksakümmend viis
+num.596,viissada üheksakümmend kuus
+num.597,viissada üheksakümmend seitse
+num.598,viissada üheksakümmend kaheksa
+num.599,viissada üheksakümmend üheksa
+num.600,kuussada
+num.601,kuussada üks
+num.602,kuussada kaks
+num.603,kuussada kolm
+num.604,kuussada neli
+num.605,kuussada viis
+num.606,kuussada kuus
+num.607,kuussada seitse
+num.608,kuussada kaheksa
+num.609,kuussada üheksa
+num.610,kuussada kümme
+num.611,kuussada üksteist
+num.612,kuussada kaksteist
+num.613,kuussada kolmteist
+num.614,kuussada neliteist
+num.615,kuussada viisteist
+num.616,kuussada kuusteist
+num.617,kuussada seitseteist
+num.618,kuussada kaheksateist
+num.619,kuussada üheksateist
+num.620,kuussada kakskümmend
+num.621,kuussada kakskümmend üks
+num.622,kuussada kakskümmend kaks
+num.623,kuussada kakskümmend kolm
+num.624,kuussada kakskümmend neli
+num.625,kuussada kakskümmend viis
+num.626,kuussada kakskümmend kuus
+num.627,kuussada kakskümmend seitse
+num.628,kuussada kakskümmend kaheksa
+num.629,kuussada kakskümmend üheksa
+num.630,kuussada kolmkümmend
+num.631,kuussada kolmkümmend üks
+num.632,kuussada kolmkümmend kaks
+num.633,kuussada kolmkümmend kolm
+num.634,kuussada kolmkümmend neli
+num.635,kuussada kolmkümmend viis
+num.636,kuussada kolmkümmend kuus
+num.637,kuussada kolmkümmend seitse
+num.638,kuussada kolmkümmend kaheksa
+num.639,kuussada kolmkümmend üheksa
+num.640,kuussada nelikümmend
+num.641,kuussada nelikümmend üks
+num.642,kuussada nelikümmend kaks
+num.643,kuussada nelikümmend kolm
+num.644,kuussada nelikümmend neli
+num.645,kuussada nelikümmend viis
+num.646,kuussada nelikümmend kuus
+num.647,kuussada nelikümmend seitse
+num.648,kuussada nelikümmend kaheksa
+num.649,kuussada nelikümmend üheksa
+num.650,kuussada viiskümmend
+num.651,kuussada viiskümmend üks
+num.652,kuussada viiskümmend kaks
+num.653,kuussada viiskümmend kolm
+num.654,kuussada viiskümmend neli
+num.655,kuussada viiskümmend viis
+num.656,kuussada viiskümmend kuus
+num.657,kuussada viiskümmend seitse
+num.658,kuussada viiskümmend kaheksa
+num.659,kuussada viiskümmend üheksa
+num.660,kuussada kuuskümmend
+num.661,kuussada kuuskümmend üks
+num.662,kuussada kuuskümmend kaks
+num.663,kuussada kuuskümmend kolm
+num.664,kuussada kuuskümmend neli
+num.665,kuussada kuuskümmend viis
+num.666,kuussada kuuskümmend kuus
+num.667,kuussada kuuskümmend seitse
+num.668,kuussada kuuskümmend kaheksa
+num.669,kuussada kuuskümmend üheksa
+num.670,kuussada seitsekümmend
+num.671,kuussada seitsekümmend üks
+num.672,kuussada seitsekümmend kaks
+num.673,kuussada seitsekümmend kolm
+num.674,kuussada seitsekümmend neli
+num.675,kuussada seitsekümmend viis
+num.676,kuussada seitsekümmend kuus
+num.677,kuussada seitsekümmend seitse
+num.678,kuussada seitsekümmend kaheksa
+num.679,kuussada seitsekümmend üheksa
+num.680,kuussada kaheksakümmend
+num.681,kuussada kaheksakümmend üks
+num.682,kuussada kaheksakümmend kaks
+num.683,kuussada kaheksakümmend kolm
+num.684,kuussada kaheksakümmend neli
+num.685,kuussada kaheksakümmend viis
+num.686,kuussada kaheksakümmend kuus
+num.687,kuussada kaheksakümmend seitse
+num.688,kuussada kaheksakümmend kaheksa
+num.689,kuussada kaheksakümmend üheksa
+num.690,kuussada üheksakümmend
+num.691,kuussada üheksakümmend üks
+num.692,kuussada üheksakümmend kaks
+num.693,kuussada üheksakümmend kolm
+num.694,kuussada üheksakümmend neli
+num.695,kuussada üheksakümmend viis
+num.696,kuussada üheksakümmend kuus
+num.697,kuussada üheksakümmend seitse
+num.698,kuussada üheksakümmend kaheksa
+num.699,kuussada üheksakümmend üheksa
+num.700,seitsesada
+num.701,seitsesada üks
+num.702,seitsesada kaks
+num.703,seitsesada kolm
+num.704,seitsesada neli
+num.705,seitsesada viis
+num.706,seitsesada kuus
+num.707,seitsesada seitse
+num.708,seitsesada kaheksa
+num.709,seitsesada üheksa
+num.710,seitsesada kümme
+num.711,seitsesada üksteist
+num.712,seitsesada kaksteist
+num.713,seitsesada kolmteist
+num.714,seitsesada neliteist
+num.715,seitsesada viisteist
+num.716,seitsesada kuusteist
+num.717,seitsesada seitseteist
+num.718,seitsesada kaheksateist
+num.719,seitsesada üheksateist
+num.720,seitsesada kakskümmend
+num.721,seitsesada kakskümmend üks
+num.722,seitsesada kakskümmend kaks
+num.723,seitsesada kakskümmend kolm
+num.724,seitsesada kakskümmend neli
+num.725,seitsesada kakskümmend viis
+num.726,seitsesada kakskümmend kuus
+num.727,seitsesada kakskümmend seitse
+num.728,seitsesada kakskümmend kaheksa
+num.729,seitsesada kakskümmend üheksa
+num.730,seitsesada kolmkümmend
+num.731,seitsesada kolmkümmend üks
+num.732,seitsesada kolmkümmend kaks
+num.733,seitsesada kolmkümmend kolm
+num.734,seitsesada kolmkümmend neli
+num.735,seitsesada kolmkümmend viis
+num.736,seitsesada kolmkümmend kuus
+num.737,seitsesada kolmkümmend seitse
+num.738,seitsesada kolmkümmend kaheksa
+num.739,seitsesada kolmkümmend üheksa
+num.740,seitsesada nelikümmend
+num.741,seitsesada nelikümmend üks
+num.742,seitsesada nelikümmend kaks
+num.743,seitsesada nelikümmend kolm
+num.744,seitsesada nelikümmend neli
+num.745,seitsesada nelikümmend viis
+num.746,seitsesada nelikümmend kuus
+num.747,seitsesada nelikümmend seitse
+num.748,seitsesada nelikümmend kaheksa
+num.749,seitsesada nelikümmend üheksa
+num.750,seitsesada viiskümmend
+num.751,seitsesada viiskümmend üks
+num.752,seitsesada viiskümmend kaks
+num.753,seitsesada viiskümmend kolm
+num.754,seitsesada viiskümmend neli
+num.755,seitsesada viiskümmend viis
+num.756,seitsesada viiskümmend kuus
+num.757,seitsesada viiskümmend seitse
+num.758,seitsesada viiskümmend kaheksa
+num.759,seitsesada viiskümmend üheksa
+num.760,seitsesada kuuskümmend
+num.761,seitsesada kuuskümmend üks
+num.762,seitsesada kuuskümmend kaks
+num.763,seitsesada kuuskümmend kolm
+num.764,seitsesada kuuskümmend neli
+num.765,seitsesada kuuskümmend viis
+num.766,seitsesada kuuskümmend kuus
+num.767,seitsesada kuuskümmend seitse
+num.768,seitsesada kuuskümmend kaheksa
+num.769,seitsesada kuuskümmend üheksa
+num.770,seitsesada seitsekümmend
+num.771,seitsesada seitsekümmend üks
+num.772,seitsesada seitsekümmend kaks
+num.773,seitsesada seitsekümmend kolm
+num.774,seitsesada seitsekümmend neli
+num.775,seitsesada seitsekümmend viis
+num.776,seitsesada seitsekümmend kuus
+num.777,seitsesada seitsekümmend seitse
+num.778,seitsesada seitsekümmend kaheksa
+num.779,seitsesada seitsekümmend üheksa
+num.780,seitsesada kaheksakümmend
+num.781,seitsesada kaheksakümmend üks
+num.782,seitsesada kaheksakümmend kaks
+num.783,seitsesada kaheksakümmend kolm
+num.784,seitsesada kaheksakümmend neli
+num.785,seitsesada kaheksakümmend viis
+num.786,seitsesada kaheksakümmend kuus
+num.787,seitsesada kaheksakümmend seitse
+num.788,seitsesada kaheksakümmend kaheksa
+num.789,seitsesada kaheksakümmend üheksa
+num.790,seitsesada üheksakümmend
+num.791,seitsesada üheksakümmend üks
+num.792,seitsesada üheksakümmend kaks
+num.793,seitsesada üheksakümmend kolm
+num.794,seitsesada üheksakümmend neli
+num.795,seitsesada üheksakümmend viis
+num.796,seitsesada üheksakümmend kuus
+num.797,seitsesada üheksakümmend seitse
+num.798,seitsesada üheksakümmend kaheksa
+num.799,seitsesada üheksakümmend üheksa
+num.800,kaheksasada
+num.801,kaheksasada üks
+num.802,kaheksasada kaks
+num.803,kaheksasada kolm
+num.804,kaheksasada neli
+num.805,kaheksasada viis
+num.806,kaheksasada kuus
+num.807,kaheksasada seitse
+num.808,kaheksasada kaheksa
+num.809,kaheksasada üheksa
+num.810,kaheksasada kümme
+num.811,kaheksasada üksteist
+num.812,kaheksasada kaksteist
+num.813,kaheksasada kolmteist
+num.814,kaheksasada neliteist
+num.815,kaheksasada viisteist
+num.816,kaheksasada kuusteist
+num.817,kaheksasada seitseteist
+num.818,kaheksasada kaheksateist
+num.819,kaheksasada üheksateist
+num.820,kaheksasada kakskümmend
+num.821,kaheksasada kakskümmend üks
+num.822,kaheksasada kakskümmend kaks
+num.823,kaheksasada kakskümmend kolm
+num.824,kaheksasada kakskümmend neli
+num.825,kaheksasada kakskümmend viis
+num.826,kaheksasada kakskümmend kuus
+num.827,kaheksasada kakskümmend seitse
+num.828,kaheksasada kakskümmend kaheksa
+num.829,kaheksasada kakskümmend üheksa
+num.830,kaheksasada kolmkümmend
+num.831,kaheksasada kolmkümmend üks
+num.832,kaheksasada kolmkümmend kaks
+num.833,kaheksasada kolmkümmend kolm
+num.834,kaheksasada kolmkümmend neli
+num.835,kaheksasada kolmkümmend viis
+num.836,kaheksasada kolmkümmend kuus
+num.837,kaheksasada kolmkümmend seitse
+num.838,kaheksasada kolmkümmend kaheksa
+num.839,kaheksasada kolmkümmend üheksa
+num.840,kaheksasada nelikümmend
+num.841,kaheksasada nelikümmend üks
+num.842,kaheksasada nelikümmend kaks
+num.843,kaheksasada nelikümmend kolm
+num.844,kaheksasada nelikümmend neli
+num.845,kaheksasada nelikümmend viis
+num.846,kaheksasada nelikümmend kuus
+num.847,kaheksasada nelikümmend seitse
+num.848,kaheksasada nelikümmend kaheksa
+num.849,kaheksasada nelikümmend üheksa
+num.850,kaheksasada viiskümmend
+num.851,kaheksasada viiskümmend üks
+num.852,kaheksasada viiskümmend kaks
+num.853,kaheksasada viiskümmend kolm
+num.854,kaheksasada viiskümmend neli
+num.855,kaheksasada viiskümmend viis
+num.856,kaheksasada viiskümmend kuus
+num.857,kaheksasada viiskümmend seitse
+num.858,kaheksasada viiskümmend kaheksa
+num.859,kaheksasada viiskümmend üheksa
+num.860,kaheksasada kuuskümmend
+num.861,kaheksasada kuuskümmend üks
+num.862,kaheksasada kuuskümmend kaks
+num.863,kaheksasada kuuskümmend kolm
+num.864,kaheksasada kuuskümmend neli
+num.865,kaheksasada kuuskümmend viis
+num.866,kaheksasada kuuskümmend kuus
+num.867,kaheksasada kuuskümmend seitse
+num.868,kaheksasada kuuskümmend kaheksa
+num.869,kaheksasada kuuskümmend üheksa
+num.870,kaheksasada seitsekümmend
+num.871,kaheksasada seitsekümmend üks
+num.872,kaheksasada seitsekümmend kaks
+num.873,kaheksasada seitsekümmend kolm
+num.874,kaheksasada seitsekümmend neli
+num.875,kaheksasada seitsekümmend viis
+num.876,kaheksasada seitsekümmend kuus
+num.877,kaheksasada seitsekümmend seitse
+num.878,kaheksasada seitsekümmend kaheksa
+num.879,kaheksasada seitsekümmend üheksa
+num.880,kaheksasada kaheksakümmend
+num.881,kaheksasada kaheksakümmend üks
+num.882,kaheksasada kaheksakümmend kaks
+num.883,kaheksasada kaheksakümmend kolm
+num.884,kaheksasada kaheksakümmend neli
+num.885,kaheksasada kaheksakümmend viis
+num.886,kaheksasada kaheksakümmend kuus
+num.887,kaheksasada kaheksakümmend seitse
+num.888,kaheksasada kaheksakümmend kaheksa
+num.889,kaheksasada kaheksakümmend üheksa
+num.890,kaheksasada üheksakümmend
+num.891,kaheksasada üheksakümmend üks
+num.892,kaheksasada üheksakümmend kaks
+num.893,kaheksasada üheksakümmend kolm
+num.894,kaheksasada üheksakümmend neli
+num.895,kaheksasada üheksakümmend viis
+num.896,kaheksasada üheksakümmend kuus
+num.897,kaheksasada üheksakümmend seitse
+num.898,kaheksasada üheksakümmend kaheksa
+num.899,kaheksasada üheksakümmend üheksa
+num.900,üheksasada
+num.901,üheksasada üks
+num.902,üheksasada kaks
+num.903,üheksasada kolm
+num.904,üheksasada neli
+num.905,üheksasada viis
+num.906,üheksasada kuus
+num.907,üheksasada seitse
+num.908,üheksasada kaheksa
+num.909,üheksasada üheksa
+num.910,üheksasada kümme
+num.911,üheksasada üksteist
+num.912,üheksasada kaksteist
+num.913,üheksasada kolmteist
+num.914,üheksasada neliteist
+num.915,üheksasada viisteist
+num.916,üheksasada kuusteist
+num.917,üheksasada seitseteist
+num.918,üheksasada kaheksateist
+num.919,üheksasada üheksateist
+num.920,üheksasada kakskümmend
+num.921,üheksasada kakskümmend üks
+num.922,üheksasada kakskümmend kaks
+num.923,üheksasada kakskümmend kolm
+num.924,üheksasada kakskümmend neli
+num.925,üheksasada kakskümmend viis
+num.926,üheksasada kakskümmend kuus
+num.927,üheksasada kakskümmend seitse
+num.928,üheksasada kakskümmend kaheksa
+num.929,üheksasada kakskümmend üheksa
+num.930,üheksasada kolmkümmend
+num.931,üheksasada kolmkümmend üks
+num.932,üheksasada kolmkümmend kaks
+num.933,üheksasada kolmkümmend kolm
+num.934,üheksasada kolmkümmend neli
+num.935,üheksasada kolmkümmend viis
+num.936,üheksasada kolmkümmend kuus
+num.937,üheksasada kolmkümmend seitse
+num.938,üheksasada kolmkümmend kaheksa
+num.939,üheksasada kolmkümmend üheksa
+num.940,üheksasada nelikümmend
+num.941,üheksasada nelikümmend üks
+num.942,üheksasada nelikümmend kaks
+num.943,üheksasada nelikümmend kolm
+num.944,üheksasada nelikümmend neli
+num.945,üheksasada nelikümmend viis
+num.946,üheksasada nelikümmend kuus
+num.947,üheksasada nelikümmend seitse
+num.948,üheksasada nelikümmend kaheksa
+num.949,üheksasada nelikümmend üheksa
+num.950,üheksasada viiskümmend
+num.951,üheksasada viiskümmend üks
+num.952,üheksasada viiskümmend kaks
+num.953,üheksasada viiskümmend kolm
+num.954,üheksasada viiskümmend neli
+num.955,üheksasada viiskümmend viis
+num.956,üheksasada viiskümmend kuus
+num.957,üheksasada viiskümmend seitse
+num.958,üheksasada viiskümmend kaheksa
+num.959,üheksasada viiskümmend üheksa
+num.960,üheksasada kuuskümmend
+num.961,üheksasada kuuskümmend üks
+num.962,üheksasada kuuskümmend kaks
+num.963,üheksasada kuuskümmend kolm
+num.964,üheksasada kuuskümmend neli
+num.965,üheksasada kuuskümmend viis
+num.966,üheksasada kuuskümmend kuus
+num.967,üheksasada kuuskümmend seitse
+num.968,üheksasada kuuskümmend kaheksa
+num.969,üheksasada kuuskümmend üheksa
+num.970,üheksasada seitsekümmend
+num.971,üheksasada seitsekümmend üks
+num.972,üheksasada seitsekümmend kaks
+num.973,üheksasada seitsekümmend kolm
+num.974,üheksasada seitsekümmend neli
+num.975,üheksasada seitsekümmend viis
+num.976,üheksasada seitsekümmend kuus
+num.977,üheksasada seitsekümmend seitse
+num.978,üheksasada seitsekümmend kaheksa
+num.979,üheksasada seitsekümmend üheksa
+num.980,üheksasada kaheksakümmend
+num.981,üheksasada kaheksakümmend üks
+num.982,üheksasada kaheksakümmend kaks
+num.983,üheksasada kaheksakümmend kolm
+num.984,üheksasada kaheksakümmend neli
+num.985,üheksasada kaheksakümmend viis
+num.986,üheksasada kaheksakümmend kuus
+num.987,üheksasada kaheksakümmend seitse
+num.988,üheksasada kaheksakümmend kaheksa
+num.989,üheksasada kaheksakümmend üheksa
+num.990,üheksasada üheksakümmend
+num.991,üheksasada üheksakümmend üks
+num.992,üheksasada üheksakümmend kaks
+num.993,üheksasada üheksakümmend kolm
+num.994,üheksasada üheksakümmend neli
+num.995,üheksasada üheksakümmend viis
+num.996,üheksasada üheksakümmend kuus
+num.997,üheksasada üheksakümmend seitse
+num.998,üheksasada üheksakümmend kaheksa
+num.999,üheksasada üheksakümmend üheksa
+num.1000,tuhat

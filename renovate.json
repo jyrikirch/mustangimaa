@@ -1,0 +1,27 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices", ":pinAllExceptPeerDependencies", "helpers:pinGitHubActionDigests"],
+  "rangeStrategy": "pin",
+  "vulnerabilityAlerts": { "enabled": true, "labels": ["security"], "schedule": ["at any time"], "automerge": true },
+  "osvVulnerabilityAlerts": true,
+  "lockFileMaintenance": { "enabled": true, "automerge": true },
+  "description": "ARCH-10: updates automerge as pull requests, so ci.yml's pull_request run of test and scan gates every automerge; main's branch protection requires both checks (RUNBOOK.md). Automerge never skips the checks.",
+  "packageRules": [
+    { "matchUpdateTypes": ["patch", "minor", "digest", "pin"], "automerge": true, "automergeType": "pr", "minimumReleaseAge": "3 days" },
+    { "matchUpdateTypes": ["major"], "automerge": false, "labels": ["major-upgrade", "needs-review"] },
+    { "description": "ARCH-3: a Godot minor version changes project.godot config/features and reaches players through the auto-release, so only Godot patch versions auto-merge", "matchPackageNames": ["godotengine/godot"], "matchUpdateTypes": ["minor"], "automerge": false, "labels": ["godot-minor", "needs-review"] }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The pinned Godot engine version in the workflows (GODOT_VERSION: x.y[.z]-stable)",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": ["GODOT_VERSION:\\s*(?<currentValue>\\d+\\.\\d+(?:\\.\\d+)?-stable)"],
+      "depNameTemplate": "godotengine/godot",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?-stable$"
+    }
+  ],
+  "minimumReleaseAge": "3 days",
+  "prHourlyLimit": 0
+}

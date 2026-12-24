@@ -1,0 +1,139 @@
+# Factory CI and release for Mustangimaa (Godot 4, GDScript): tests on Windows, static security scans on Linux,
+# and on a push to main the release job, which runs only after both succeeded for the same commit in this run
+# (SMB-SUP-5, ARCH-1, SEC-F-3). There is no other workflow and no other path to `gh release create`.
+# SMB-SUP-4: every action is pinned by full commit SHA (tag in the comment); Renovate
+# (helpers:pinGitHubActionDigests) keeps them current. GODOT_VERSION is the one pinned engine version; Renovate's
+# custom manager in renovate.json proposes new Godot releases (patch versions auto-merge, minor ones need review).
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+# Pull-request runs replace each other; a run on main is never cancelled half-way through a release.
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: "${{ github.event_name == 'pull_request' }}" }
+env:
+  GODOT_VERSION: 4.8-stable
+
+jobs:
+  test:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Acceptance-test lock intact
+        run: |
+          find tests/acceptance -type f ! -name .lock -print0 | sort -z | xargs -0 sha256sum -b > "$RUNNER_TEMP/lock"
+          diff -u tests/acceptance/.lock "$RUNNER_TEMP/lock"
+      - name: Install the pinned Godot (hash-checked)
+        run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot"
+      - name: Import the project (builds the translation resource)
+        run: godot --headless --path . --import
+      - name: Lint (GDScript parse check of every script)
+        run: godot --headless --path . -s res://tools/ci/check_scripts.gd
+      - name: Unit tests
+        run: godot --headless --path . -s res://tests/unit/runner.gd
+      - name: Acceptance tests (game logic, headless)
+        run: godot --headless --path . -s res://tests/acceptance/game/runner.gd
+      - name: Acceptance tests (static checks)
+        run: node --test tests/acceptance/static/
+      # FR-018, FR-019, NFR-003: fails while any file in assets/voice/ equals the silent placeholder
+      # assets/audio/vaikus.ogg, so a game without its Estonian voice can never be released (gate item 2, UX-12).
+      - name: No silent voice placeholder
+        run: python tools/voice/make_voice.py --check
+
+  # SMB-SUP-5: one definition of the static scans, shared with the factory's security review and approval gate.
+  # .github/security-scan/ is an unchanged copy of the factory's tools/security-scan/ (the factory's scan reports
+  # any difference as a blocking finding) and of its CI installer. Versions come from scanners.json. semgrep comes
+  # from PyPI; gitleaks and trivy are the release archives checked against the SHA-256 pinned there. The scan
+  # runs on Linux because the pinned scanner builds are Linux builds; it executes no project code.
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Install the pinned scanners
+        run: |
+          set -euo pipefail
+          bash .github/security-scan/install-pinned-scanner.sh .github/security-scan/scanners.json "$RUNNER_TEMP/scanners" semgrep gitleaks trivy
+          echo "$RUNNER_TEMP/scanners" >> "$GITHUB_PATH"
+      - name: Static security scans (semgrep, gitleaks, trivy, npm audit; fails if any scanner did not run)
+        run: |
+          rc=0
+          node .github/security-scan/scan.mjs . --out "$RUNNER_TEMP/security-scan" || rc=$?
+          cat "$RUNNER_TEMP/security-scan/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
+          # rc 1 = COMPLETE with findings. Pass only if every finding ID is triaged in .github/SCAN-TRIAGE.md (the
+          # factory's own scan.mjs:46 false positive, which cannot be suppressed in the unchanged copy).
+          # rc 2 (INCOMPLETE) always fails.
+          if [ "$rc" = 1 ]; then
+            rc=0
+            node .github/security-scan/scan.mjs --check-triage "$RUNNER_TEMP/security-scan" .github/SCAN-TRIAGE.md || rc=$?
+          fi
+          exit "$rc"
+  # The template's image-scan and image jobs are left out on purpose: Mustangimaa ships no container image, only a
+  # Windows exe built by the release job below (see ADR-003). trivy still scans the repository in the scan job.
+
+  # Release: every push to main publishes the Windows exe with its SHA-256 checksum, a CycloneDX SBOM, sigstore
+  # build provenance, LITSENTSID.txt and JUHEND.md as a GitHub release (NFR-001, NFR-012, SEC-007). It needs the
+  # test job (lock, lint, unit, acceptance, static) and the scan job of this same run and commit. No manual step and
+  # no environment approval.
+  release:
+    needs: [test, scan]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    concurrency: { group: release, cancel-in-progress: false }
+    permissions:
+      contents: write        # create the GitHub release
+      id-token: write        # keyless sigstore signing of the provenance
+      attestations: write
+    defaults:
+      run: { shell: bash }
+    env:
+      VERSION: 0.1.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - name: Install the pinned Godot and export templates (hash-checked)
+        run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot"
+      - name: Import the project
+        run: godot --headless --path . --import
+      - name: Export the exe
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe
+      - name: Static acceptance checks on the built exe (size limit NFR-007)
+        env:
+          MUSTANGIMAA_EXE: build/Mustangimaa.exe
+        run: node --test tests/acceptance/static/
+      - name: Nothing is written to %APPDATA% (NFR-006)
+        run: bash tools/release/check-no-appdata.sh build/Mustangimaa.exe
+      - name: SHA-256 checksum
+        shell: pwsh
+        run: |
+          $h = (Get-FileHash build/Mustangimaa.exe -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("build/Mustangimaa.exe.sha256", "$h  Mustangimaa.exe`n")
+      - name: CycloneDX SBOM
+        env:
+          MUSTANGIMAA_VERSION: ${{ env.VERSION }}
+        run: node tools/release/sbom.mjs build/Mustangimaa.exe "$GODOT_VERSION" > build/Mustangimaa.cdx.json
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: build/Mustangimaa.exe }
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp LITSENTSID.txt JUHEND.md build/
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mustangimaa $VERSION" \
+            --notes "Laadi alla Mustangimaa.exe ja kontrolli kontrollsummat (vt JUHEND.md)." \
+            build/Mustangimaa.exe build/Mustangimaa.exe.sha256 build/Mustangimaa.cdx.json build/LITSENTSID.txt build/JUHEND.md

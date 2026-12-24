@@ -1,0 +1,83 @@
+# Mustangimaa: juhend lapsevanemale
+
+Mustangimaa on eestikeelne hobusemäng 3–13+ aastastele lastele. Mäng on üks fail (`Mustangimaa.exe`), see ei
+vaja paigaldust ega internetti, ei näita reklaame ega küsi raha.
+
+## Allalaadimine
+
+1. Ava projekti GitHubi lehel „Releases“ (väljalasked) ja vali uusim väljalase.
+2. Laadi alla `Mustangimaa.exe` ja selle kontrollsumma fail `Mustangimaa.exe.sha256`.
+3. Pane mõlemad samasse kausta, näiteks `Dokumendid\Mustangimaa` või mälupulgale.
+
+## Kontrollsumma kontroll (soovitatav)
+
+Kontrollsumma (SHA-256) näitab, et fail on täpselt see, mille meie CI ehitas, ja et keegi pole seda vahepeal
+muutnud.
+
+1. Ava kaust, kus `Mustangimaa.exe` on, tee tühjal kohal paremklõps ja vali „Ava terminalis“
+   (või käivita PowerShell ja mine `cd` käsuga sellesse kausta).
+2. Kirjuta: `Get-FileHash .\Mustangimaa.exe -Algorithm SHA256`
+3. Ava fail `Mustangimaa.exe.sha256` Notepadis. Esimene pikk tähtede ja numbrite rida peab olema sama, mis
+   PowerShelli väljastatud „Hash“ (suured ja väikesed tähed võivad erineda).
+4. Kui read ei ole samad, ära mängu käivita: kustuta fail ja laadi see uuesti alla.
+
+Iga väljalaske juures on ka päritolutõend (sigstore). Tehnilisem kasutaja saab seda kontrollida käsuga
+`gh attestation verify Mustangimaa.exe --repo <projekti GitHubi aadress>`.
+
+## Windowsi SmartScreeni hoiatus
+
+Mäng ei ole allkirjastatud tasulise koodiallkirjastamise sertifikaadiga. Seetõttu võib Windows esimesel
+käivitamisel näidata sinist akent „Windows kaitses teie arvutit“ (SmartScreen).
+
+1. Kontrolli enne kontrollsumma (vt eespool).
+2. Vajuta aknas „Rohkem teavet“ ja siis „Käivita siiski“.
+
+Hoiatust näidatakse tavaliselt ainult esimesel korral.
+
+## Esimene käivitamine
+
+- Esimesel korral avaneb uue mängija loomine: nimi (võid kasutada hüüdnime), pilt, vanuserühm, tähetüüp ja
+  ettelugemine.
+- Ühes arvutis saab olla kuni 4 mängijat.
+- Mäng salvestab ise. Salvestusnuppu ei ole.
+
+## Juhtimine
+
+- **Talus kõndimine:** nooleklahvid, WASD või mängupuldi juhtkang ja ristnupp. Aiad, hooned ja puud on ees;
+  aedikusse ja väljakule pääseb värava kaudu.
+- **Menüü talus:** Tab-klahv või mängupuldi Y-nupp viib menüüsse, seal liiguvad nooleklahvid nuppude vahel ja
+  Enter või tühik vajutab nuppu. Tagasi kõndima: WASD, mängupuldi B-nupp või uuesti Y. Hiirega saab nuppe alati
+  klõpsata.
+- **Ratsutamine:** nooleklahvid või juhtkang juhivad hobust, tühik või mängupuldi A-nupp on hüpe.
+- **Paus:** Esc või mängupuldi menüünupp.
+
+## Lapsevanema värav ja seaded
+
+Hammasratta nupp avab lapsevanema värava: korrutustehe, mille vastus tuleb kirjutada numbritega.
+**Lapsevanema värav on lapselukk, mitte turvalukk.** See hoiab väikese lapse seadetest eemal, kuid ei kaitse
+kedagi, kes oskab korrutada. Mängus pole midagi, mida peaks salasõnaga kaitsma.
+
+Seadetes saab muuta vanuserühma, tähetüüpi, ettelugemist, helide valjust, graafikat, täisekraani ja mänguaja
+meeldetuletust, vaadata arvutamise edenemist ja kustutada mängija (teine kinnitus on vajalik).
+
+## Salvestused ja teise arvutisse viimine
+
+- Salvestused on kaustas `save` mängu exe kõrval: iga mängija on eraldi fail ja selle eelmine versioon on
+  `.bak` failina varuks.
+- Kui mängu kaustas ei saa kirjutada (näiteks kirjutuskaitstud mälupulk või `Program Files`), lähevad
+  salvestused kausta `Dokumendid\Mustangimaa\save`. Seadetes on näha salvestuskausta täielik asukoht.
+- Teise arvutisse viimiseks kopeeri kogu mängu kaust (exe ja `save` kaust). Ühe mängija faili võib panda ka teise
+  arvuti `save` kausta.
+- Kui mõnda mängija faili ei saa avada, nimetab mäng selle ümber laiendiga `.rikutud` ega kustuta seda. Neid
+  faile võib ise kustutada.
+
+## Privaatsus
+
+Mäng ei loo internetiühendust ega saada midagi kuhugi. Mängija nimi, pilt, vanuserühm, edenemine ja seaded jäävad
+ainult sellesse arvutisse. Logifail (`mustangimaa.log`) on mängu kaustas, on kuni 1 MB suur ega sisalda nimesid.
+
+## Teadaolevad piirangud (versioon 0.1)
+
+- Ettelugemise hääled on esimeses versioonis veel vaiksed kohatäited. Eestikeelsed hääled lisatakse uuemas
+  väljalaskes; mängu tekstid on kogu aeg ekraanil näha.
+- Hobused, talu ja rajad on lihtsatest 3D-kujunditest.

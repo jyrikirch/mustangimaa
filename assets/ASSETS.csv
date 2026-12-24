@@ -1,0 +1,6 @@
+path,source,license,author
+fonts/OpenSans-SemiBold.woff2,"Open Sans SemiBold, the default font shipped inside Godot Engine 4.8 (thirdparty/fonts); upstream project googlefonts/opensans",OFL-1.1,The Open Sans Project Authors
+fonts/Kirjatahed.ttf,"Drawn for Mustangimaa by tools/fonts/make_cursive_font.py",CC0-1.0,Mustangimaa arendajad
+ui/,"Drawn for Mustangimaa by tools/art/make_icons.py",CC0-1.0,Mustangimaa arendajad
+audio/,"Synthesised for Mustangimaa by tools/audio/make_sounds.py",CC0-1.0,Mustangimaa arendajad
+voice/,"Estonian speech synthesised from i18n/texts.csv by tools/voice/make_voice.py --generate with the TartuNLP public text-to-speech service (Neurokone, https://api.tartunlp.ai, text-to-speech/v2, speaker mari, speed 0.9); attribution 'Kõnesüntees: TartuNLP Neurokõne'. LICENCE TO BE CONFIRMED by the project owner against TartuNLP's terms before the first release (recorded here as CC BY 4.0 with attribution). Any file still equal to assets/audio/vaikus.ogg is a CC0 silent placeholder; CI fails while one is left.",CC-BY-4.0,"TartuNLP, Tartu Ülikool"
