@@ -726,12 +726,18 @@ func care_stroke(over_horse: bool) -> float:
 		var h := _selected()
 		Bars.apply_care(h["bars"], _care["action"])
 		_care = {}
-		_cared(h, "content")
+		_cared(h, "groom")
 	return progress
 
 
-func _cared(h: Dictionary, reaction: String) -> void:
-	_emit({"type": "horse_reaction", "horse_id": h["id"], "kind": reaction})
+## The grooming that is going on: its action, or "" (the 3D view brings the horse out for it).
+func care_action() -> String:
+	return str(_care.get("action", ""))
+
+
+## cause ("groom", "food", "water" or "treat") tells the 3D view what the horse does now; the rules do not use it.
+func _cared(h: Dictionary, cause: String) -> void:
+	_emit({"type": "horse_reaction", "horse_id": h["id"], "kind": "content", "cause": cause})
 	_praise()
 	_mark_dirty()
 
@@ -742,7 +748,7 @@ func feed(item) -> bool:
 	var h := _selected()
 	if Catalog.FEEDS.has(item):
 		Bars.apply_food(h["bars"])
-		_cared(h, "content")
+		_cared(h, "food")
 		return true
 	var now: float = _cur["play_time"]
 	var recent: Array = h["treats"].filter(func(t): return t > now - Bars.TREAT_WINDOW)
@@ -752,7 +758,7 @@ func feed(item) -> bool:
 	recent.append(now)
 	h["treats"] = recent.slice(-10)
 	Bars.apply_treat(h["bars"])
-	_emit({"type": "horse_reaction", "horse_id": h["id"], "kind": "happy"})
+	_emit({"type": "horse_reaction", "horse_id": h["id"], "kind": "happy", "cause": "treat"})
 	_mark_dirty()
 	return true
 
@@ -762,7 +768,7 @@ func fill_water() -> bool:
 		return false
 	var h := _selected()
 	Bars.apply_water(h["bars"])
-	_cared(h, "content")
+	_cared(h, "water")
 	return true
 
 

@@ -22,3 +22,30 @@ and the human can change any of them on the review page before signing off.
 
 ### Result
 REQUIREMENTS.md v1 written, status AWAITING_HUMAN_SIGNOFF.
+
+## Round 2 (2026-12-24), requirements-analyst: new graphics (requirements version 2)
+
+Input: the human stopped the release because of the graphics (E21AF9A8), chose free models and a natural look with a
+sample first (9F71269A), then approved moving the game to the sample's look (C0EBC65D: "Jah, vii üle"). The v1
+sign-off is archived in `signoffs/v1.json`; the approved pictures are copied to `naidis/`.
+
+### Findings that shaped the text
+- The models have no trot and no lying animation; both are derived in the project. The message "Hobune heidab
+  natukeseks puhkama" stays, so the lying pose is needed.
+- The only people in the downloaded files are four adult models; the sample uses `Casual` (a woman). There is no child or boy model.
+- The current 3D scene (`src/game/world.gd`) shows no jump arc and no falling pole, although FR-014 describes them.
+- `License.txt` of the nature pack and of the people pack names another pack by the same author; both say CC0.
+- The sample ran at 26 fps in the jump view, without quality levels. NFR-008 is a limit for low quality.
+- The acceptance of the missing threat model (B962569E) was for version 1 only.
+
+### Questions asked
+None. Defaults are listed under "Sinu eest otsustatud" (part "Uue graafika kohta").
+
+### Result
+REQUIREMENTS.md v2 written, status AWAITING_HUMAN_SIGNOFF. New: FR-030 to FR-035, NFR-015, SEC-008. Changed: G-6
+added, A-06, A-07, A-11, A-12, FR-026 AC-3, NFR-008, NFR-011, out of scope.
+
+### Sign-off (2026-12-24)
+- The human changed one answer: "25 minutit" (5AA218FF). NFR-001 now allows at most 25 minutes to build, test and
+  release (was under 1 hour).
+- The human signed off version 2: "Kinnitan, tee lõpuni (Recommended)" (491DD648). No default was objected to.

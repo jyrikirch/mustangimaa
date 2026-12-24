@@ -98,6 +98,10 @@ def menu():
           f'<path d="M12 104 C12 70 68 70 68 104 Z" fill="#5dade2" {SW}/>'
           f'<circle cx="88" cy="40" r="18" fill="#f5b041" {SW}/>'
           f'<path d="M60 104 C60 70 116 70 116 104 Z" fill="#f5b041" {SW}/>')
+    write("menu/switch_horse.svg", f'<path d="M34 92 L42 56 C42 32 58 22 76 22 L82 14 L86 26 C98 34 102 48 98 60 L86 62 '
+          f'C80 56 74 56 68 60 L74 92 Z" fill="#c98a4b" {SW}/><circle cx="82" cy="38" r="4" fill="{INK}"/>'
+          f'<path d="M20 108 H104 M92 98 L106 108 L92 118 M32 98 L18 108 L32 118" fill="none" stroke="#ffffff" '
+          f'stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>')
     write("menu/quit.svg", f'<rect x="30" y="12" width="68" height="104" rx="6" fill="#a0522d" {SW}/>'
           f'<circle cx="84" cy="66" r="6" fill="{INK}"/>')
     write("menu/end_ride.svg", f'<path d="M30 116 V12" {SW}/><path d="M30 14 H104 L90 36 L104 58 H30 Z" '

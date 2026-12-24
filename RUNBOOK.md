@@ -6,14 +6,15 @@ traffic and no secret in the runtime. The parent-facing guide is `JUHEND.md` (Es
 ## Build and test locally
 Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERSION`), console build on `PATH` as
 `godot`, Node.js LTS and Python 3 (tools only).
-1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`).
+1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`, and
+   prepares the 3D models with `tools/import/model_import.gd`).
 2. Lint: `godot --headless --path . -s res://tools/ci/check_scripts.gd`. Unit tests:
    `godot --headless --path . -s res://tests/unit/runner.gd` (all unit tests are GDScript; they run on the first
    frame, so the scene tests `test_farm_walk.gd` and `test_input_focus.gd` can build the world and the UI and send
    real key and gamepad events through the viewport).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
-   a folder; the summary must show 27 tests).
+   a folder; the summary must show 34 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
@@ -34,7 +35,13 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
   GPL-3.0 `LICENSE` covers the code, not `assets/voice/`. Records: `assets/ASSETS.csv` and `LITSENTSID.txt` (with
   the paper the model card asks to cite).
 - Handwriting font after a new character appears in a text: `python tools/fonts/make_cursive_font.py`.
-- Pictures: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
+- 3D models and ground pictures (CC0, `assets/models/`, `assets/textures/`): `python tools/art/prepare_models.py
+  --copy <folder with the packs>`, `--import`, `python tools/art/prepare_models.py --imports`, `--import` again. Every
+  new file needs its row in `assets/ASSETS.csv` and its author in `LITSENTSID.txt`.
+- Own textures: `godot --headless --path . -s res://tools/art/make_textures.gd`. Pictures of the far trees (needs a
+  screen; again after a change to a tree, its material or the light): `godot --path . res://tools/art/make_far_trees.tscn`.
+  After both: `--import`, `prepare_models.py --imports`, `--import`.
+- Icons: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
   the Ogg Vorbis encoding, see the script header).
 
 ## Release
@@ -51,8 +58,24 @@ Scan findings: the scan job fails on an INCOMPLETE scan, and on any finding whos
 `.github/SCAN-TRIAGE.md`. Fix a finding in the code; list an ID there only after the security review confirmed it
 as a false positive.
 
+CI limits: the time limits of `test` (or `scan`) and `release` add up to 24 minutes, because tests and release may take
+25 together (NFR-001). If a job runs into its limit, make it faster; do not raise the limit above 25 in total.
+
+**Before merging a change to the 3D world: speed and look on the reference PC** (the owner's PC, Ryzen 5 5500U with
+integrated Radeon, plugged in, nothing else running, one command at a time):
+1. Speed (NFR-008, about 3.5 minutes): `godot --path . res://src/tools/bench.tscn -- --out=<folder>/bench.json`, then
+   `MUSTANGIMAA_BENCH=<folder>/bench.json node --test tests/acceptance/static/graphics.test.mjs`. "madal" must reach 30
+   frames per second on both courses and in the jump, and the start screen must come within 15 s; otherwise no release.
+2. Look (NFR-015, about 2.5 minutes): `godot --path . res://src/tools/pictures.tscn -- --out=<folder>`, then
+   `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`. The owner looks at the 13 pictures
+   and the video; without a yes there is no release.
+3. Trees and grass where the game says they are: `godot --path . --disable-vsync
+   -s res://tests/acceptance/game/runner.gd -- "--filter=FR-032 / AC-1"`.
+
+Both commands use a made-up player in a throw-away folder and never touch saves. They are not in the exe.
+
 Before announcing a release, run the manual release checks listed in `.factory/requirements/TRACEABILITY.md`
-(MANUAL rows): frame rate on the reference PC (NFR-008), kill during autosave (FR-021 AC-3), read-only USB stick
+(MANUAL rows): kill during autosave (FR-021 AC-3), read-only USB stick
 (FR-022 AC-2), second PC (FR-023 AC-1), nothing in `%APPDATA%` on a clean PC after a windowed session
 (NFR-006; the release job checks a headless run). The engine creates empty `%APPDATA%\Godot\app_userdata\Mustangimaa`
 folders at start-up; the game removes them again on a normal exit (`src/game/main.gd`), and the shader cache and

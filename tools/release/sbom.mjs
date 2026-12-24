@@ -33,7 +33,7 @@ function csvRows(text) {
   return rows;
 }
 
-const licence = (id) => (/^(MIT|OFL-1\.1|CC0-1\.0|CC-BY-NC-SA-4\.0)$/.test(id) ? { license: { id } } : { license: { name: id } });
+const licence = (id) => (/^(MIT|OFL-1\.1|CC0-1\.0|CC-BY-4\.0|CC-BY-NC-SA-4\.0)$/.test(id) ?{ license: { id } } : { license: { name: id } });
 const version = process.env.MUSTANGIMAA_VERSION
   ?? readFileSync(join(ROOT, 'project.godot'), 'utf8').match(/config\/version="([^"]+)"/)?.[1] ?? '0.0.0';
 const assets = csvRows(readFileSync(join(ROOT, 'assets', 'ASSETS.csv'), 'utf8')).slice(1).filter((r) => r[0]);
@@ -50,6 +50,7 @@ const bom = {
       type: 'application',
       name: 'Mustangimaa',
       version,
+      licenses: [{ license: { name: 'GPL-3.0 (LICENSE; the source code only, the assets below have their own licences)' } }],
       hashes: [{ alg: 'SHA-256', content: createHash('sha256').update(readFileSync(exe)).digest('hex') }],
     },
   },

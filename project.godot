@@ -33,6 +33,11 @@ window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[editor]
+
+; The video of src/tools/pictures.tscn (NFR-015).
+movie_writer/mjpeg_quality=0.6
+
 [input]
 
 ui_accept={
@@ -93,11 +98,20 @@ pause={
 locale/translations=PackedStringArray("res://i18n/texts.et.translation")
 locale/fallback="et"
 
+[shader_globals]
+
+wind_time={
+"type": "float",
+"value": 0.0
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=false
 anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 ; NFR-006 / ARCH-2: no shader cache files in %APPDATA% (the release job checks that no file appears there).
 shader_compiler/shader_cache/enabled=false

@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "release",
-  "iteration": 5,
-  "status": "approved",
+  "stage": "approval",
+  "iteration": 6,
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -239,6 +239,72 @@
       "iteration": 5,
       "result": "repeated gate PASS; pushing the CI fix to pull request 2",
       "ts": "2026-12-24T08:36:53Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "CI green on pull request 2; waiting: Your manual release checks",
+      "ts": "2026-12-24T08:38:36Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "human stopped the release: graphics not good enough; a sample scene with free models is being made outside the project; waiting: Approve the new look",
+      "ts": "2026-12-24T09:10:52Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 5,
+      "result": "human approved the new look; reopening requirements for the graphics",
+      "ts": "2026-12-24T09:48:59Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 5,
+      "result": "version 2 drafted: new graphics",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 5,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 5,
+      "result": "waiting: Sign off version 2",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 5,
+      "result": "version 2 signed off",
+      "ts": "2026-12-24T09:59:29Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 5,
+      "result": "192 tests ready; 50 new ones fail as expected",
+      "ts": "2026-12-24T10:38:10Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 6,
+      "result": "DEV_COMPLETE: 192/192 acceptance tests; security scan complete",
+      "ts": "2026-12-24T12:12:36Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 6,
+      "result": "architecture, security, code and ux pass: 0 critical, 0 high; ui skipped",
+      "ts": "2026-12-24T12:21:21Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 6,
+      "result": "ESCALATE: three signed-off must criteria not met on screen, three view bugs. Waiting for: one more round of small fixes; automatic game engine updates",
+      "ts": "2026-12-24T12:29:26Z"
     }
   ]
 }

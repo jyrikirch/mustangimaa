@@ -1,6 +1,9 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 1 · Sign-off decision ID: 968CBDD7-1419-467B-A7B5-C0C8066DA005
+Status: SIGNED_OFF · Version: 2 · Sign-off decision ID: 491DD648-CFF8-4CDB-AECC-A8CEF72ED3A3
 Web interface: no
+
+Muudatus nõuete versioonis 2: mängu kastidest tehtud graafika asendatakse kinnitatud näidise välimusega (otsused E21AF9A8, 9F71269A ja C0EBC65D). Uued nõuded on FR-030 kuni FR-035, NFR-015 ja SEC-008; täpsustatud on A-06, A-07, A-11, A-12, FR-026 AC-3, NFR-001, NFR-008 ja NFR-011. Mängu reeglid, tekstid, hääled ja salvestused ei muutu. „Esimene versioon“ tähendab allpool mängu esimest väljalaset, mida ei ole veel avaldatud.
+Kinnitatud näidise pildid: `.factory/requirements/naidis/` (talu, sadul, hype, portree, karvad).
 
 Mustangimaa esimene versioon (etapp 1 „Mängitav tuum“ mängu koondkirjeldusest). Allikas: `.factory/requirements/SOURCE-koondkirjeldus.md` (koondkirjeldus rev 20).
 Nõuete märksõnad (Priority, Persona, Area, Given/When/Then) on inglise keeles, sest testid ja tööriistad loevad neid; sisu on eesti keeles.
@@ -13,6 +16,7 @@ Lapsed tahavad mängida hobusemängu, kus saab hobuste eest hoolitseda ja nendeg
 - G-3: Laps ei kaota kunagi päriselt: vead annavad uue katse ja julgustuse, mitte karistuse.
 - G-4: Mäng on üks kaasaskantav exe-fail; mängu kausta saab koos edenemisega teise arvutisse kopeerida.
 - G-5: Esimene versioon on mängitav tuum, millele hilisemad etapid (taltsutamine, turg, suur maailm, vanemate rühmade majandus) lisanduvad.
+- G-6: Mäng näeb välja loomulähedane nagu kinnitatud näidis: hobune, ratsanik, talu ja loodus on päris mudelid, mitte kastid.
 
 ## 2. Kasutajad (Users / personas)
 - **Väike laps (3–6 a)**: põhirühm. Ei loe või alles õpib lugema. Kasutab hiirt ja mõnda klahvi, vajab ettelugemist, suuri nuppe ja palju abi.
@@ -28,14 +32,16 @@ Lapsed tahavad mängida hobusemängu, kus saab hobuste eest hoolitseda ja nendeg
 | A-03 | Mängu mängitakse ühes Windows 10/11 x64 kodu- või sülearvutis; võrguühendust pole vaja ega kasutata. | kõrge | kõrge | idee ja vestlus |
 | A-04 | Mäng tehakse Godot 4 mootoriga (GDScript), mis ekspordib 3D-mängu üheks exe-failiks; koondkirjeldus soovitab seda. | kõrge | kõrge | koondkirjeldus |
 | A-05 | Profiili nimi on lapse eesnimi või hüüdnimi ehk lapse isikuandmed; need jäävad ainult sellesse arvutisse. | kõrge | keskmine | koondkirjeldus („mäng ei kogu andmeid“) |
-| A-06 | Vabalitsentsiga (CC0 jms) 3D-hobusemudel koos animatsioonidega (samm, traav, galopp, hüpe) on olemas ja piisavalt hea; tasulisi varusid ei osteta. | keskmine | kõrge | „Sinu eest otsustatud“ |
-| A-07 | Eestikeelne kõnesüntees (nt TartuNLP Neurokõne) annab ettelugemiseks piisava kvaliteedi ja selle väljundit tohib mängus levitada. | keskmine | keskmine | arhitektuuri otsus (ADR) |
+| A-06 | Vabalitsentsiga (CC0) 3D-hobusemudel on olemas ja selle välimus on kasutaja kinnitatud. Mudelil on sammu, galopi, galopihüppe, seismise ja söömise animatsioonid. Traavi ja lamamise animatsiooni ei ole: need tehakse projektis sama mudeli luustikuga. Hobune on lähedalt nurgeline ning lakk ja saba on lihtsad. Ratsanik on vähendatud täiskasvanu mudel, sest lapse mudelit ei ole. Tasulisi varusid ei osteta. | kõrge | kõrge | kasutaja, näidise kinnitamisel (C0EBC65D) |
+| A-07 | Eestikeelne kõnesüntees (TartuNLP) annab ettelugemiseks piisava kvaliteedi. Häälte litsents on CC BY-NC-SA 4.0 (mitteäriline), mäng jääb tasuta ja kasutaja on võtnud riski, et ükski leht ei kinnita kirjalikult loodud heli levitamise õigust. | kõrge | keskmine | kasutaja (389EC9B3) |
 | A-08 | Avatud litsentsiga kirjatähtede (käekirja) font, milles on õ, ä, ö, ü, š, ž, on olemas. | keskmine | madal | arhitektuuri otsus (ADR) |
 | A-09 | Valmis exe avaldatakse projekti GitHubi Releases lehel, kust vanem selle alla laadib. | keskmine | keskmine | ülevaatusel |
 | A-10 | Mängijaid on korraga üks; ühes arvutis on kuni 4 profiili. | kõrge | keskmine | koondkirjeldus |
+| A-11 | Kasutaja kinnitas välimuse viie seisva pildi järgi. Liikumist (samm, traav, galopp, hüpe) ta veel hinnanud ei ole; seda hindab ta välimuse kinnitamisel (NFR-015). | kõrge | kõrge | kasutaja otsuse sisu (C0EBC65D) |
+| A-12 | Näidis andis kasutaja arvutis (Ryzen 5 5500U, integreeritud Radeon, 1920 × 1080) talus 41, sõidul 41, lähivaates 46 ja hüppel 26 kaadrit sekundis. Hüppe vaade vajab kiirendamist; tase „madal“ joonistab vähem, seega eeldatakse, et 30 on sellel tasemel saavutatav. | keskmine | kõrge | mõõdetakse NFR-008 võrdlusstseeniga |
 
 ## 4. Funktsionaalsed nõuded (Functional requirements)
-Mõisted: **mänguaeg** on aeg, mil mäng on avatud ja ei ole pausil; **vanuserühmad** on „3–4“, „5–6“, „7–9“, „10–12“ ja „13+“; „väikesed“ tähendab rühmi 3–4 ja 5–6.
+Mõisted: **mänguaeg** on aeg, mil mäng on avatud ja ei ole pausil; **vanuserühmad** on „3–4“, „5–6“, „7–9“, „10–12“ ja „13+“; „väikesed“ tähendab rühmi 3–4 ja 5–6; **lihtkuju** on ühevärviline kast, silinder, kera või muu mängumootori valmis põhikujund.
 
 ### FR-001 Profiili valimine käivitamisel
 Priority: must · Persona: Väike laps, Koolilaps · Area: Mängu käivitamine ja profiilid
@@ -64,14 +70,14 @@ Kõik mängu tekstid kuvatakse profiili tähetüübiga: SUURED TRÜKITÄHED, vä
 - AC-4: **Given** lapsevanem muudab tähetüüpi seadetes **When** seaded suletakse **Then** kõik tekstid kuvatakse kohe uue tähetüübiga ja valik on profiilis salvestatud.
 
 ### FR-004 Kodutalu ja liikumine
-Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu ja hobused
+Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
 Kodutalus on tall (2 boksi), aedik väravaga, treeningväljak ja niit. Mängija tegelaskuju liigub talus ise; väikestel on lisaks pildimenüü „Kuhu lähme?“.
 - AC-1: **Given** mängija on talus **When** ta kasutab nooleklahve, WASD-klahve või mängupulti **Then** tegelaskuju liigub ja kaamera järgneb talle kolmanda isiku vaates.
 - AC-2: **Given** profiili vanuserühm on 3–4 või 5–6 **When** mängija valib pildimenüüst „Kuhu lähme?“ koha (tall, aedik, väljak, niit) **Then** tegelaskuju jõuab sinna ilma muu juhtimiseta.
 - AC-3: **Given** mängija on talus **When** ta kõnnib vastu hoonet, aeda või muud takistust **Then** ta ei pääse sellest läbi ega kuku maailmast välja.
 
 ### FR-005 Algushobused: poni ja hobune
-Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu ja hobused
+Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
 Uus profiil saab kaks hobust: ühe poni ja ühe hobuse, kumbki oma boksis nimesildiga. Laps paneb neile nime ja valib karvavärvi.
 - AC-1: **Given** uus profiil **When** mäng algab esimest korda **Then** tallis on poni ja hobune ning mäng palub kummalegi nime (pakkudes valmis nime, nt „Tuisk“, mille saab ühe vajutusega võtta).
 - AC-2: **Given** hobuse nimetamine **When** sisestatakse 1–20 tähte, tühikut või sidekriipsu **Then** nimi kuvatakse boksi nimesildil ja hobuse ribade juures; muu sisend lükatakse tagasi nagu FR-002 AC-1.
@@ -79,7 +85,7 @@ Uus profiil saab kaks hobust: ühe poni ja ühe hobuse, kumbki oma boksis nimesi
 - AC-4: **Given** hobusel on nimi ja värv **When** mängija lõpetab mängu ja jätkab hiljem **Then** nimi ja värv on samad.
 
 ### FR-006 Hobuse viis riba
-Priority: must · Persona: Väike laps, Koolilaps · Area: Hoolitsemine
+Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
 Valitud hobuse viis riba (kõht täis, janu, energia, puhtus, tuju) on alati ekraani nurgas näha. Iga riba väärtus on 0–100.
 - AC-1: **Given** hobune on valitud **When** mängija on talus või ratsutab **Then** ekraani nurgas on viis riba, igaühel oma pilt (heinapall, veeämber, välk, hari, naerunägu), nii et riba saab ära tunda ka ilma värvita.
 - AC-2: **Given** kõik ribad on 100 **When** möödub 20 minutit mänguaega ilma hoolitsemise ja ratsutamiseta **Then** ükski riba ei ole langenud alla 25.
@@ -89,7 +95,7 @@ Valitud hobuse viis riba (kõht täis, janu, energia, puhtus, tuju) on alati ekr
 - AC-6: **Given** vähemalt üks neljast teisest ribast on alla 25 **When** möödub 1 minut mänguaega **Then** tuju langeb; kui kõik teised ribad on üle 50, tuju ei lange.
 
 ### FR-007 Hoolitsemistegevused
-Priority: must · Persona: Väike laps, Koolilaps · Area: Hoolitsemine
+Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
 Hobust saab harjata, lakka ja saba kammida, kabju puhastada, toita ja joota. Iga tegevus on lühike hiire, klahvi või mängupuldiga tehtav liigutus.
 - AC-1: **Given** hobuse puhtus on 40 **When** mängija harjab hobust lõpuni **Then** puhtus tõuseb vähemalt 20 võrra, kuid mitte üle 100, ja hobune näitab rahulolu (pea alla, rahulik turtsumine).
 - AC-2: **Given** hobune on tallis **When** mängija kammib lakka ja saba lõpuni **Then** puhtus ja tuju tõusevad.
@@ -98,7 +104,7 @@ Hobust saab harjata, lakka ja saba kammida, kabju puhastada, toita ja joota. Iga
 - AC-5: **Given** profiili vanuserühm on 3–4 või 5–6 **When** tegevus on pooleli **Then** tegevust ei saa valesti teha: iga liigutus hobuse kohal viib tegevust edasi.
 
 ### FR-008 Toit, maiused ja mõõdukus
-Priority: must · Persona: Väike laps, Koolilaps · Area: Hoolitsemine
+Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
 Toidud on hein ja kaer (põhitoit) ning maiused porgand, õun, leivakoorik, suhkrutükk ja kaalikas. Esimeses versioonis on toit tasuta. Mäng õpetab mõõdukust.
 - AC-1: **Given** kõht täis on 30 **When** mängija annab heina või kaera **Then** kõht täis tõuseb vähemalt 30 võrra (kuni 100).
 - AC-2: **Given** hobune on tallis **When** mängija annab maiuse **Then** tuju tõuseb ja hobune näitab rõõmu.
@@ -248,7 +254,7 @@ Seadete juurde pääseb täiskasvanu, kes lahendab korrutustehte.
 Priority: must · Persona: Lapsevanem · Area: Lapsevanema seaded
 - AC-1: **Given** seaded on avatud **When** lapsevanem muudab profiili vanuserühma **Then** muudatus salvestub ja arvutamine jätkub uue vanuserühma 1. astmest; muu edenemine (hobused, autasud, rajad) jääb alles.
 - AC-2: **Given** seaded on avatud **When** lapsevanem muudab tähetüüpi või lülitab ettelugemise sisse või välja **Then** muudatus kehtib kohe ja salvestub profiili.
-- AC-3: **Given** seaded on avatud **When** lapsevanem valib graafikakvaliteedi (madal, keskmine, kõrge) või täisekraani/akna **Then** muudatus kehtib ilma mängu taaskäivitamiseta ja salvestub arvuti seadetena (mitte profiili juures).
+- AC-3: **Given** seaded on avatud **When** lapsevanem valib graafikakvaliteedi (madal, keskmine, kõrge) või täisekraani/akna **Then** muudatus kehtib ilma mängu taaskäivitamiseta ja salvestub arvuti seadetena (mitte profiili juures); tasemete erinevused on kirjas nõudes FR-034.
 - AC-4: **Given** seaded on avatud **When** lapsevanem kustutab profiili ja kinnitab kustutamise teisel ekraanil **Then** profiili fail ja selle varufail kustutatakse ning profiil kaob algusekraanilt.
 - AC-5: **Given** mäng käivitatakse esimest korda selles arvutis **When** graafikakvaliteeti pole valitud **Then** kasutatakse „keskmist“.
 
@@ -266,8 +272,64 @@ Priority: must · Persona: Väike laps, Koolilaps · Area: Mängu käivitamine j
 - AC-1: **Given** mäng käib **When** mängija vajutab Esc või mängupuldi menüünuppu **Then** mäng peatub (ribad ei lange, mänguaeg ei kulge) ja menüüs on „Jätka“, „Vaheta mängijat“ ja „Välju“, igaüks pildiga.
 - AC-2: **Given** pausimenüü **When** valitakse „Vaheta mängijat“ või „Välju“ **Then** profiil salvestatakse ning avaneb algusekraan või mäng sulgub.
 
+### FR-030 Päris hobuse moodi hobune
+Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
+Poni ja hobune on kõikjal mängus luustikuga hobusemudelid nagu näidises ja nende jalad liiguvad kiirusele vastava käiguga.
+- AC-1: **Given** poni või hobune on 3D-vaates näha (tallis, aedikus, väljakul, niidul, hoolitsemisel või ratsutamisel) **When** vaadet kontrollitakse **Then** see on luustikuga hobusemudel, millel on pea, lakk, saba ja neli kapjadega jalga, ning ükski selle osa ei ole lihtkuju.
+- AC-2: **Given** hobune liigub ratsaniku all või käekõrval **When** kiirus on samm, traav või galopp **Then** kõik neli jalga liiguvad selle kiiruse oma animatsiooniga, kolme kiiruse animatsioonid on erinevad ja sammutempo on traavis kiirem kui sammus; kui hobune peatub, jalad peatuvad ja mängib seismise animatsioon.
+- AC-3: **Given** hobune traavib **When** möödub üks täis traavitsükkel **Then** diagonaalpaari jalad (vasak esijalg ja parem tagajalg; parem esijalg ja vasak tagajalg) tõusevad koos (erinevus kuni 10 % tsüklist) ja teine paar tõuseb poole tsükli võrra hiljem (40–60 % tsüklist).
+- AC-4: **Given** hobuse kiirus muutub **When** üks animatsioon läheb üle teiseks **Then** üleminek on sujuv ja kestab 0,1–0,5 sekundit.
+- AC-5: **Given** iga kuuest karvavärvist (kõrb, raudjas, hallik, kõrvik, must, valge) **When** mängija selle valib **Then** mudeli kere on seda värvi, iga kahe karvavärvi keretoonid erinevad selgelt (ΔE CIE76 vähemalt 10), kõrvil ja kõrvikul on must lakk ja saba ning valiku nupul on sama tooni värvinäidis.
+- AC-6: **Given** poni ja hobune seisavad **When** nende turjakõrgust võrreldakse **Then** poni kõrgus on 70–80 % hobuse kõrgusest ja ponil on samad animatsioonid.
+- AC-7: **Given** hobune sööb, on pärast hoolitsemist rahul, annab märku tühjenevast ribast või tal on kõhuvalu (FR-006 AC-5, FR-007 AC-1, FR-008) **When** see olek on käes **Then** mudel näitab seda vastavalt: sööb pea maas; hoiab pead rahulikult all; pöörab pea vastava asja poole; lamab rahulikult, jalad kere all. Kukkumise, löögi ja surma animatsioone ei kasutata kunagi.
+
+### FR-031 Ratsanik ja tegelaskuju
+Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
+Mängija tegelaskuju on inimese mudel, mis kõnnib talus ja istub ratsutades sadulas, kiiver peas.
+- AC-1: **Given** mängija on talus jalgsi **When** ta liigub või seisab **Then** tegelaskuju on luustikuga inimese mudel (ükski kehaosa ei ole lihtkuju), 1,3–1,5 m pikk, mängib liikudes kõndimise ja seistes seismise animatsiooni ning vaatab liikumise suunas.
+- AC-2: **Given** mängija ratsutab **When** hobune seisab, käib sammu, traavib, galopeerib või hüppab **Then** ratsanik istub sadulas: istmiku ja sadula vahe on kogu aeg kuni 5 cm, kumbki jalg on ise pool hobust ja ratsanik ei vaju hobusest läbi.
+- AC-3: **Given** mängija ratsutab **When** hobune liigub mis tahes kiirusel või hüppab **Then** kiiver on ratsaniku peas ja liigub peaga kaasa.
+- AC-4: **Given** mängija ratsutab **When** ratsanikku vaadatakse **Then** hobuse seljas on sadul ja sadulatekk, mis liiguvad seljaga kaasa, ning ohjad ulatuvad mõlemast käest hobuse suu juurde; pöörates liiguvad käed ja ohjad (FR-013 AC-2).
+- AC-5: **Given** profiilil on valitud nägu (FR-002 AC-3) **When** tegelaskuju on talus või hobuse seljas **Then** tema nahatoon ja juuksevärv vastavad valitud näole.
+
+### FR-032 Talu, väljak, aedik ja niit
+Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
+Kõik kohad, kus mängija käib, on näidise välimusega.
+- AC-1: **Given** mängija on tallis, aedikus, treeningväljakul või niidul **When** vaadet kontrollitakse **Then** talli hoone, kaks boksikohta, joogikoht, aedade ja väravate osad, puud, põõsad, kivid ning stardi- ja finišimärgid on mudelid või projektis tehtud tekstuuriga kujundid; ükski neist ei ole lihtkuju.
+- AC-2: **Given** mängija on mis tahes kohas **When** maapinda vaadatakse **Then** murul on murutekstuur koos rohututtide ja lilledega ning treeningväljakul liivatekstuur; ükski maapind ei ole ühevärviline.
+- AC-3: **Given** mängija on ühes neljast kohast **When** ta vaatab ümber **Then** näha on puid vähemalt kolmest liigist (kask, muu lehtpuu, okaspuu).
+- AC-4: **Given** mis tahes koht ja graafikakvaliteet **When** 3D-vaade on avatud **Then** taevas on pilvedega, valgus tuleb päikesest ning hobune, ratsanik, tegelaskuju, hoone ja tõkked heidavad maapinnale varju.
+- AC-5: **Given** uued mudelid on paigas **When** tegelaskuju kõnnib vastu nähtavat hoonet, aeda või puutüve **Then** see peatab ta (FR-004 AC-3), nähtamatuid takistusi vabal maal ei ole ning kõik „Kuhu lähme?“ teed ja mõlemad rajad on läbitavad nagu enne.
+- AC-6: **Given** tegelaskuju kõnnib või hobune kannab ratsanikku kõikjal, kuhu mäng lubab minna **When** jalg või kabi on maas **Then** selle vahe maapinnaga on kuni 5 cm (keegi ei hõlju ega vaju maa sisse).
+- AC-7: **Given** kõndimine kõigis neljas kohas ja mõlema raja läbimine **When** kaamera liigub kaasa **Then** kaamera ei ole kunagi mudeli sees ega maapinna all.
+
+### FR-033 Tõkked ja hüpe on näha
+Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
+Hüppe reeglid ja ajastus (FR-014, FR-015) ei muutu; muutub see, mida mängija näeb.
+- AC-1: **Given** Ponirada või Niidurada **When** tõkkeid vaadatakse **Then** igal tõkkel on puidust postid ja punase-valgetriibuline latt ning ülemise lati kõrgus vastab raja tõkke kõrgusele (±2 cm).
+- AC-2: **Given** hüpe on puhas **When** hobune ületab tõkke **Then** hobune tõuseb hüppe animatsiooniga õhku, iga kabi ületab ülemise lati sellest kõrgemalt, hobune maandub ja jätkab sama käiguga; latt jääb paigale.
+- AC-3: **Given** hüpet vajutati väljaspool akent **When** hobune ületab tõkke **Then** hobune hüppab, latt kukub nähtavalt maha ühe sekundi jooksul ning hobune ja ratsanik ei kuku; järgmise sõidu alguses on kõik latid jälle paigas.
+- AC-4: **Given** hüpet ei vajutatud **When** hobune jõuab tõkke ette **Then** ta peatub nähtavalt enne tõket ega lähe sellest läbi.
+- AC-5: **Given** vanuserühm on 3–4, 5–6 või 7–9 **When** hobune on puhta hüppe aknas **Then** tõkke helendus (FR-014 AC-4) on uuel tõkkel selgelt näha.
+
+### FR-034 Graafikakvaliteedi tasemed
+Priority: must · Persona: Lapsevanem · Area: Välimus ja 3D-maailm
+Tasemed „madal“, „keskmine“ ja „kõrge“ muudavad pildi peensust, mitte seda, mis maailmas on.
+- AC-1: **Given** iga tase **When** mängitakse **Then** samad on hobuse, ratsaniku, hoonete, aedade, tõkete ja puude mudelid, animatsioonid, maapinna tekstuurid ja taevas ning hobusel ja ratsanikul on vari.
+- AC-2: **Given** tasemeid võrreldakse **When** tase tõuseb madalast keskmisele ja keskmisest kõrgele **Then** 3D-pildi eraldusvõime tõuseb igal sammul ning varjude täpsus, varjude kaugus, servade silumine ja rohututtide arv ei vähene kummalgi sammul.
+- AC-3: **Given** tase on „kõrge“ **When** 3D-pilti joonistatakse **Then** see on ekraani täies eraldusvõimes ja servad on silutud; tasemel „madal“ on servade silumine väljas ja rohututte on kuni pool „kõrge“ hulgast.
+- AC-4: **Given** iga tase **When** kuvatakse menüüsid ja tekste **Then** need on ekraani täies eraldusvõimes.
+- AC-5: **Given** sama sõit samade vajutustega **When** see tehakse eri tasemetel **Then** aeg, vead ja tähed on samad.
+
+### FR-035 Menüüpaneel jätab maailma nähtavale
+Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimus ja 3D-maailm
+- AC-1: **Given** ekraan on 1920 × 1080 ja mängija on tallis, aedikus, väljakul või niidul **When** talu menüüpaneel on avatud mis tahes tähetüübiga **Then** paneel katab kuni veerandi ekraani laiusest ning kõik selle ribad ja nupud on kerimata täielikult näha.
+- AC-2: **Given** ekraan on 1920 × 1080 **When** paneel on avatud **Then** see ei kata valitud hobust ega tegelaskuju, kui see on kaamera fookuses.
+- AC-3: **Given** ekraan on 1920 × 1080 **When** uue mängija loomise ekraan on avatud **Then** nupp „Alustame!“ on kerimata täielikult näha.
+- AC-4: **Given** tekst kuvatakse otse 3D-vaate peal (nt kiitus) **When** selle taga on taevas, pilved, muru või liiv **Then** tekstil on taust või piirjoon, mille suhtes on kontrast vähemalt 4,5:1.
+
 ## 5. Mittefunktsionaalsed nõuded (Non-functional requirements)
-- NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske vähem kui 1 tunniga ilma käsitsi sammudeta. Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
+- NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske kokku kuni 25 minutiga ilma käsitsi sammudeta (kasutaja otsus 5AA218FF). Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
 - NFR-002 Sõltuvuste eelarve: mängus on käitusajal ainult Godoti mootor (ekspordimall); ühtegi lisamoodulit (addon, GDExtension) mängu sisse ei panda. Arendusaegsed tööriistad (nt testiraamistik) on lukustatud ja põhjendatud ADR-is. Ülempiir 15 otsest sõltuvust (SMB-DEP-5); uue sõltuvuse asemel lõigatakse pigem funktsioon.
 - NFR-003 Ligipääsetavus: mängu menüüd ja tekstid järgivad WCAG 2.2 AA põhimõtteid, mis mängule kohalduvad: teksti kontrast vähemalt 4,5:1 ja ikoonidel 3:1; kõik menüüd on kasutatavad ainult klaviatuuri, ainult hiire või ainult mängupuldiga ja fookus on selgelt näha; ühtegi infot ei edastata ainult värviga; midagi ei vilgu kiiremini kui 3 korda sekundis; arvutusülesannetel pole ajapiirangut; nupud on vähemalt 48 × 48 pikslit ja tekst vähemalt 24 pikslit kõrge 1920 × 1080 ekraanil; ettelugemine katab kõik tekstid (FR-019).
 - NFR-004 Andmete asukoht: kõik andmed (profiilid, edenemine, seaded) jäävad ainult sellesse arvutisse, mängu kausta või varukausta (FR-022). Mäng ei saada midagi kuhugi; ELi andmeasukoha nõue on seega täidetud.
@@ -275,12 +337,27 @@ Priority: must · Persona: Väike laps, Koolilaps · Area: Mängu käivitamine j
 - NFR-006 Kaasaskantavus: mäng on üks Windows x64 exe-fail, mille sisse on pakitud kõik mängu andmed. Paigaldust, administraatoriõigusi ega registrikirjeid pole vaja. Kui exe kaustas saab kirjutada, kirjutab mäng ainult oma kausta (salvestused, seaded, logi); mujale (nt %APPDATA%) ei teki ühtegi faili. Mäng töötab ka mälupulgalt.
 - NFR-007 Suurus: exe-fail on kuni 800 MB.
 - NFR-008 Jõudlus: miinimumnõuetega arvutis (4-tuumaline protsessor, 8 GB mälu, Intel Iris Xe graafika) on graafikakvaliteedil „madal“ 1920 × 1080 ekraanil ratsutamisel vähemalt 30 kaadrit sekundis; mäng jõuab algusekraanini SSD-lt kuni 15 sekundiga. Mõõdetakse automaatse võrdlusstseeniga, mis kirjutab kaadriajad faili; tulemused kontrollitakse viitearvutil enne väljalaset.
+  - Võrdlusstseen käivitub ühe käsuga, ei vaja mängijat ega muuda profiile. See mõõdab 1920 × 1080 ekraanil viit vaadet: talu, hobuse lähivaade, Ponirada (samm, traav ja galopp), hüpe üle tõkke ja Niidurada. Iga vaade kestab vähemalt 10 sekundit, hüppevaates hüppab hobune kogu aeg järjest, ja ekraani sagedus kiirust ei piira.
+  - Tulemusfailis on iga vaate ja iga kvaliteeditaseme keskmine kaadrisagedus, aeglasima 1 % kaadrite aeg, aeg algusekraanini ning protsessori ja graafikakaardi nimi. Profiilinimesid failis ei ole.
+  - Nõue on täidetud, kui tasemel „madal“ on Poniraja, hüppe ja Niiduraja keskmine igaühes vähemalt 30 kaadrit sekundis ja algusekraanini jõutakse kuni 15 sekundiga. Kui mõni arv jääb alla nõude, väljalaset ei tehta.
+  - Tasemete „keskmine“ ja „kõrge“ arvud näidatakse kasutajale koos piltidega (NFR-015); neile piirarvu ei ole. Kui vaikimisi tase „keskmine“ jääb mõnes vaates alla 30, öeldakse see kasutajale eraldi välja.
+  - Viitearvuti on kasutaja arvuti (Ryzen 5 5500U, integreeritud Radeon). CI-s, kus graafikakaarti ei ole, kontrollitakse ainult, et võrdlusstseen jõuab lõpuni ja kirjutab kõik vaated faili.
 - NFR-009 Platvorm: Windows 11 x64 ja Windows 10 22H2 x64. Teisi platvorme esimeses versioonis ei toetata.
 - NFR-010 Keel: kogu mängu tekst on eesti keeles; kõik tekstid on ühes tõlkefailis (Godoti sisseehitatud tõlkesüsteem), et hiljem saaks lisada teisi keeli (SMB-UX-4).
 - NFR-011 Varude litsentsid: igal 3D-mudelil, tekstuuril, helil, muusikapalal, fondil ja häälefailil on allikas ja litsents varude nimekirjas. Lubatud on CC0, CC BY 4.0, SIL OFL ja MIT/BSD-laadsed litsentsid; muud ainult kasutaja otsusega. Mängu kaustas on fail LITSENTSID.txt kõigi autorite ja litsentsidega. CI ebaõnnestub, kui mõnel varul pole kirjet.
+  - Kasutaja otsusega lubatud ainus erand on häälefailid (`assets/voice/`): CC BY-NC-SA 4.0 (otsused 389EC9B3 ja 776DBE82).
+  - Uue graafika mudelid ja tekstuurid võetakse ainult juba alla laaditud failidest (Quaternius ja ambientCG, CC0) või tehakse projektis. Mängu lähevad ainult kasutatud failid. Iga mudelikogu kohta on kirjas selle lehe aadress ja litsentsifaili sisu; kahe kogu litsentsifail (loodus ja tegelased) nimetab teist sama autori kogu, seega kontrollitakse nende CC0 üle ka kogu lehelt.
 - NFR-012 Tarneahel: iga väljalase sisaldab exe-faili, SHA-256 kontrollsummat, SBOM-i (CycloneDX) ja allkirjastatud päritolutõendit (sigstore, tasuta). Windowsi Authenticode-allkirja ei ole (vt „Sinu eest otsustatud“); väljalaske juhend (eesti keeles) selgitab SmartScreeni hoiatust ja kontrollsumma kontrolli.
 - NFR-013 Testitavus: mängu loogika (ülesanded, raskus, ribad, salvestus, tähed, autasud) on eraldatud 3D-stseenidest, nii et vastuvõtutestid jooksevad CI-s ilma ekraanita (Godot headless) Windowsi masinal.
 - NFR-014 Töökindlus: tundmatu viga mängu ajal ei kaota salvestatud edenemist (FR-021 AC-3) ega näita lapsele tehnilist veateadet; logisse kirjutatakse viga ilma profiilinimedeta.
+- NFR-015 Välimuse kinnitamine piltide järgi: enne väljalaset vaatab kasutaja kindla komplekti pilte ja ühe video ning ütleb, kas välimus sobib. Ilma tema jah-sõnata väljalaset ei tehta.
+  - Pildid ja video tehakse mängust endast ühe käsuga, alati samadest kaamerakohtadest, 1920 × 1080, tasemel „keskmine“, kui pole öeldud teisiti. Kus näidises on sama vaade, näidatakse näidise pilti kõrval.
+  - Pilt 1: talu üldvaade (näidise „talu“). Pilt 2: tall, poni ja hobune boksikohtadel, menüüpaneel avatud. Pilt 3: hobune lähedalt (näidise „portree“). Pilt 4: kuus karvavärvi kõrvuti (näidise „karvad“).
+  - Pilt 5: tegelaskuju ja hobune aedikus värava juures. Pilt 6: hobuse harjamine. Pilt 7: kõhuvaluga hobune puhkamas. Pilt 8: ratsanik küljelt lähedalt, näha iste, sadul, kiiver ja ohjad.
+  - Pilt 9: Ponirada sadulast (näidise „sadul“). Pilt 10: hüpe küljelt (näidise „hype“). Pilt 11: latt kukub maha. Pilt 12: Niidurada sadulast pöörde juures. Pilt 13: pildi 9 vaade kolmel kvaliteeditasemel kõrvuti.
+  - Video (kuni 1 minut): samm, traav, galopp, puhas hüpe ja mahaaetud latt, küljelt ja sadulast.
+  - Automaatselt kontrollitakse, et nõutud asjad on olemas ja õiges kohas (FR-030 kuni FR-035). Ainult kasutaja hindab: kas üldmulje on loomulähedane ja näidise tasemel; kas hobune, lakk ja saba on lähedalt piisavalt head; kas ratsaniku iste ja sadul näevad loomulikud välja; kas traav, galopp ja hüpe liiguvad usutavalt ega libise; kas lamav hobune mõjub rahulikult; kas valgus ja värvid sobivad.
+  - Kasutaja vastus salvestatakse otsusena koos piltide räsidega. Kui ta mõne pildi tagasi lükkab, parandatakse see ja talle näidatakse komplekti uuesti.
 
 ## 6. Turve ja privaatsus (Security & privacy)
 - SEC-001 Andmete liigitus: profiil sisaldab lapse eesnime või hüüdnime, valitud pilti, vanuserühma, mängu edenemist ja seadeid. See on lapse isikuandmestik, mis jääb ainult kohalikku arvutisse. Muud isikuandmeid (sünnikuupäev, perekonnanimi, fotod, hääl) ei küsita ega salvestata. Nime väljal on vihje „Võid kasutada hüüdnime“.
@@ -290,6 +367,7 @@ Priority: must · Persona: Väike laps, Koolilaps · Area: Mängu käivitamine j
 - SEC-005 Lapsevanema värav (FR-025) on lapselukk, mitte turvamehhanism; see on nii ka dokumenteeritud. Profiili kustutamine on ainult värava taga.
 - SEC-006 Säilitamine: profiil säilib, kuni lapsevanem selle kustutab (FR-026 AC-4); kustutamine eemaldab ka varufaili. Rikutud failid (`.rikutud`) jäävad alles, kuni lapsevanem need käsitsi kustutab, ja seadetes on see kirjas.
 - SEC-007 Väljalaske terviklus: exe ehitatakse ainult CI-s puhtast lähtekoodist; kontrollsumma ja päritolutõend avaldatakse koos exe-ga (NFR-012).
+- SEC-008 Ohumudel: enne väljalaset on kaustas `.factory/adr/` lühike kirjalik ohumudel, mis katab vähemalt salvestusfailid, allalaaditud mudelid ja tekstuurid, ehitamise ja väljalaske. Varasem nõusolek ilma selleta minna kehtis ainult nõuete versioonile 1 (B962569E).
 
 ## 7. Väljaspool ulatust (Out of scope)
 Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
@@ -304,12 +382,28 @@ Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
 - Ükssarvik ja pegasus, hooajapeod (etapp 4).
 - Täiendused: juhendaja Tiiu ja koer Muri, hobuse iseloom ja päevik, trikid, päeva ülesanded, fotorežiim, peidetud aarded, rõõmuüllatused (rajal jänes, vikerkaar).
 - Androidi ja teiste platvormide versioonid; Windowsi tasuline digiallkiri; eraldi täiskasvanute tase.
+- Graafika muudatuses: uus mängusisu, uued kohad või tegevused, talli sisevaade, lapse või eraldi poisi mudel, karvane või juustest lakk ja saba, ilmastik ning uute mudelite allalaadimine.
+- Muud varasemate ülevaatuste märkused (nt eksitav teade, kui hobune on tallis, ja vihje kõndimise ning menüü vahetamise kohta) jäävad eraldi järeltööks; siia kuulub neist ainult menüüpaneeli suurus (FR-035).
 - Internet, kontod, ostud mängus, reklaamid, andmete kogumine (alati välja jäetud, SEC-002).
 
 ## 8. Lahtised küsimused (Open questions)
 Lahtisi küsimusi ei ole. Kõik otsused on tehtud soovitatud vaikimisi valikuga ja on kirjas allpool; neid saab ülevaatusel muuta.
 
 ## 9. Sinu eest otsustatud (Decided for you)
+Uue graafika kohta (nõuete versioon 2):
+- Traavi animatsioon tehakse ise hobusemudeli luustikuga. Miks: mudelil traavi ei ole ja mängus on see üks kolmest kiirusest. Alternatiiv: kasutada traavi asemel kiirendatud sammu, mis näeks vale välja.
+- Kõhuvaluga hobune lamab rahulikult, jalad kere all; ka see asend tehakse ise. Miks: mängu tekst ja hääl ütlevad, et hobune heidab puhkama. Alternatiiv: hobune seisab, pea all, aga siis ei sobi hääl pildiga.
+- Tegelaskuju on kõigil sama naise mudel mis näidises, lapse pikkuseks vähendatud; nahatoon ja juuksevärv tulevad profiili näost. Miks: alla laaditud failides ei ole lapse ega poisi mudelit. Alternatiiv: otsida hiljem poisi mudel, mis tähendab uut allalaadimist.
+- Poni on sama mudel mis hobune, 70–80 % suurune. Alternatiiv: eraldi ponimudel, mida meil ei ole.
+- Hobune hüppab nüüd nähtavalt üle tõkke ja mahaaetud latt kukub. Miks: praegune 3D-vaade seda ei näita, kuigi reeglid seda ütlevad. Alternatiiv: jätta hüpe nähtamatuks.
+- Kõik kvaliteeditasemed näitavad sama maailma; „madal“ on ainult vähem terav, vähema rohu ja lihtsamate varjudega. Alternatiiv: jätta „madalal“ puud või varjud ära, mis on kiirem, aga koledam.
+- Kiirust mõõdab automaatne võrdlusstseen, kus on ka hüpe. Kiiruse nõue ise jääb samaks: vähemalt 30 kaadrit sekundis tasemel „madal“. Alternatiiv: mõõta jälle käsitsi.
+- Viitearvuti on sinu arvuti. Miks: see on kohe käepärast ja näidis mõõdeti samas arvutis; selle protsessor ja graafikakaart on teised kui nõudes nimetatud miinimumarvutil, seega ei tõesta tulemus täpselt miinimumarvuti kiirust. Alternatiiv: leida mõõtmiseks Intel Iris Xe graafikaga arvuti.
+- Enne väljalaset vaatad 13 pilti ja kuni ühe minuti pikkust videot ning ütled, kas välimus sobib. Miks: ilu ja loomulikku liikumist ei saa automaatselt kontrollida. Alternatiiv: ainult automaatsed kontrollid.
+- Menüüpaneel tehakse kitsamaks (kuni veerand ekraanist) ja kõik nupud mahuvad kerimata ära. Miks: muidu jääb uus maailm paneeli taha. Alternatiiv: jätta paneel praeguseks.
+- Enne väljalaset kirjutatakse lühike ohtude ülevaade. Miks: sinu nõusolek ilma selleta minna kehtis ainult versioonile 1. Alternatiiv: võtta sama risk uuesti.
+
+Varasemast (nõuete versioon 1, muutmata):
 - Esimene versioon on etapp 1 „Mängitav tuum“: profiilid, kodutalu, poni ja hobune, hoolitsemine viie ribaga, aediku uks arvutusega, ratsutamine ja 2 rada, salvestamine, helid ja ettelugemine. Miks: koondkirjeldus ise soovitab nii ja laps saab mängitava exe kõige kiiremini. Alternatiiv: võtta kohe sisse ka etapp 2 (püüdmine, taltsutamine, turg) või kogu mäng, mis lükkab esimese mängitava versiooni mitu korda edasi.
 - Mängu nimi on „Mustangimaa“. Miks: dokumendis pakutud ja projekti nimi. Alternatiiv: muu nimi.
 - Ettelugemine tehakse eestikeelse kõnesünteesiga, mis genereeritakse ette helifailideks ja pannakse mängu sisse; failid saab hiljem vahetada päris häälega salvestiste vastu. Miks: ei maksa midagi ega vaja mängus internetti. Alternatiiv: häälnäitleja (tasuline) või pereliige salvestab tekstid ise.

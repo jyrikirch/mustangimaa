@@ -1,6 +1,6 @@
 # Mustangimaa acceptance tests (locked)
 
-Written by the test designer from the signed-off requirements v1. **Locked:** the developer may not edit
+Written by the test designer from the signed-off requirements (version 2, decision 491DD648). **Locked:** the developer may not edit
 anything under `tests/acceptance/` (see `.lock`). Make the tests pass by building the game; when a test looks
 wrong, report it, do not change it.
 
@@ -9,7 +9,8 @@ wrong, report it, do not change it.
 | Layer | What it checks | Command (from the project folder) |
 |---|---|---|
 | Game logic (GDScript, headless) | behaviour of the game through the logic facade below | `godot --headless --path . -s res://tests/acceptance/game/runner.gd` |
-| Repository (node:test, no npm packages) | CI, release, assets, licences, texts, forbidden APIs | `node --test tests/acceptance/static/` |
+| 3D view (GDScript, headless, same command) | the real main scene, stepped frame by frame, see "The 3D view" | the same; only these: `-- --filter=FR-03` |
+| Repository (node:test, no npm packages) | CI, release, assets, licences, texts, forbidden APIs | `node --test tests/acceptance/static/*.test.mjs` |
 
 Optional: `godot --headless --path . -s res://tests/acceptance/game/runner.gd -- --filter=FR-010` runs only
 tests whose name contains the text. The runner exits 0 only when every test passed. It creates scratch folders
@@ -28,10 +29,13 @@ exe size (NFR-007). CI's release job must set it.
 | `assets/voice/<key>.ogg` (or `.wav`/`.mp3`) | the Estonian voice file for every key in `texts.csv` (FR-019 AC-4) |
 | `assets/ASSETS.csv` | asset register, header `path,source,license,author`; `path` is a file path relative to `assets/` or a folder ending in `/` that covers every file below it (NFR-011) |
 | `LITSENTSID.txt` | all asset authors and licences, shipped next to the exe (NFR-011) |
+| `assets/` (models, textures) | only used files; each model collection in its own folder with its `License.txt`; register entries with the page address (quaternius.com, ambientcg.com) and CC0 (NFR-011). Scripts name files whole or with `%d` for a number (`Rock_%d`) |
+| `.factory/adr/*.md` | one with a heading containing "Ohumudel": the threat model (SEC-008) |
+| `src/tools/bench.tscn`, `src/tools/pictures.tscn` | the benchmark and picture commands (NFR-008, NFR-015) |
 | `JUHEND.md` | Estonian release/parent guide: SmartScreen warning, checksum check, the parent gate is a child lock (NFR-012, SEC-005) |
 | `RUNBOOK.md` | includes the Godot end-of-life plan and the Windows 10 support end (NFR-005) |
 | `export_presets.cfg` | Windows Desktop, x86_64, `embed_pck=true` (NFR-006, NFR-009) |
-| `.github/workflows/*.yml` | CI and release (NFR-001, NFR-012, NFR-013, SEC-007) |
+| `.github/workflows/*.yml` | CI and release; the `timeout-minutes` along the longest chain of jobs add up to at most 25 (NFR-001, NFR-012, NFR-013, SEC-007) |
 
 Input actions in `project.godot` (FR-004, FR-013, FR-014, FR-029): `move_up`, `move_down`, `move_left`,
 `move_right` (arrow keys, W/A/S/D, gamepad left stick or D-pad), `jump` (Space, gamepad A), `pause` (Esc,
@@ -176,3 +180,98 @@ save folder is a profile candidate.
 - `save_dir() -> String` absolute save folder.
 - Audio buses `Music`, `SFX`, `Voice` exist in `AudioServer`; volume settings apply to them immediately.
 - `write_log(message)` the game's logger: log files in `exe_dir`, each at most 1 MB, oldest removed, profile names never written.
+
+## The 3D view (requirements version 2, FR-030 to FR-035)
+
+The 3D suites (`game/suites/test_fr030…` to `test_fr035…`) start the **real main scene** headless and step it frame by
+frame. They measure the skinned meshes, bones, materials, camera and controls of the running game. They never ask the
+game what it thinks it shows, and they do not know node names or paths. All of this runs headless: Godot skins nothing
+there, so `game/body.gd` skins the vertices itself from the bone poses.
+
+### Main scene `res://src/game/main.tscn`
+- `core_config: Dictionary` variable, empty by default. What is set before the scene enters the tree is merged over
+  the production config of `Core.new()`; the tests give a scratch `exe_dir`, `documents_dir`, `clock` and `seed`.
+- `core`, `world`, `ui` variables: the logic facade, the 3D world and the UI, ready after `_ready()`.
+- `_process(delta)` moves **everything** by `delta`: the facade, the world with all animations, and the UI. No wall
+  clock and no own `_process` for movement (use `AnimationPlayer`/`AnimationTree` with manual processing and
+  `advance(delta)`). The tests switch the automatic processing off and call `_process(delta)` themselves; then they let
+  one engine frame pass and look. `delta` may be 0.
+- The graphics quality is applied in headless mode too (only full screen depends on a display).
+- Building the world must finish within 5 frames after `_ready()` as far as the methods below are concerned.
+
+### World (`main.world`)
+Angles, sizes and positions are in metres in the world, y up. "Shown" means visible in the tree.
+
+| Method | Returns |
+|---|---|
+| `show_state(core, delta)` | shows the facade's state, `delta` seconds later (called by `main._process`) |
+| `walk(core, dir: Vector2, delta)` | walks the character (x = east, y = south) and stops it at obstacles |
+| `debug_place_player(p: Vector2)` | **test hook**: puts the walking character at world x, z; does nothing when that spot is inside something solid; not reachable from the UI |
+| `player()`, `rider()` | the walking character; the person on the selected horse (shown only while mounted) |
+| `horse_node(horse_id)` | the horse's node; its position is where the horse stands |
+| `helmet()` | the rider's helmet, whatever nodes it is made of |
+| `saddle()`, `saddle_cloth()` | one `MeshInstance3D` each, on the selected horse |
+| `reins() -> Array` | `MeshInstance3D`s that together reach from both hands to both sides of the mouth |
+| `obstacles(course_id) -> Array` | per obstacle, in course order: `{posts: [Node3D, …], rails: [Node3D, …]}`; `rails[0]` is the top rail, and it is what falls |
+| `camera()` | the active `Camera3D` |
+| `ground_height(p: Vector2) -> float` | height of the walkable ground at world x, z; must agree with the drawn ground |
+| `shadow_size() -> int` | size of the sun's shadow picture now in use (the engine offers no way to read it) |
+| `scenery(kind) -> Array` | everything of a kind: `{node: Node3D, transform: Transform3D}` |
+
+`scenery` kinds: `building`, `stall_box` (the two places where the horses stand), `water` (drinking place), `fence` (one
+entry per piece), `gate` (the gates of paddock and arena), `tree_birch`, `tree_broadleaf`, `tree_conifer`, `bush`,
+`rock`, `start`, `finish` (marks of both courses), `ground`, `grass` (tufts), `flower`. For a copy in a
+`MultiMeshInstance3D`, `node` is that instance and `transform` is where that copy of the mesh is really drawn
+(`node.global_transform * multimesh.get_instance_transform(i)`); there is one entry per drawn copy (respect
+`visible_instance_count`). For other nodes `transform` is their `global_transform`. A tree's transform origin is at the
+foot of its trunk.
+
+### Models
+- The horse is the approved horse model and the people are the approved character model (A-06), with their **own bone
+  names** and orientation: they look along +z of their skeleton. Meshes stay skinned `MeshInstance3D`s below the node.
+- Coat, mane, skin and hair colours are read from `BaseMaterial3D` materials (albedo colour × mean of the albedo texture).
+  The coat button's icon has the same tone in its middle pixel. Face colours are those of the picture in `assets/ui/faces/`.
+- A **plain shape** ("lihtkuju") is an engine primitive (`BoxMesh`, `CylinderMesh`, …) or a home-made box whose material
+  has no texture. Primitives with a wood or other texture are allowed for scenery, never for horses and people. The
+  helmet is the only exception.
+- Obstacle glow is emission on the rails' materials (luminance × energy at least 0.4 in the window, 0 outside).
+- The height of an obstacle is the **upper edge** of its top rail above the ground (as in show jumping).
+- A trot stride takes 0.3–1.0 s, so that whole strides fit before the first obstacle.
+- Hooves and feet: ground contact is measured at the lowest vertex, at most 5 cm above or below the ground. The jump clip
+  itself dips deeper at take-off and landing, so lift the model there.
+- Tip: `BoneAttachment3D` follows its bone one frame late. Compute the seat and reins from the bone poses.
+
+### UI (`main.ui`)
+- `menu_panel() -> Control` the panel of the current screen. The brushing button has the text or tooltip of
+  `care.brush`. Bars are `ProgressBar`s (or other `Range`s).
+
+## Benchmark and picture commands (NFR-008, NFR-015)
+
+Both work from the project folder, need no player, read and write no saves or settings, and end by themselves with exit
+code 0. They must also run with `--headless` (the suite runs them so, short, beside the other tests).
+
+`godot --path . res://src/tools/bench.tscn -- --out=<file.json> [--seconds=<per view, default 10>]`
+writes `{cpu, gpu, start_screen_seconds, resolution: [1920, 1080], vsync: false, views: [{view, quality, seconds, avg_fps,
+worst1_ms, jumps, gaits}]}`: 15 entries, `view` one of `farm`, `horse_close`, `pony_course`, `jump`, `meadow_course` for each
+`quality` `low`, `medium`, `high`. `worst1_ms` is the time of the slowest 1 % of frames. `jumps` (view `jump`) counts
+take-offs; the first one comes at once and the horse never pauses. `gaits` (view `pony_course`) lists the gaits ridden;
+all three also with `--seconds=1`.
+
+`godot --path . res://src/tools/pictures.tscn -- --out=<folder> [--plan]`
+writes `plan.json` and, without `--plan`, `pilt-01.png` … `pilt-13.png` (1920 × 1080) and `video.avi` (Godot's movie writer
+may need a second process; start it from the same command). `plan.json`: `{resolution: [1920, 1080], pictures: [{file, subject,
+quality, sample, camera: {position: [x, y, z], target: [x, y, z]}}], video: {file, seconds, views: ["side", "saddle"], parts}}`.
+Subjects in order: `farm`, `stall_panel`, `horse_close`, `coats`, `paddock_gate`, `brushing`, `lying_horse`, `rider_side`,
+`pony_course_saddle`, `jump_side`, `rail_falls`, `meadow_course_turn`, `quality_compare`. `quality` is `medium`, for the last one
+`low+medium+high`. `sample` is the approved picture to show beside it (`talu`, `portree`, `karvad`, `sadul`, `hype`) or `""`.
+Video `parts`: `walk`, `trot`, `canter`, `clean_jump`, `rail_falls`.
+
+## The display run (before release, on the reference PC)
+
+Headless Godot draws nothing. These need a real screen and graphics card:
+
+1. `godot --path . --disable-vsync -s res://tests/acceptance/game/runner.gd -- "--filter=FR-032 / AC-1"` repeats the scenery
+   check with a real renderer, where it also compares the listed copies of trees and grass with the drawn ones.
+2. The benchmark command, then `MUSTANGIMAA_BENCH=<file.json> node --test tests/acceptance/static/graphics.test.mjs`.
+3. The picture command, then `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`.
+4. The user looks at the pictures and the video (NFR-015).

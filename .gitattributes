@@ -6,3 +6,10 @@
 *.ttf binary
 *.woff2 binary
 *.png binary
+*.jpg binary
+*.webp binary
+*.fbx binary
+*.bin binary
+# Downloaded models stay byte for byte as they came (their License.txt too)
+assets/models/**/*.gltf -text
+assets/models/**/License.txt -text

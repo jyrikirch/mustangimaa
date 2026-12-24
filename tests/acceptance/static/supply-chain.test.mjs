@@ -49,14 +49,32 @@ test('NFR-001: CI runs on every push and pull request and publishes releases wit
   assert.doesNotMatch(rel.text, /^\s*environment:/m, 'the release job must not wait for a manual environment approval');
 });
 
-test('NFR-001: every CI job finishes within one hour (timeout-minutes <= 60)', () => {
-  const bad = [];
-  for (const w of requireWorkflows())
-    for (const j of jobs(w.text)) {
-      const m = /timeout-minutes:\s*(\d+)/.exec(j.body);
-      if (!m || Number(m[1]) > 60) bad.push(`${w.file}#${j.name}: ${m ? m[1] : 'no timeout-minutes'}`);
-    }
-  assert.deepEqual(bad, [], bad.join('\n'));
+test('NFR-001: build, tests and release end within 25 minutes together (timeouts along every chain of jobs)', () => {
+  let total = 0;
+  const chains = [];
+  for (const w of requireWorkflows()) {
+    const all = new Map(jobs(w.text).map((j) => [j.name, j.body]));
+    const minutes = (name) => {
+      const m = /^ {4}timeout-minutes:\s*(\d+)\s*(?:#.*)?$/m.exec(all.get(name) ?? '');
+      assert.ok(m, `${w.file}#${name}: no fixed timeout-minutes`);
+      return Number(m[1]);
+    };
+    const needs = (name) => {
+      const m = /^ {4}needs:[ \t]*(?:\[([^\]]*)\]|([\w-]+)|((?:\n {6}- *[\w-]+)+))/m.exec(all.get(name) ?? '');
+      return m ? (m[1] ?? m[2] ?? m[3]).split(/[\s,]+/).filter((x) => x && x !== '-') : [];
+    };
+    // Jobs that do not wait for each other run at the same time, so the longest chain counts.
+    const chain = (name) => {
+      const before = needs(name).map(chain).sort((a, b) => b.sum - a.sum)[0] ?? { sum: 0, path: [] };
+      return { sum: before.sum + minutes(name), path: [...before.path, `${name} ${minutes(name)}`] };
+    };
+    const longest = [...all.keys()].map(chain).sort((a, b) => b.sum - a.sum)[0];
+    assert.ok(longest, `${w.file} has no jobs`);
+    chains.push(`${w.file}: ${longest.path.join(' + ')} = ${longest.sum}`);
+    // A workflow that starts after another one (workflow_run) adds to it.
+    total = /\bworkflow_run:/.test(w.text) ? total + longest.sum : Math.max(total, longest.sum);
+  }
+  assert.ok(total <= 25, `the whole chain may take ${total} minutes, the limit is 25 (decision 5AA218FF):\n${chains.join('\n')}`);
 });
 
 test('NFR-002: no runtime addons or GDExtensions; at most 15 direct dependencies', () => {

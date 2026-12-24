@@ -6,8 +6,10 @@ vaja paigaldust ega internetti, ei näita reklaame ega küsi raha.
 ## Allalaadimine
 
 1. Ava projekti GitHubi lehel „Releases“ (väljalasked) ja vali uusim väljalase.
-2. Laadi alla `Mustangimaa.exe` ja selle kontrollsumma fail `Mustangimaa.exe.sha256`.
-3. Pane mõlemad samasse kausta, näiteks `Dokumendid\Mustangimaa` või mälupulgale.
+2. Laadi alla kolm faili: `Mustangimaa.exe`, selle kontrollsumma fail `Mustangimaa.exe.sha256` ja `LITSENTSID.txt`
+   (mängu piltide, mudelite, helide ja häälte autorid ning litsentsid).
+3. Pane kõik kolm samasse kausta, näiteks `Dokumendid\Mustangimaa` või mälupulgale. Kui annad mängu edasi, anna
+   `LITSENTSID.txt` alati kaasa.
 
 ## Kontrollsumma kontroll (soovitatav)
 
@@ -60,14 +62,17 @@ kedagi, kes oskab korrutada. Mängus pole midagi, mida peaks salasõnaga kaitsma
 Seadetes saab muuta vanuserühma, tähetüüpi, ettelugemist, helide valjust, graafikat, täisekraani ja mänguaja
 meeldetuletust, vaadata arvutamise edenemist ja kustutada mängija (teine kinnitus on vajalik).
 
+Graafikal on kolm taset: madal, keskmine ja kõrge. Maailm on kõigil sama, muutub ainult pildi peensus: teravus,
+varjud, servade siledus ja rohu hulk. Kui mäng hakib, vali „madal“.
+
 ## Salvestused ja teise arvutisse viimine
 
 - Salvestused on kaustas `save` mängu exe kõrval: iga mängija on eraldi fail ja selle eelmine versioon on
   `.bak` failina varuks.
 - Kui mängu kaustas ei saa kirjutada (näiteks kirjutuskaitstud mälupulk või `Program Files`), lähevad
   salvestused kausta `Dokumendid\Mustangimaa\save`. Seadetes on näha salvestuskausta täielik asukoht.
-- Teise arvutisse viimiseks kopeeri kogu mängu kaust (exe ja `save` kaust). Ühe mängija faili võib panda ka teise
-  arvuti `save` kausta.
+- Teise arvutisse viimiseks kopeeri kogu mängu kaust (exe, `LITSENTSID.txt` ja `save` kaust). Ühe mängija faili
+  võib panna ka teise arvuti `save` kausta.
 - Kui mõnda mängija faili ei saa avada, nimetab mäng selle ümber laiendiga `.rikutud` ega kustuta seda. Neid
   faile võib ise kustutada.
 
@@ -79,12 +84,14 @@ ainult sellesse arvutisse. Logifail (`mustangimaa.log`) on mängu kaustas, on ku
 ## Teadaolevad piirangud (versioon 0.1)
 
 - Ettelugemise hääl on arvutihääl (TartuNLP Neurokõne kõnesüntees), mitte inimese salvestus.
-- Hobused, talu ja rajad on lihtsatest 3D-kujunditest.
+- Hobune on lähedalt vaadates veidi nurgeline. Ratsanik on kõigil sama inimese mudel; nahatoon ja juuksevärv tulevad
+  valitud näost.
 
 ## Litsentsid
 
 - Mäng on tasuta. Ettelugemise häälte litsents on CC BY-NC-SA 4.0: hääli ei tohi kasutada ärilisel eesmärgil.
   See on TartuNLP kõnemudeli litsents; loodud helifailide kohta TartuNLP eraldi tingimusi kirja pannud ei ole ja
   projekti omanik on sellega arvestanud.
+- 3D-mudelid ja tekstuurid on vabad (CC0): Quaternius ja ambientCG.
 - Lähtekoodi litsents on GPL-3.0. See ei kehti häälefailidele.
 - Kõigi varude autorid ja litsentsid on failis `LITSENTSID.txt`.

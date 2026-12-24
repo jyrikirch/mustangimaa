@@ -33,9 +33,14 @@ const FACES := [
 
 ## FR-005 AC-3: six real coat colours (kõrb, raudjas, hallik, kõrvik, must, valge).
 const COATS := ["bay", "chestnut", "grey", "dun", "black", "white"]
+## Body and mane/tail colours of the model (FR-030 AC-5). In sunlight they look lighter than these numbers.
 const COAT_RGB := {
-	"bay": Color(0.45, 0.26, 0.13), "chestnut": Color(0.62, 0.32, 0.15), "grey": Color(0.66, 0.66, 0.68),
-	"dun": Color(0.80, 0.66, 0.42), "black": Color(0.10, 0.09, 0.09), "white": Color(0.93, 0.92, 0.89),
+	"bay": Color(0.27, 0.125, 0.06), "chestnut": Color(0.43, 0.175, 0.07), "grey": Color(0.40, 0.40, 0.41),
+	"dun": Color(0.58, 0.41, 0.21), "black": Color(0.055, 0.05, 0.052), "white": Color(0.79, 0.765, 0.71),
+}
+const HAIR_RGB := {
+	"bay": Color(0.045, 0.036, 0.032), "chestnut": Color(0.36, 0.15, 0.06), "grey": Color(0.66, 0.66, 0.65),
+	"dun": Color(0.05, 0.04, 0.032), "black": Color(0.03, 0.028, 0.03), "white": Color(0.90, 0.87, 0.80),
 }
 
 ## FR-014 jump window (± seconds) per age group.

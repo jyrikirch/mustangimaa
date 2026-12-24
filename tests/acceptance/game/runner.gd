@@ -8,10 +8,23 @@ const CORE_PATH := "res://src/core/core.gd"
 const TMP_ROOT := "res://.acceptance-tmp"
 const DONE_TOKEN := "__ACCEPTANCE_TEST_DONE__"  # same value as suite.gd DONE
 
+const SCENE_SUITE := "res://tests/acceptance/game/scene_suite.gd"
+
 var _logger = null
+var _started := false
 
 
-func _initialize() -> void:
+## The tests run from the first frame on: only then is the root window inside the tree, which the 3D suites need.
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		OS.low_processor_usage_mode_sleep_usec = 1   # headless frames follow each other without a pause
+		_run()
+	return false
+
+
+## A test method may be a coroutine (the 3D suites step real frames); await returns at once for the others.
+func _run() -> void:
 	var filter := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--filter="):
@@ -41,6 +54,10 @@ func _initialize() -> void:
 			files.append(f)
 	files.sort()
 
+	var scene_suite = load(SCENE_SUITE)
+	if scene_suite != null and (filter == "" or filter.contains("NFR-0")):
+		scene_suite.start_tools(tmp_abs)
+
 	for f in files:
 		var path: String = SUITES_DIR + "/" + f
 		var suite_script = load(path)
@@ -67,7 +84,7 @@ func _initialize() -> void:
 			suite.begin_test(name)
 			_reset_error_count()
 			var started := Time.get_ticks_msec()
-			var ret = suite.call(t["method"])
+			var ret = await suite.call(t["method"])
 			var errs := _error_count()
 			var problems: Array = suite.end_test()
 			if typeof(ret) != TYPE_STRING or ret != DONE_TOKEN:
@@ -85,6 +102,8 @@ func _initialize() -> void:
 				print("FAIL  ", name, " -- ", joined)
 		suite.teardown_suite()
 
+	if scene_suite != null:
+		scene_suite.close_game()
 	print("")
 	print("==== Acceptance summary: %d tests, %d passed, %d failed ====" % [total, passed, failed])
 	_remove_tree(tmp_abs)

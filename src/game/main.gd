@@ -11,6 +11,12 @@ const AUDIO := "res://assets/audio/%s.ogg"
 const RIDE_KEYS := {"move_up": "up", "move_down": "down", "move_left": "left", "move_right": "right", "jump": "jump"}
 const HOOF_PITCH := {"halt": 0.0, "walk": 0.8, "trot": 1.1, "canter": 1.4}
 
+## Screens over a stopped game: the 3D world stands still behind them.
+const STOPPED := ["pause", "parent_gate", "settings", "confirm_delete", "reminder"]
+
+## Merged over the production config of the core when set before the scene enters the tree (tests, src/tools).
+var core_config := {}
+var own_window := true      # false when src/tools sets the size of the window
 var core
 var world: Node3D
 var ui: CanvasLayer
@@ -30,7 +36,9 @@ func _ready() -> void:
 	var exe_dir := OS.get_executable_path().get_base_dir()
 	if not OS.has_feature("template"):
 		exe_dir = ProjectSettings.globalize_path("res://")   # running from source: keep saves in the project
-	core = Core.new({"exe_dir": exe_dir, "voice_length": _voice_length})
+	var config := {"exe_dir": exe_dir, "voice_length": _voice_length}
+	config.merge(core_config, true)
+	core = Core.new(config)
 	core.start()
 	world = World.new()
 	add_child(world)
@@ -59,7 +67,7 @@ func _process(delta: float) -> void:
 	for e in core.drain_events():
 		_on_event(e)
 	_farm_walk(delta)
-	world.show_state(core, delta)
+	world.show_state(core, 0.0 if STOPPED.has(core.screen()) else delta)
 	ui.refresh(delta)
 	_play_voice()
 	_play_place_sounds()
@@ -83,13 +91,13 @@ func _exit_tree() -> void:
 
 
 func _on_event(e: Dictionary) -> void:
+	world.on_event(e)
 	match e.get("type", ""):
 		"say", "refusal", "course_unlocked":
 			ui.toast(e["key"])
 		"praise":
 			ui.toast(e["key"])
 		"horse_reaction":
-			world.react(e["horse_id"])
 			_horse_sound("neigh" if e["kind"] == "happy" else "snort")
 		"horse_signal":
 			_horse_sound("snort")
@@ -165,15 +173,12 @@ func _apply_machine_settings() -> void:
 	var want := {"fullscreen": s["fullscreen"], "graphics_quality": s["graphics_quality"]}
 	if want == _applied:
 		return
+	if want["graphics_quality"] != _applied.get("graphics_quality", ""):
+		world.set_quality(want["graphics_quality"])
+	if want["fullscreen"] != _applied.get("fullscreen") and DisplayServer.get_name() != "headless" and own_window:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if want["fullscreen"]
+			else DisplayServer.WINDOW_MODE_WINDOWED)
 	_applied = want
-	if DisplayServer.get_name() == "headless":
-		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if want["fullscreen"]
-		else DisplayServer.WINDOW_MODE_WINDOWED)
-	var vp := get_viewport()
-	vp.scaling_3d_scale = {"low": 0.6, "medium": 0.8, "high": 1.0}[want["graphics_quality"]]
-	vp.msaa_3d = Viewport.MSAA_DISABLED if want["graphics_quality"] == "low" else Viewport.MSAA_4X
-	RenderingServer.directional_shadow_atlas_set_size(1024 if want["graphics_quality"] == "low" else 4096, true)
 
 
 ## FR-004 AC-1: on the farm the movement actions (arrows, WASD, gamepad stick and pad) walk the character, unless

@@ -1,7 +1,7 @@
 MUSTANGIMAA - AUTORID JA LITSENTSID
 ===================================
 
-See fail on mängu kõrval. Siin on kirjas kõik mängu sisse pandud varud (fondid, pildid, helid, hääled),
+See fail on mängu kõrval. Siin on kirjas kõik mängu sisse pandud varud (fondid, pildid, 3D-mudelid, helid, hääled),
 nende autorid ja litsentsid. Täielik nimekiri on lähtekoodis failis assets/ASSETS.csv.
 
 Varud
@@ -34,6 +34,27 @@ Varud
    NB: see on TartuNLP kõnemudeli litsents (https://huggingface.co/tartuNLP/fastpitch-est). Mudeliga loodud
    helifailide kohta TartuNLP tingimusi kirja pannud ei ole. Projekti omanik on selle teadmisega litsentsi
    häälefailide jaoks vastu võtnud; mäng on tasuta. Häälefaile ei tohi kasutada ärilisel eesmärgil.
+
+6. 3D-mudelid kaustas models/ (hobune, inimene, talu hooned ja aiad, puud, põõsad, lilled, rohi, kivid)
+   Autor: Quaternius (https://quaternius.com)
+   Litsents: CC0-1.0 (avalik omand, https://creativecommons.org/publicdomain/zero/1.0/)
+   Kogud ja nende lehed:
+   - models/loomad: Ultimate Animated Animals, https://quaternius.com/packs/ultimateanimatedanimals.html
+   - models/hooned: Farm Buildings, https://quaternius.com/packs/farmbuildings.html
+   - models/loodus: Ultimate Stylized Nature, https://quaternius.com/packs/ultimatestylizednature.html
+   - models/tegelased: Ultimate Modular Women, https://quaternius.com/packs/ultimatemodularwomen.html
+   Iga kogu litsentsifail (License.txt) on lähtekoodi hoidlas mudelite kõrval. Selle sisu on kõigil sama:
+   "License: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication". Looduse ja tegelaste kogu litsentsifail nimetab
+   sama autori teist kogu; nende kahe kogu CC0 on kirjas ka kogu enda lehel.
+   Kaugete puude pildid (models/far) on tehtud nendest mudelitest. Autor: Mustangimaa arendajad, CC0-1.0.
+
+7. Muru ja liiva pildid (textures/Grass005_Color.jpg, textures/Ground054_Color.jpg)
+   Autor: ambientCG (https://ambientcg.com/view?id=Grass005, https://ambientcg.com/view?id=Ground054)
+   Litsents: CC0-1.0 (avalik omand)
+
+8. Muud tekstuurid kaustas textures/made/ (puit, latid, põhk, nahk, karvad, pilved)
+   Autor: Mustangimaa arendajad
+   Litsents: CC0-1.0 (avalik omand)
 
 Lähtekood
 ---------

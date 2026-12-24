@@ -15,10 +15,12 @@ concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-prog
 env:
   GODOT_VERSION: 4.8-stable
 
+# NFR-001 (decision 5AA218FF): tests and release take at most 25 minutes together, so the time limits along the longest
+# chain of jobs (test or scan, then release) add up to 24. A run that is slower than that fails instead of hanging.
 jobs:
   test:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 12
     defaults:
       run: { shell: bash }
     steps:
@@ -32,13 +34,15 @@ jobs:
           diff -u tests/acceptance/.lock "$RUNNER_TEMP/lock"
       - name: Install the pinned Godot (hash-checked)
         run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot"
-      - name: Import the project (builds the translation resource)
+      - name: Import the project (builds the translation resource, prepares the 3D models)
         run: godot --headless --path . --import
       - name: Lint (GDScript parse check of every script)
         run: godot --headless --path . -s res://tools/ci/check_scripts.gd
       - name: Unit tests
         run: godot --headless --path . -s res://tests/unit/runner.gd
-      - name: Acceptance tests (game logic, headless)
+      # Also runs the benchmark and the picture command short and headless (NFR-008, NFR-015). The runner has no
+      # graphics card, so frame rates and pictures are made on the reference PC before a release (RUNBOOK.md).
+      - name: Acceptance tests (game logic and 3D view, headless)
         run: godot --headless --path . -s res://tests/acceptance/game/runner.gd
       # Files, not the folder: Node 24 loads a folder argument as a module. failglob: no matching file fails the step
       # (node --test itself passes with zero tests). The release job runs the same command.
@@ -58,7 +62,7 @@ jobs:
   # runs on Linux because the pinned scanner builds are Linux builds; it executes no project code.
   scan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0, persist-credentials: false }
@@ -93,7 +97,7 @@ jobs:
     needs: [test, scan]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 12
     concurrency: { group: release, cancel-in-progress: false }
     permissions:
       contents: write        # create the GitHub release
@@ -109,7 +113,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
       - name: Install the pinned Godot and export templates (hash-checked)
-        run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot"
+        run: bash tools/ci/install-godot.sh "$GODOT_VERSION" "$RUNNER_TEMP/godot" with-templates
       - name: Import the project
         run: godot --headless --path . --import
       - name: Export the exe
