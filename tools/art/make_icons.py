@@ -16,10 +16,10 @@ def svg(body: str, size: int = 128) -> str:
             f'viewBox="0 0 128 128">{body}</svg>\n')
 
 
-def write(rel: str, body: str) -> None:
+def write(rel: str, body: str, size: int = 128) -> None:
     path = ROOT / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(svg(body), encoding="utf-8")
+    path.write_text(svg(body, size), encoding="utf-8", newline="\n")
 
 
 def star_points(cx, cy, r1, r2, n=5):
@@ -50,15 +50,25 @@ def shapes():
     write("shapes/heart.svg", f'<path d="{HEART}" fill="#e84393" {SW}/>')
 
 
+# Dots of the answer pictures (UX-30): rows of at most five, as large as the tile allows, so that small numbers are seen
+# at a glance and large ones can be counted by fives.
+DOT_ROWS = {1: [1], 2: [2], 3: [1, 2], 4: [2, 2], 5: [2, 1, 2], 6: [3, 3], 7: [3, 1, 3], 8: [3, 2, 3], 9: [3, 3, 3]}
+
+
 def numbers():
     for n in range(0, 21):
+        rows = DOT_ROWS.get(n) or [min(5, n - i) for i in range(0, n, 5)]
+        cell = min(54.0, 110 / max([len(rows)] + rows)) if rows else 0
         dots = []
-        for i in range(n):
-            row, col = divmod(i, 5)
-            dots.append(f'<circle cx="{18 + col * 23}" cy="{18 + row * 30}" r="9" fill="#e4572e" stroke="{INK}" '
-                        f'stroke-width="3"/>')
+        for r, count in enumerate(rows):
+            for c in range(count):
+                # Full rows of five fill from the left, so the last row shows how many there are over.
+                x = 64 + (c - ((5 if n > 9 else count) - 1) / 2) * cell
+                y = 64 + (r - (len(rows) - 1) / 2) * cell
+                dots.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{cell * 0.40:.1f}" fill="#e4572e" stroke="{INK}" '
+                            f'stroke-width="3"/>')
         frame = f'<rect x="4" y="4" width="120" height="120" rx="14" fill="#fff8e7" {SW}/>'
-        write(f"numbers/{n}.svg", frame + "".join(dots))
+        write(f"numbers/{n}.svg", frame + "".join(dots), 176)
 
 
 def items():
@@ -93,6 +103,8 @@ def ages():
 
 
 def menu():
+    write("menu/pause.svg", f'<rect x="26" y="18" width="28" height="92" rx="6" fill="#f5b041" {SW}/>'
+          f'<rect x="74" y="18" width="28" height="92" rx="6" fill="#f5b041" {SW}/>')
     write("menu/continue.svg", f'<polygon points="36,18 108,64 36,110" fill="#2ecc71" {SW}/>')
     write("menu/switch_player.svg", f'<circle cx="40" cy="40" r="18" fill="#5dade2" {SW}/>'
           f'<path d="M12 104 C12 70 68 70 68 104 Z" fill="#5dade2" {SW}/>'
@@ -106,6 +118,19 @@ def menu():
           f'<circle cx="84" cy="66" r="6" fill="{INK}"/>')
     write("menu/end_ride.svg", f'<path d="M30 116 V12" {SW}/><path d="M30 14 H104 L90 36 L104 58 H30 Z" '
           f'fill="#e74c3c" {SW}/>')
+
+
+def explain():
+    # The gate with its lock, and a horseshoe-shaped way over an obstacle.
+    write("explain/gate.svg", f'<path d="M10 40 H118 M10 70 H118 M10 100 H118 M18 20 V116 M110 20 V116" fill="none" stroke="{INK}" '
+          f'stroke-width="16"/><path d="M10 40 H118 M10 70 H118 M10 100 H118 M18 20 V116 M110 20 V116" fill="none" '
+          f'stroke="#c98a4b" stroke-width="8"/><path d="M50 62 V48 C50 30 78 30 78 48 V62" fill="none" {SW}/>'
+          f'<rect x="40" y="60" width="48" height="40" rx="6" fill="#ffd21f" {SW}/><circle cx="64" cy="78" r="6" fill="{INK}"/>', 176)
+    rail = "".join(f'<rect x="{34 + i * 15}" y="72" width="15" height="12" fill="{"#d63a2f" if i % 2 == 0 else "#ffffff"}"/>'
+                   for i in range(4))
+    write("explain/riding.svg", f'<path d="M10 116 H118" {SW}/>{rail}<rect x="34" y="72" width="60" height="12" fill="none" {SW}/>'
+          f'<path d="M30 116 V58 M98 116 V58" {SW}/><path d="M12 92 C20 8 108 8 114 82 M100 70 L115 86 L124 66" fill="none" '
+          f'stroke="#2e86de" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>', 176)
 
 
 def misc():
@@ -165,7 +190,7 @@ def awards():
 
 
 SKIN = {"light": "#f6d2b8", "medium": "#d9a066", "dark": "#7b4a2b"}
-HAIR = {"blond": "#f1c40f", "brown": "#7b4a12", "red": "#c0392b", "black": "#1b1b1b", "curly": "#4a2c12"}
+HAIR = {"blond": "#d9b877", "brown": "#7b4a12", "red": "#c0392b", "black": "#1b1b1b", "curly": "#4a2c12"}
 FACES = [("face1", "light", "blond"), ("face2", "light", "brown"), ("face3", "light", "red"),
          ("face4", "medium", "black"), ("face5", "medium", "brown"), ("face6", "dark", "black"),
          ("face7", "dark", "curly"), ("face8", "light", "curly")]
@@ -187,6 +212,6 @@ def faces():
 
 
 if __name__ == "__main__":
-    for fn in (shapes, numbers, items, bars, ages, menu, misc, places, care_and_food, awards, faces):
+    for fn in (shapes, numbers, items, bars, ages, menu, explain, misc, places, care_and_food, awards, faces):
         fn()
     print("pictures written to", ROOT)

@@ -21,12 +21,21 @@ service, so there is no image to build or deploy.
 - The scan step keeps the template's lines. The factory's own `scan.mjs:46` is a confirmed false positive that
   cannot be suppressed in the unchanged copy, so when the scan is COMPLETE with findings the step passes only if
   `scan.mjs --check-triage` finds every finding ID in `.github/SCAN-TRIAGE.md`. INCOMPLETE always fails.
-- All actions pinned by full commit SHA; every job has `timeout-minutes` ≤ 60; one `GODOT_VERSION`.
+- All actions pinned by full commit SHA; one `GODOT_VERSION`. The time limits along the longest chain of jobs add up to at
+  most 25 minutes (amended in iteration 6, human decision 5AA218FF): `test` 12 or `scan` 12, then `release` 12.
+- Release rules (amended in iteration 7, requirements version 3, human decision FAAFEA1A): a push to main is released only
+  when `tools/release/plan.mjs` says so. The job `plan` (3 minutes, beside `test`, read-only token) fetches `release.json` of
+  the latest release and asks it. Yes comes from the user's newest answer in `release/approvals.json`, or, for a small Godot
+  update of an approved game, from the rule itself; then `release` also opens an issue asking for the check within 7 days
+  (`tools/release/followup.mjs`, `issues: write` for that job only). Both scripts use only Node's standard library.
 
 ## Alternatives considered (including "do nothing" and "write it ourselves")
 - Keep the Docker jobs: they would build nothing meaningful.
 - `anchore/sbom-action` for the SBOM: one more action that cannot see inside a Godot exe; the 60-line script lists
   the real components (engine template + assets register).
+- A GitHub environment approval for the user's yes: a click in GitHub says nothing about which pictures and speed it was
+  for, and it would also stop small engine updates. A record in the repository names the exact game by its hash, is reviewed
+  in a pull request and can be checked without GitHub.
 - Code-signing certificate: costs money and needs a secret; sigstore provenance plus the checksum is the agreed
   trust path (NFR-012), and JUHEND.md explains the SmartScreen warning.
 

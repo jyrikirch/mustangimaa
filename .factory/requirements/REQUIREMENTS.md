@@ -1,6 +1,8 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 2 · Sign-off decision ID: 491DD648-CFF8-4CDB-AECC-A8CEF72ED3A3
+Status: SIGNED_OFF · Version: 3 · Sign-off decision ID: 88AE461A-E772-4D57-ACD5-65F56C8E90C7
 Web interface: no
+
+Muudatus nõuete versioonis 3: mängumootori väikesed uuendused avaldatakse automaatselt ja kasutaja kontrollib välimust ja kiirust pärast (otsus FAAFEA1A); parandatakse lamava hobuse tagajalad, blondid juuksed ja ratsaniku asend hüppes (otsus 70E6C204). Uued on FR-030 AC-8, FR-031 AC-6 ja FR-031 AC-7; täpsustatud on NFR-001, NFR-008 ja NFR-015. Muu ei muutu.
 
 Muudatus nõuete versioonis 2: mängu kastidest tehtud graafika asendatakse kinnitatud näidise välimusega (otsused E21AF9A8, 9F71269A ja C0EBC65D). Uued nõuded on FR-030 kuni FR-035, NFR-015 ja SEC-008; täpsustatud on A-06, A-07, A-11, A-12, FR-026 AC-3, NFR-001, NFR-008 ja NFR-011. Mängu reeglid, tekstid, hääled ja salvestused ei muutu. „Esimene versioon“ tähendab allpool mängu esimest väljalaset, mida ei ole veel avaldatud.
 Kinnitatud näidise pildid: `.factory/requirements/naidis/` (talu, sadul, hype, portree, karvad).
@@ -282,6 +284,7 @@ Poni ja hobune on kõikjal mängus luustikuga hobusemudelid nagu näidises ja ne
 - AC-5: **Given** iga kuuest karvavärvist (kõrb, raudjas, hallik, kõrvik, must, valge) **When** mängija selle valib **Then** mudeli kere on seda värvi, iga kahe karvavärvi keretoonid erinevad selgelt (ΔE CIE76 vähemalt 10), kõrvil ja kõrvikul on must lakk ja saba ning valiku nupul on sama tooni värvinäidis.
 - AC-6: **Given** poni ja hobune seisavad **When** nende turjakõrgust võrreldakse **Then** poni kõrgus on 70–80 % hobuse kõrgusest ja ponil on samad animatsioonid.
 - AC-7: **Given** hobune sööb, on pärast hoolitsemist rahul, annab märku tühjenevast ribast või tal on kõhuvalu (FR-006 AC-5, FR-007 AC-1, FR-008) **When** see olek on käes **Then** mudel näitab seda vastavalt: sööb pea maas; hoiab pead rahulikult all; pöörab pea vastava asja poole; lamab rahulikult, jalad kere all. Kukkumise, löögi ja surma animatsioone ei kasutata kunagi.
+- AC-8: **Given** poni või hobune lamab kõhuvaluga (AC-7) ja on heitmise lõpetanud **When** teda vaadatakse otse ülalt **Then** mõlemad tagajalad on kõverdatud ja vastu keret: ükski tagajala osa (põlv, kannaliiges, kabi) ei ulatu kere küljejoonest samas kohas kaugemale kui 15 cm ning tagajala ja kere vahelt ei paista maapinda.
 
 ### FR-031 Ratsanik ja tegelaskuju
 Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
@@ -291,6 +294,8 @@ Mängija tegelaskuju on inimese mudel, mis kõnnib talus ja istub ratsutades sad
 - AC-3: **Given** mängija ratsutab **When** hobune liigub mis tahes kiirusel või hüppab **Then** kiiver on ratsaniku peas ja liigub peaga kaasa.
 - AC-4: **Given** mängija ratsutab **When** ratsanikku vaadatakse **Then** hobuse seljas on sadul ja sadulatekk, mis liiguvad seljaga kaasa, ning ohjad ulatuvad mõlemast käest hobuse suu juurde; pöörates liiguvad käed ja ohjad (FR-013 AC-2).
 - AC-5: **Given** profiilil on valitud nägu (FR-002 AC-3) **When** tegelaskuju on talus või hobuse seljas **Then** tema nahatoon ja juuksevärv vastavad valitud näole.
+- AC-6: **Given** valitud on blondide juustega nägu (poiss või tüdruk) **When** vaadatakse juuste värvi näopildil ja 3D-mudelil (keskmine värv enne valgustust) **Then** mõlemad on loomulikult blondid, mitte erekollased: HSV-värviruumis on toon 30–50°, küllastus kuni 50 % ja heledus vähemalt 60 %.
+- AC-7: **Given** mängija ratsutab **When** hobune hüppab üle tõkke (puhas hüpe või mahaaetud latt) **Then** ratsaniku ülakeha (joon puusast kaelani) on hobuse kere keskkoha lati kohal olles püstjoonest 20–45° ettepoole kallutatud ega ole üheski õhulennu hetkes püstjoonest tahapoole; kalle tekib ja kaob sujuvalt ning hiljemalt 1 sekund pärast maandumist on ratsanik tagasi oma tavalises istes, kui uut hüpet ei ole alanud. AC-2, AC-3 ja AC-4 kehtivad ka kallutatud asendis.
 
 ### FR-032 Talu, väljak, aedik ja niit
 Priority: must · Persona: Väike laps, Koolilaps, Noor · Area: Välimus ja 3D-maailm
@@ -329,17 +334,21 @@ Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimu
 - AC-4: **Given** tekst kuvatakse otse 3D-vaate peal (nt kiitus) **When** selle taga on taevas, pilved, muru või liiv **Then** tekstil on taust või piirjoon, mille suhtes on kontrast vähemalt 4,5:1.
 
 ## 5. Mittefunktsionaalsed nõuded (Non-functional requirements)
-- NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske kokku kuni 25 minutiga ilma käsitsi sammudeta (kasutaja otsus 5AA218FF). Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
+- NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske kokku kuni 25 minutiga ilma käsitsi sammudeta (kasutaja otsus 5AA218FF). Ainus käsitsi samm on kasutaja jah-sõna, kui seda on vaja (allpool); selle ootamist 25 minuti sisse ei arvata. Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
+  - **Väike mootoriuuendus** on muudatus, kus Godoti stabiilse versiooni numbris muutub ainult viimane osa (nt 4.5 → 4.5.1 või 4.5.1 → 4.5.2) ja kõik muu, millest mäng tehakse (kood, varud, projekti-, impordi- ja ekspordiseaded), on sama mis viimases väljalaskes, mille kohta kehtib kasutaja jah-sõna. Kõik muud Godoti uuendused on suuremad.
+  - Väike mootoriuuendus ühendatakse ja avaldatakse automaatselt kohe, kui kõik automaatsed testid ja turvakontrollid on läbitud; välimust ja kiirust kontrollitakse pärast väljalaset (järelkontroll, NFR-015).
+  - Kõik muu, sealhulgas graafika muudatus, suurem mootoriuuendus või väike mootoriuuendus koos mõne muu mängu muudatusega, avaldatakse alles siis, kui kiirus on mõõdetud (NFR-008) ja kasutaja jah-sõna on selle versiooni kohta kirjas (NFR-015). Ilma selleta CI väljalaset ei tee. Esimene väljalase vajab alati jah-sõna.
+  - Uuendus, mis muudab ainult ehitamise või testimise tööriistu, ühendatakse pärast teste automaatselt, kuid uut väljalaset sellest ei tehta; see läheb kaasa järgmise väljalaskega.
 - NFR-002 Sõltuvuste eelarve: mängus on käitusajal ainult Godoti mootor (ekspordimall); ühtegi lisamoodulit (addon, GDExtension) mängu sisse ei panda. Arendusaegsed tööriistad (nt testiraamistik) on lukustatud ja põhjendatud ADR-is. Ülempiir 15 otsest sõltuvust (SMB-DEP-5); uue sõltuvuse asemel lõigatakse pigem funktsioon.
 - NFR-003 Ligipääsetavus: mängu menüüd ja tekstid järgivad WCAG 2.2 AA põhimõtteid, mis mängule kohalduvad: teksti kontrast vähemalt 4,5:1 ja ikoonidel 3:1; kõik menüüd on kasutatavad ainult klaviatuuri, ainult hiire või ainult mängupuldiga ja fookus on selgelt näha; ühtegi infot ei edastata ainult värviga; midagi ei vilgu kiiremini kui 3 korda sekundis; arvutusülesannetel pole ajapiirangut; nupud on vähemalt 48 × 48 pikslit ja tekst vähemalt 24 pikslit kõrge 1920 × 1080 ekraanil; ettelugemine katab kõik tekstid (FR-019).
 - NFR-004 Andmete asukoht: kõik andmed (profiilid, edenemine, seaded) jäävad ainult sellesse arvutisse, mängu kausta või varukausta (FR-022). Mäng ei saada midagi kuhugi; ELi andmeasukoha nõue on seega täidetud.
 - NFR-005 Käituskeskkond ja eluea lõpp: mootor on Godot 4 uusim stabiilne versioon arenduse alguses, lukustatud täpse versioonini, kood GDScriptis (mitte C#, et exe ei vajaks .NET-i). Kui lukustatud Godoti versioon ei saa enam parandusi, viiakse mäng 3 kuu jooksul uuemale versioonile; plaan on kirjas RUNBOOK.md-s. Windows 10 tootjatugi on lõppenud: mäng toetab Windows 10 22H2 seni, kuni Godot seda toetab, ja RUNBOOK.md ütleb, millal tugi lõpeb.
 - NFR-006 Kaasaskantavus: mäng on üks Windows x64 exe-fail, mille sisse on pakitud kõik mängu andmed. Paigaldust, administraatoriõigusi ega registrikirjeid pole vaja. Kui exe kaustas saab kirjutada, kirjutab mäng ainult oma kausta (salvestused, seaded, logi); mujale (nt %APPDATA%) ei teki ühtegi faili. Mäng töötab ka mälupulgalt.
 - NFR-007 Suurus: exe-fail on kuni 800 MB.
-- NFR-008 Jõudlus: miinimumnõuetega arvutis (4-tuumaline protsessor, 8 GB mälu, Intel Iris Xe graafika) on graafikakvaliteedil „madal“ 1920 × 1080 ekraanil ratsutamisel vähemalt 30 kaadrit sekundis; mäng jõuab algusekraanini SSD-lt kuni 15 sekundiga. Mõõdetakse automaatse võrdlusstseeniga, mis kirjutab kaadriajad faili; tulemused kontrollitakse viitearvutil enne väljalaset.
+- NFR-008 Jõudlus: miinimumnõuetega arvutis (4-tuumaline protsessor, 8 GB mälu, Intel Iris Xe graafika) on graafikakvaliteedil „madal“ 1920 × 1080 ekraanil ratsutamisel vähemalt 30 kaadrit sekundis; mäng jõuab algusekraanini SSD-lt kuni 15 sekundiga. Mõõdetakse automaatse võrdlusstseeniga, mis kirjutab kaadriajad faili; tulemused kontrollitakse viitearvutil enne väljalaset, väikese mootoriuuenduse (NFR-001) puhul järelkontrollis (NFR-015).
   - Võrdlusstseen käivitub ühe käsuga, ei vaja mängijat ega muuda profiile. See mõõdab 1920 × 1080 ekraanil viit vaadet: talu, hobuse lähivaade, Ponirada (samm, traav ja galopp), hüpe üle tõkke ja Niidurada. Iga vaade kestab vähemalt 10 sekundit, hüppevaates hüppab hobune kogu aeg järjest, ja ekraani sagedus kiirust ei piira.
   - Tulemusfailis on iga vaate ja iga kvaliteeditaseme keskmine kaadrisagedus, aeglasima 1 % kaadrite aeg, aeg algusekraanini ning protsessori ja graafikakaardi nimi. Profiilinimesid failis ei ole.
-  - Nõue on täidetud, kui tasemel „madal“ on Poniraja, hüppe ja Niiduraja keskmine igaühes vähemalt 30 kaadrit sekundis ja algusekraanini jõutakse kuni 15 sekundiga. Kui mõni arv jääb alla nõude, väljalaset ei tehta.
+  - Nõue on täidetud, kui tasemel „madal“ on Poniraja, hüppe ja Niiduraja keskmine igaühes vähemalt 30 kaadrit sekundis ja algusekraanini jõutakse kuni 15 sekundiga. Kui mõni arv ei täida nõuet, väljalaset ei tehta; kui see selgub alles järelkontrollis, võetakse väljalase tagasi (NFR-015).
   - Tasemete „keskmine“ ja „kõrge“ arvud näidatakse kasutajale koos piltidega (NFR-015); neile piirarvu ei ole. Kui vaikimisi tase „keskmine“ jääb mõnes vaates alla 30, öeldakse see kasutajale eraldi välja.
   - Viitearvuti on kasutaja arvuti (Ryzen 5 5500U, integreeritud Radeon). CI-s, kus graafikakaarti ei ole, kontrollitakse ainult, et võrdlusstseen jõuab lõpuni ja kirjutab kõik vaated faili.
 - NFR-009 Platvorm: Windows 11 x64 ja Windows 10 22H2 x64. Teisi platvorme esimeses versioonis ei toetata.
@@ -350,7 +359,10 @@ Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimu
 - NFR-012 Tarneahel: iga väljalase sisaldab exe-faili, SHA-256 kontrollsummat, SBOM-i (CycloneDX) ja allkirjastatud päritolutõendit (sigstore, tasuta). Windowsi Authenticode-allkirja ei ole (vt „Sinu eest otsustatud“); väljalaske juhend (eesti keeles) selgitab SmartScreeni hoiatust ja kontrollsumma kontrolli.
 - NFR-013 Testitavus: mängu loogika (ülesanded, raskus, ribad, salvestus, tähed, autasud) on eraldatud 3D-stseenidest, nii et vastuvõtutestid jooksevad CI-s ilma ekraanita (Godot headless) Windowsi masinal.
 - NFR-014 Töökindlus: tundmatu viga mängu ajal ei kaota salvestatud edenemist (FR-021 AC-3) ega näita lapsele tehnilist veateadet; logisse kirjutatakse viga ilma profiilinimedeta.
-- NFR-015 Välimuse kinnitamine piltide järgi: enne väljalaset vaatab kasutaja kindla komplekti pilte ja ühe video ning ütleb, kas välimus sobib. Ilma tema jah-sõnata väljalaset ei tehta.
+- NFR-015 Välimuse kinnitamine piltide järgi: enne väljalaset vaatab kasutaja kindla komplekti pilte ja ühe video ning ütleb, kas välimus sobib. Ilma tema jah-sõnata väljalaset ei tehta. Ainus erand on väike mootoriuuendus (NFR-001), mille puhul küsitakse sama kinnitust pärast väljalaset (kasutaja otsus FAAFEA1A).
+  - Järelkontroll: väikese mootoriuuenduse väljalaskega koos tekib projekti GitHubi lehele automaatselt teade (issue), kus on väljalaske versioon, Godoti vana ja uus versioon, tähtaeg 7 päeva pärast väljalaset ning juhis, kuidas teha pildid, video ja kiiruse mõõtmine. Selle aja jooksul näidatakse kasutajale uue versiooniga tehtud pilte, videot ja kiiruse arve ning ta ütleb, kas need sobivad.
+  - Kui järelkontrollis ütleb kasutaja ei või kiirus ei täida nõuet NFR-008, võetakse väljalase tagasi RUNBOOK.md juhendi järgi (eelmine väljalase on jälle uusim) ja järgmine versioon, ka väike mootoriuuendus, avaldatakse alles pärast kasutaja jah-sõna.
+  - Kui tähtaeg möödub vastuseta, jääb teade avatuks ja väljalase alles; vaikimist jah-sõnaks ei loeta. Järgmised väikesed mootoriuuendused ilmuvad edasi ja järelkontroll tehakse kõige uuema versiooniga.
   - Pildid ja video tehakse mängust endast ühe käsuga, alati samadest kaamerakohtadest, 1920 × 1080, tasemel „keskmine“, kui pole öeldud teisiti. Kus näidises on sama vaade, näidatakse näidise pilti kõrval.
   - Pilt 1: talu üldvaade (näidise „talu“). Pilt 2: tall, poni ja hobune boksikohtadel, menüüpaneel avatud. Pilt 3: hobune lähedalt (näidise „portree“). Pilt 4: kuus karvavärvi kõrvuti (näidise „karvad“).
   - Pilt 5: tegelaskuju ja hobune aedikus värava juures. Pilt 6: hobuse harjamine. Pilt 7: kõhuvaluga hobune puhkamas. Pilt 8: ratsanik küljelt lähedalt, näha iste, sadul, kiiver ja ohjad.
@@ -390,6 +402,16 @@ Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
 Lahtisi küsimusi ei ole. Kõik otsused on tehtud soovitatud vaikimisi valikuga ja on kirjas allpool; neid saab ülevaatusel muuta.
 
 ## 9. Sinu eest otsustatud (Decided for you)
+Mootoriuuenduste ja välimuse paranduste kohta (nõuete versioon 3):
+- Väike mootoriuuendus on see, kus muutub ainult versiooninumbri viimane osa (nt 4.5.1 → 4.5.2) ja mängus endas ei muutu midagi muud. Miks: sellised versioonid sisaldavad peamiselt veaparandusi. Alternatiiv: lubada automaatselt ka suuremad uuendused, mis võivad pilti muuta.
+- „Varsti pärast“ tähendab 7 päeva: mootoriuuenduse ilmumisel tekib GitHubi automaatselt teade ja selle aja jooksul vaatad pilte, videot ja kiirust. Alternatiiv: lühem või pikem tähtaeg.
+- Kui välimus või kiirus pärast väikest uuendust ei sobi, on eelmine versioon jälle uusim, kuni parandus on sinu jah-sõna saanud. Miks: lapsed ei jää katkise versiooniga mängima. Alternatiiv: jätta uus versioon üles, sest selles on turvaparandus.
+- Kui sa 7 päeva jooksul ei jõua vaadata, jääb versioon üles ja teade ootab; ka järgmised väikesed uuendused ilmuvad. Miks: valisid, et väikesed uuendused ilmuvad ise. Alternatiiv: peatada uuendused, kuni oled vaadanud.
+- Ainult ehitamise tööriistade uuendusest uut mänguversiooni ei tehta. Miks: mängus ei muutu midagi. Alternatiiv: avaldada iga kord uus versioon.
+- Lamava hobuse mõlemad tagajalad on tihedalt vastu keret (kuni 15 cm üle küljejoone). Alternatiiv: jätta mõõt lahti ja hinnata ainult pildi järgi.
+- Blondid juuksed muutuvad loomulikumaks nii 3D-tegelasel kui ka näopildil. Miks: tegelane peab valitud näoga kokku sobima. Alternatiiv: muuta ainult 3D-tegelast, aga siis pilt ja tegelane erinevad.
+- Ratsanik kallutab end hüppes puusast 20–45° ette ja jääb sadulasse. Miks: nii ei muutu kinnitatud nõue, et ta sadulast lahti ei tule. Alternatiiv: ratsanik tõuseb hüppes jalustele, nagu päris ratsutaja.
+
 Uue graafika kohta (nõuete versioon 2):
 - Traavi animatsioon tehakse ise hobusemudeli luustikuga. Miks: mudelil traavi ei ole ja mängus on see üks kolmest kiirusest. Alternatiiv: kasutada traavi asemel kiirendatud sammu, mis näeks vale välja.
 - Kõhuvaluga hobune lamab rahulikult, jalad kere all; ka see asend tehakse ise. Miks: mängu tekst ja hääl ütlevad, et hobune heidab puhkama. Alternatiiv: hobune seisab, pea all, aga siis ei sobi hääl pildiga.
@@ -399,7 +421,7 @@ Uue graafika kohta (nõuete versioon 2):
 - Kõik kvaliteeditasemed näitavad sama maailma; „madal“ on ainult vähem terav, vähema rohu ja lihtsamate varjudega. Alternatiiv: jätta „madalal“ puud või varjud ära, mis on kiirem, aga koledam.
 - Kiirust mõõdab automaatne võrdlusstseen, kus on ka hüpe. Kiiruse nõue ise jääb samaks: vähemalt 30 kaadrit sekundis tasemel „madal“. Alternatiiv: mõõta jälle käsitsi.
 - Viitearvuti on sinu arvuti. Miks: see on kohe käepärast ja näidis mõõdeti samas arvutis; selle protsessor ja graafikakaart on teised kui nõudes nimetatud miinimumarvutil, seega ei tõesta tulemus täpselt miinimumarvuti kiirust. Alternatiiv: leida mõõtmiseks Intel Iris Xe graafikaga arvuti.
-- Enne väljalaset vaatad 13 pilti ja kuni ühe minuti pikkust videot ning ütled, kas välimus sobib. Miks: ilu ja loomulikku liikumist ei saa automaatselt kontrollida. Alternatiiv: ainult automaatsed kontrollid.
+- Enne väljalaset (väikese mootoriuuenduse puhul pärast seda) vaatad 13 pilti ja kuni ühe minuti pikkust videot ning ütled, kas välimus sobib. Miks: ilu ja loomulikku liikumist ei saa automaatselt kontrollida. Alternatiiv: ainult automaatsed kontrollid.
 - Menüüpaneel tehakse kitsamaks (kuni veerand ekraanist) ja kõik nupud mahuvad kerimata ära. Miks: muidu jääb uus maailm paneeli taha. Alternatiiv: jätta paneel praeguseks.
 - Enne väljalaset kirjutatakse lühike ohtude ülevaade. Miks: sinu nõusolek ilma selleta minna kehtis ainult versioonile 1. Alternatiiv: võtta sama risk uuesti.
 

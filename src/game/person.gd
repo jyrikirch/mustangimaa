@@ -10,7 +10,7 @@ const SIZE := 0.78                 # the adult model as a child of 1.4 m (requir
 
 ## The tones of the face pictures (assets/ui/faces), a little softer than the flat drawing so they suit sunlight.
 const SKIN := {"light": Color(0.91, 0.75, 0.64), "medium": Color(0.80, 0.59, 0.38), "dark": Color(0.45, 0.27, 0.16)}
-const HAIR := {"blond": Color(0.88, 0.71, 0.24), "brown": Color(0.45, 0.27, 0.09), "red": Color(0.68, 0.24, 0.16),
+const HAIR := {"blond": Color(0.80, 0.64, 0.42), "brown": Color(0.45, 0.27, 0.09), "red": Color(0.68, 0.24, 0.16),
 	"black": Color(0.095, 0.09, 0.09), "curly": Color(0.27, 0.165, 0.08)}
 const STREAKS := 0.805             # mean brightness of the hair picture
 const CLOTHES := {"White": Color(0.86, 0.87, 0.90), "Orange": Color(0.62, 0.45, 0.28), "Grey": Color(0.16, 0.12, 0.10)}
@@ -21,6 +21,7 @@ const RUN_FROM := 2.3              # m/s; faster than this is a jog
 const PACE_MAX := 2.1              # the legs never go faster than this many times the clip
 const FEET := ["Foot.L", "Foot.R"]
 const SIDES := [["L", 1.0], ["R", -1.0]]
+const FOLD_LEAN := 34.0            # degrees the back leans forward over an obstacle
 
 var skeleton: Skeleton3D
 var speed := 0.0
@@ -30,6 +31,7 @@ var _poser: Poser
 var _face := ""
 var _soles := {}
 var _helmet: Node3D
+var _upright := {}                 # bone -> its turn in the usual seat
 
 
 func _init() -> void:
@@ -151,6 +153,36 @@ func sit(horse_size: float) -> void:
 		Poser.aim(skeleton, _b("UpperLeg." + s[0]), _b("LowerLeg." + s[0]), thigh)
 		_lower_leg(s[0], Vector3(0.06 * s[1], -1.0, -0.26).normalized())
 		_close_hand(s[0], s[1])
+	for b in ["Abdomen", "Neck"]:
+		_upright[_b(b)] = skeleton.get_bone_pose_rotation(_b(b))
+
+
+## Folds the back forward from the waist for a jump (FR-031 AC-7): part 0 is the usual seat, 1 puts the line from hips to
+## neck at FOLD_LEAN from the vertical, whatever the horse does. The legs stay as they are and the eyes look ahead.
+func fold(part: float, ahead: Vector3) -> void:
+	for b in _upright:
+		skeleton.set_bone_pose_rotation(b, _upright[b])
+	if part <= 0.0:
+		return
+	var usual := _back_lean(ahead)
+	var want := lerpf(usual, FOLD_LEAN, part)
+	var turned := 0.0
+	for i in 3:      # the waist is above the hips, so the first turn falls a little short
+		var more := want - _back_lean(ahead)
+		turned += more
+		_turn_forward("Abdomen", more, ahead)
+	_turn_forward("Neck", -0.6 * turned, ahead)
+
+
+## Degrees the line from the hips to the neck leans towards ahead.
+func _back_lean(ahead: Vector3) -> float:
+	var v := bone("Neck").origin - bone("Hips").origin
+	return rad_to_deg(atan2(v.dot(ahead), v.y))
+
+
+func _turn_forward(name: String, degrees: float, ahead: Vector3) -> void:
+	var axis := skeleton.global_basis.orthonormalized().inverse() * Vector3.UP.cross(ahead)
+	Poser.turn(skeleton, _b(name), Quaternion(axis.normalized(), deg_to_rad(degrees)))
 
 
 ## Bends the fingers around the rein. The arms still hang down here, with the palms towards the body.

@@ -94,9 +94,10 @@ func _on_event(e: Dictionary) -> void:
 	world.on_event(e)
 	match e.get("type", ""):
 		"say", "refusal", "course_unlocked":
-			ui.toast(e["key"])
+			if not e.get("on_screen", false):
+				ui.toast(e["key"])
 		"praise":
-			ui.toast(e["key"])
+			ui.praise(e["key"])
 		"horse_reaction":
 			_horse_sound("neigh" if e["kind"] == "happy" else "snort")
 		"horse_signal":

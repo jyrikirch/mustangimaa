@@ -12,6 +12,8 @@ func define() -> void:
 	test("FR-031 / AC-4: saddle and cloth move with the back, the reins reach from both hands to the horse's mouth", "t_ac4_tack")
 	test("FR-031 / AC-4 and FR-013 / AC-2: turning moves the hands and the reins", "t_ac4_turn")
 	test("FR-031 / AC-5: skin and hair of the character and the rider are those of the chosen face", "t_ac5")
+	test("FR-031 / AC-6: blond hair is a natural blond on every face picture and on the model of a girl and a boy", "t_ac6")
+	test("FR-031 / AC-7: the rider leans 20-45° forward over the rail, never back in the air, smoothly, and sits as usual a second after landing", "t_ac7")
 
 
 func t_ac1():
@@ -348,3 +350,138 @@ func _hair(b: Body) -> int:
 		if best < 0 or tops[s] > tops[best]:
 			best = s
 	return best
+
+
+# ---------------------------------------------------------------- AC-6
+
+func _natural_blond(c: Color, what: String) -> void:
+	var hue := c.h * 360.0
+	expect(hue >= 29.5 and hue <= 50.5 and c.s <= 0.505 and c.v >= 0.595,
+		"%s is #%s: hue %.0f°, saturation %.0f %%, brightness %.0f %%; a natural blond has 30-50°, at most 50 %% and at least 60 %%" % [
+		what, c.to_html(false), hue, c.s * 100.0, c.v * 100.0])
+
+
+## Every hair colour in a face picture: all fills except the skin (the big circle) and the dark drawing of the face.
+func _hair_fills(gender: String, face: String) -> Array:
+	var svg := FileAccess.get_file_as_string("res://assets/ui/faces/%s_%s.svg" % [gender, face])
+	var skin: Color = _portrait(gender, face).get("skin", Color.BLACK)
+	var out := []
+	for m in RegEx.create_from_string("<(?:circle|path|ellipse|rect|polygon)[^>]*fill=\"(#[0-9a-fA-F]{6})\"").search_all(svg):
+		var c := Color.html(m.get_string(1))
+		if c != skin and c.v > 0.2 and not out.has(c):
+			out.append(c)
+	return out
+
+
+func t_ac6():
+	if not await fresh("5-6") or not offers(["rider"]):
+		return done()
+	var blond: Array = core.avatar_options()["faces"].filter(func(f): return f["hair"] == "blond").map(func(f): return f["id"])
+	if not expect(not blond.is_empty(), "there is no blond face to choose"):
+		return done()
+	for face in blond:
+		for gender in ["girl", "boy"]:
+			var fills := _hair_fills(gender, face)
+			expect(not fills.is_empty(), "%s %s: no hair colour (#rrggbb) found in the picture" % [gender, face])
+			for c in fills:
+				_natural_blond(c, "the hair on the picture of %s %s" % [gender, face])
+			var id := await guest("Blond", {"gender": gender, "face": face})
+			var b := human_body(world.player(), "the character")
+			if b != null:
+				_blond_model(b, "the character's hair (%s %s)" % [gender, face])
+			if gender == "girl" and await start_ride("pony"):
+				var r := human_body(world.rider(), "the rider")
+				if r != null:
+					_blond_model(r, "the rider's hair (%s %s)" % [gender, face])
+			await remove_guest(id)
+	return done()
+
+
+func _blond_model(b: Body, what: String) -> void:
+	var c = b.colour(_hair(b))
+	if expect(c != null, "%s must be a StandardMaterial3D so its colour can be read" % what):
+		_natural_blond(c, what)
+
+
+# ---------------------------------------------------------------- AC-7
+
+const USUAL := 3.0             # degrees of play around the usual seat
+const SMOOTH := 5.0            # degrees the back may turn in 1/60 s (45° in 0.15 s)
+
+
+## How far the line from the hips to the neck leans forward (towards the horse's head) from the vertical, in degrees.
+func _lean(horse: Body, r: Body) -> float:
+	var v := r.bone("Neck") - r.bone("Hips")
+	return rad_to_deg(atan2(v.dot(horse.forward()), v.y))
+
+
+func t_ac7():
+	# off: when jump is pressed, in jump windows before (+) or after (-) the ideal moment; over 1 knocks the rail down.
+	for ride in [["horse", "canter", "7-9", 0.0], ["horse", "trot", "7-9", 1.4], ["horse", "canter", "7-9", -1.4],
+			["pony", "trot", "7-9", 0.0], ["pony", "canter", "7-9", 1.4], ["pony", "", "5-6", 0.0]]:
+		if not await fresh(ride[2], ride[0]) or not offers(TACK + ["obstacles"]) or not await start_ride("pony"):
+			return done()
+		var who := "%s, %s, ages %s, %s" % [ride[0], ride[1] if ride[1] != "" else "own pace", ride[2],
+			"clean jump" if ride[3] == 0.0 else "rail knocked down"]
+		await _jump_seat(who, ride[1], float(ride[3]) * core.jump_window(ride[2]), 0 if ride[3] == 0.0 else 1)
+		if has_problems():
+			break
+	return done()
+
+
+func _jump_seat(who: String, gait: String, press: float, faults: int) -> void:
+	var horse := horse_body()
+	var r := human_body(world.rider(), "the rider")
+	if horse == null or r == null:
+		return
+	if gait != "":
+		set_gait(gait)
+	await steps(0.6)
+	var rail: Vector3 = Body.world_box(world.obstacles("pony")[0]["rails"][0]).get_center()
+	var seat := _seat_triangles(r)
+	var usual := []
+	var last := _lean(horse, r)
+	var pressed := false
+	var before := -INF
+	var over := -INF           # the lean with the horse's middle over the rail
+	var landed := -1.0         # seconds since the first hoof was down behind the rail
+	var flew := false
+	for i in 900:
+		if not pressed and float(core.ride_state()["takeoff_in"]) <= press:
+			core.ride_input("jump")
+			pressed = true
+		await step()
+		var lean := _lean(horse, r)
+		if not pressed:
+			usual.append(lean)
+		expect(absf(lean - last) <= SMOOTH, "%s: the rider's back jerks by %.0f° in one frame" % [who, absf(lean - last)])
+		last = lean
+		var at := ((horse.bone("Back") + horse.bone("Torso3")) / 2.0 - rail).dot(horse.forward())
+		if before < 0.0 and at >= 0.0:
+			over = lean
+			expect(over >= 20.0 and over <= 45.0, "%s: over the rail the rider leans %.0f° forward, 20-45° needed" % [who, over])
+		before = at
+		var low := INF
+		for f in FEET:
+			low = minf(low, horse.lowest(horse.group([FEET[f]])) - ground_under(horse.bone(FEET[f])))
+		if low > 0.05 and landed < 0.0:
+			flew = true
+			if lean < -0.5 and not has_problems():
+				fail("%s: the rider leans %.0f° back in the air, %.1f m from the rail" % [who, -lean, at])
+			if i % 4 == 0:
+				_check_seat(horse, r, seat, "%s, in the air" % who)
+		elif flew and at > 0.0 and landed < 0.0:
+			landed = 0.0
+		if landed >= 0.0:
+			landed += DT
+			if landed >= 1.0:
+				expect(lean >= usual.min() - USUAL and lean <= usual.max() + USUAL,
+					"%s: %.1f s after landing the rider still leans %.0f°, usually %.0f to %.0f°" % [who, landed, lean, usual.min(), usual.max()])
+			if landed >= 1.2:
+				break
+		if has_problems() and over > -INF:
+			break
+	if has_problems():
+		return
+	expect(flew and over > -INF and landed >= 1.0, "%s: the jump was not seen to its end" % who)
+	expect_eq(core.ride_state()["faults"], faults, "%s: faults" % who)

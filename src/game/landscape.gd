@@ -27,7 +27,8 @@ func _init() -> void:
 	for iz in SIDE + 1:
 		for ix in SIDE + 1:
 			_heights.append(_hill(CORNER + Vector2(ix, iz) * CELL))
-	add_child(_build_sun())
+	sun = build_sun()
+	add_child(sun)
 	var env := WorldEnvironment.new()
 	env.environment = environment()
 	add_child(env)
@@ -66,11 +67,6 @@ static func build_sun() -> DirectionalLight3D:
 	s.shadow_bias = 0.06
 	s.shadow_normal_bias = 2.2      # less draws fine dark lines on the horse's chest
 	return s
-
-
-func _build_sun() -> DirectionalLight3D:
-	sun = build_sun()
-	return sun
 
 
 static func environment() -> Environment:

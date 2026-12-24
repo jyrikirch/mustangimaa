@@ -1,7 +1,7 @@
 {
   "project": "mustangimaa",
   "stage": "approval",
-  "iteration": 6,
+  "iteration": 7,
   "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
@@ -305,6 +305,60 @@
       "iteration": 6,
       "result": "ESCALATE: three signed-off must criteria not met on screen, three view bugs. Waiting for: one more round of small fixes; automatic game engine updates",
       "ts": "2026-12-24T12:29:26Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 6,
+      "result": "human: one more round, three look fixes, small engine updates automatic; requirements reopened for version 3",
+      "ts": "2026-12-24T12:59:02Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 6,
+      "result": "version 3 ready for review",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 6,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 6,
+      "result": "waiting for: sign-off of version 3",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 6,
+      "result": "version 3 signed off; run mandate: run to release after the human accepts the look",
+      "ts": "2026-12-24T13:05:01Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 6,
+      "result": "238 tests ready; 28 new ones fail as expected; 8 more must criteria found unmet on screen",
+      "ts": "2026-12-24T13:33:19Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 7,
+      "result": "DEV_COMPLETE: 238/238 acceptance tests; security scan complete",
+      "ts": "2026-12-24T14:28:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 7,
+      "result": "architecture, security, code and ux pass: 0 critical, 0 high; ui skipped",
+      "ts": "2026-12-24T14:52:13Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 7,
+      "result": "ESCALATE: picture hints, skipping explanations without a mouse and the reins in the jump are only partly met. Waiting for: one more small round",
+      "ts": "2026-12-24T15:02:50Z"
     }
   ]
 }

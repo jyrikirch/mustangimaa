@@ -175,8 +175,7 @@ func _set_paddock_gate() -> void:
 func _set_brushing() -> void:
 	_stage.go("stall")
 	_stage.core.begin_care("brush")
-	_stage.ui._form["care"] = true
-	_stage.ui.refresh(0.0, true)
+	_stage.core.skip_explanation()
 	for i in 20:
 		_stage.step(0.05)
 		await get_tree().process_frame
@@ -186,7 +185,6 @@ func _set_lying_horse() -> void:
 	for i in 40:
 		if _stage.core.care_stroke(true) >= 1.0:
 			break
-	_stage.ui._form["care"] = false
 	_stage.run(5.0)
 	for i in 4:
 		_stage.core.feed("carrot")

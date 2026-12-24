@@ -14,7 +14,7 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
    real key and gamepad events through the viewport).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
-   a folder; the summary must show 34 tests).
+   a folder; the summary must show 48 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
@@ -45,24 +45,65 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
   the Ogg Vorbis encoding, see the script header).
 
 ## Release
-Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after the
-`test` job (lock check, lint, unit, acceptance and static tests) and the `scan` job (the factory's security scan)
-succeeded for the same commit in the same run. It exports the exe, runs the static checks with `MUSTANGIMAA_EXE`
-set (exe at most 800 MB, NFR-007), runs the exe once with `%APPDATA%` pointed at an empty folder and fails if
-anything is left there (`tools/release/check-no-appdata.sh`, NFR-006), then makes the SHA-256 checksum, CycloneDX
-SBOM (`tools/release/sbom.mjs`), sigstore build provenance (`actions/attest-build-provenance`) and a GitHub
-release `v0.1.<run number>` with the exe, checksum, SBOM, `LITSENTSID.txt` and `JUHEND.md`. No manual step.
+Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after three jobs
+succeeded for the same commit in the same run: `test` (lock check, lint, unit, acceptance and static tests), `scan`
+(the factory's security scan) and `plan`, which must answer `release` (next section). It exports the exe, runs the static
+checks with `MUSTANGIMAA_EXE` set (exe at most 800 MB, NFR-007), runs the exe once with `%APPDATA%` pointed at an empty
+folder and fails if anything is left there (`tools/release/check-no-appdata.sh`, NFR-006), then makes the SHA-256
+checksum, CycloneDX SBOM (`tools/release/sbom.mjs`), sigstore build provenance (`actions/attest-build-provenance`) and a
+GitHub release `v0.1.<run number>` with the exe, checksum, SBOM, `LITSENTSID.txt`, `JUHEND.md` and `release.json`
+(version, Godot version and `game_hash`; the next run compares itself with it, so never delete it from a release).
 Only release builds ship: debug builds and runs from source are never published.
+
+### What may be released
+`node tools/release/plan.mjs --root . [--last-release <release.json of the latest release>]` decides from local files; the
+`plan` job runs it on `main` and writes the answer and its reason to the summary page of the run.
+
+| Answer | When | What happens |
+|---|---|---|
+| `release`, `approved` | the newest record in `release/approvals.json` is the user's yes to exactly this game and Godot version | the release goes out |
+| `release`, `engine_patch` | only the last part of the Godot version is higher than in the last release (4.8 -> 4.8.1), and the game is the one the user said yes to | the release goes out by itself, and CI opens the follow-up issue |
+| `none` | the game and Godot are those of the last release; only tools, tests, workflows or documents changed | nothing; the change goes along with the next release |
+| `hold` | everything else, also a no, an incomplete yes and the very first release without its own yes | nothing until the user has said yes |
+
+`game_hash` covers every file the game is made of (code, assets, texts, project, import and export settings). When `plan`
+fails, GitHub could not be asked or the latest release has no `release.json`: fix that and run the job again.
+
+### The user's yes or no
+1. On the version to be released, measure speed and make the pictures and the video (below). The user looks at them and
+   answers. The answer is recorded as a decision first (`record-decision.sh`, actor `human`).
+2. Add one record at the end of `records` in `release/approvals.json`, in a pull request. **Only a real answer of the user may
+   be written there, never one given for them.** The newest record counts.
+   ```json
+   {"decision": "yes", "by": "human", "decision_id": "<ID of the decision>", "date": "2027-01-02T10:00:00Z",
+    "godot": "4.8-stable", "game_hash": "<game_hash from plan.mjs>",
+    "pictures": {"pilt-01.png": "<sha256>", "pilt-02.png": "<sha256>", "video.avi": "<sha256>"},
+    "bench": {"pony_course": 0, "jump": 0, "meadow_course": 0, "start_screen_seconds": 0}}
+   ```
+   `pictures` needs all 13 pictures and the video (`sha256sum *.png video.avi`), `bench` the average frames per second on
+   "madal" and the time to the start screen from `bench.json`. For a no, `"decision": "no"` with the same first six fields is
+   enough.
+3. Ask `plan.mjs` again; it must say `release` or give the reason why not. Any later change to the game needs a new yes.
+
+### After a small engine update (within 7 days)
+CI has opened an issue with the release, both Godot versions and the deadline. Do steps 1 and 2 above with the newest
+version. Yes: record it and close the issue. No, or under 30 frames per second on "madal", or over 15 s to the start screen:
+record the no **and** roll back (next section but one); after a no nothing is released until a new yes. When the deadline
+passes without an answer, the issue stays open and the release stays: silence is not a yes. Later small updates still go
+out, and the check is then made with the newest one. If the issue is missing (the last step of the `release` job failed),
+make its text with `node tools/release/followup.mjs` and open it by hand.
 
 Scan findings: the scan job fails on an INCOMPLETE scan, and on any finding whose ID is not listed in
 `.github/SCAN-TRIAGE.md`. Fix a finding in the code; list an ID there only after the security review confirmed it
 as a false positive.
 
 CI limits: the time limits of `test` (or `scan`) and `release` add up to 24 minutes, because tests and release may take
-25 together (NFR-001). If a job runs into its limit, make it faster; do not raise the limit above 25 in total.
+25 together (NFR-001); `plan` runs beside `test`. If a job runs into its limit, make it faster; do not raise the limit
+above 25 in total.
 
-**Before merging a change to the 3D world: speed and look on the reference PC** (the owner's PC, Ryzen 5 5500U with
-integrated Radeon, plugged in, nothing else running, one command at a time):
+### Speed and look on the reference PC
+Before every yes (the owner's PC, Ryzen 5 5500U with integrated Radeon, plugged in, screen not locked, nothing else running,
+one command at a time):
 1. Speed (NFR-008, about 3.5 minutes): `godot --path . res://src/tools/bench.tscn -- --out=<folder>/bench.json`, then
    `MUSTANGIMAA_BENCH=<folder>/bench.json node --test tests/acceptance/static/graphics.test.mjs`. "madal" must reach 30
    frames per second on both courses and in the jump, and the start screen must come within 15 s; otherwise no release.
@@ -85,15 +126,21 @@ Settings hardening: `project.godot` sets `application/config/disable_project_set
 `override.cfg` placed next to the exe (for example on a copied USB stick) is ignored.
 
 ## Roll back
-Releases are immutable files. To roll back, mark the bad release as a pre-release (or delete it) on the GitHub
-Releases page so the previous one is "Latest" again, then revert the faulty merge on `main`; the revert produces a
-new release automatically. Players keep their `save` folder; the save format is versioned (`format: 1`) and a
-newer game never deletes an older file.
+Releases are immutable files. To take a release back:
+1. On the GitHub Releases page mark the bad release as a pre-release (`gh release edit v0.1.<n> --prerelease`), so the
+   previous one is "Latest" again. Check it: `gh release view --json tagName`.
+2. If the user said no, record it in `release/approvals.json` ("The user's yes or no"), so that nothing goes out by itself.
+3. Revert the faulty merge on `main`, or fix it. A revert that gives exactly the game and Godot version of the release that
+   is now "Latest" makes no new release, because players have that one already (`plan` says `none`). Anything else waits for
+   the user's yes like every other change.
+
+Players keep their `save` folder; the save format is versioned (`format: 1`) and a newer game never deletes an older file.
 
 ## Dependency updates and urgent security patch (target: < 1 h)
 The automatic path (SMB-DEP-4, NFR-001): Renovate opens a pull request, the `pull_request` run of `ci.yml` runs
 `test` and `scan` on it, Renovate automerges the PR (patch, minor, digest, pin, security alerts; never majors or
-Godot minors) only when both checks passed, and the merge to `main` starts the release job. Renovate never
+Godot minors) only when both checks passed, and the merge to `main` starts CI again. A small Godot update of an approved
+game is then released by itself; an update of a tool or action makes no release ("What may be released"). Renovate never
 automerges by direct branch push (`automergeType: "pr"`, checked by `tests/unit/test_renovate_ci.gd`) and
 `ignoreTests` is never set.
 
@@ -105,7 +152,8 @@ Urgent fix:
 1. Renovate opens a PR (Godot or an action), or bump `GODOT_VERSION` in `ci.yml` by hand in a PR. Renovate waits 3
    days for new versions (SMB-DEP-8); for an urgent fix merge the PR by hand and record why.
 2. CI goes green on the PR (`test`, `scan`).
-3. Merge; the release job publishes the new exe, checksum, SBOM and provenance.
+3. Merge. A small Godot update goes out by itself. A fix in the game's own code needs the user's yes first, so make the
+   pictures and the measurement on the branch and put the record into the same pull request.
 4. Download, verify the checksum, start the exe.
 
 ## Rotating secrets
@@ -123,7 +171,7 @@ there is nothing to rotate.
 ## Runtime end-of-life plan (Godot, Windows 10)
 - Godot: the engine version is pinned exactly (`GODOT_VERSION` in the workflows) and Renovate proposes every new
   stable release. When the pinned Godot minor line stops receiving fixes, the game moves to a supported Godot
-  version within 3 months (NFR-005): bump the version, run the full test suite, fix the scenes, release.
+  version within 3 months (NFR-005): bump the version, run the full test suite, fix the scenes, get the user's yes, release.
 - Windows 10: Microsoft ended mainstream support for Windows 10 22H2 on 14 October 2025. Mustangimaa supports
   Windows 10 22H2 x64 for as long as the pinned Godot version supports it. When a Godot release drops Windows 10,
   the release notes and `JUHEND.md` announce the last Mustangimaa version that runs on Windows 10, at least one

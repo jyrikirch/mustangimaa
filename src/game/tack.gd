@@ -13,6 +13,7 @@ const LEAN := 0.55             # how much of the horse's lean the rider evens ou
 const LEAN_MAX := 13.0
 const HANDS := Vector3(0.105, 0.27, 0.33)      # metres from the seat: to each side, up, forward
 const STEER := 0.075           # how far the hands move apart to steer
+const GIVE := 0.12
 const REIN := 0.0075
 const REIN_PARTS := 4          # pieces of each rein, bit to hand
 const BIT := 0.93              # the bit's place along the head bone
@@ -63,8 +64,9 @@ func _part(part: String) -> MeshInstance3D:
 
 # ---------------------------------------------------------------- following the horse
 
-## Puts saddle and bridle on the horse and the rider in the saddle. turning: -1 (left) .. 1 (right).
-func update(rider: Person, turning: float, delta: float) -> void:
+## Puts saddle and bridle on the horse and the rider in the saddle. turning: -1 (left) .. 1 (right). fold: 0 .. 1, how
+## far the rider is folded forward for a jump.
+func update(rider: Person, turning: float, fold: float, delta: float) -> void:
 	var s := _horse.skeleton
 	var back := s.get_bone_global_pose(s.find_bone(BACK))
 	saddle.transform = back
@@ -74,7 +76,8 @@ func update(rider: Person, turning: float, delta: float) -> void:
 		return
 	_steer = move_toward(_steer, turning, 4.0 * delta)
 	_seat(rider)
-	_lead_hands(rider)
+	rider.fold(fold, Vector3(s.global_basis.z.x, 0, s.global_basis.z.z).normalized())
+	_lead_hands(rider, fold * GIVE)
 
 
 ## The rider sits on the middle of the saddle, turned about that point, so the seat never leaves it.
@@ -95,7 +98,8 @@ func _seat(rider: Person) -> void:
 const SEAT_TO_HIPS := 0.075     # metres from the saddle to the rider's hip bone
 
 
-func _lead_hands(rider: Person) -> void:
+## give: metres the hands go forward in a jump, so the horse gets rein.
+func _lead_hands(rider: Person, give: float) -> void:
 	var head := _horse.skeleton.global_transform * _bridle.transform
 	var unit := _horse.size
 	var b := rider.global_basis.orthonormalized()
@@ -104,7 +108,7 @@ func _lead_hands(rider: Person) -> void:
 		var side: String = ["L", "R"][i]
 		var out: float = [1.0, -1.0][i]
 		var pull := _steer * STEER * out        # turning right: the right hand back and out, the left hand forward
-		var at := seat + b * Vector3(HANDS.x * out + maxf(-pull, 0.0) * 0.6 * out, HANDS.y, HANDS.z + pull)
+		var at := seat + b * Vector3(HANDS.x * out + maxf(-pull, 0.0) * 0.6 * out, HANDS.y, HANDS.z + pull + give)
 		rider.hold(side, at)
 		var hand := rider.bone("Middle1." + side).origin + b * Vector3(0, 0, 0.03)
 		var bit := head * Vector3((_meshes["BitOut"] as float) * out, BIT, 0.02)

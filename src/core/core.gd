@@ -244,13 +244,14 @@ func _say(key: String) -> void:
 	_emit({"type": "say", "key": key})
 
 
-## Screen texts: spoken only when the profile has read-aloud on (FR-019 AC-1).
+## Screen texts: spoken only when the profile has read-aloud on (FR-019 AC-1). on_screen: the text is shown already,
+## so nobody needs to show it once more as a message.
 func _read(keys: Array, interrupt := true) -> void:
 	if _cur.is_empty() or not _cur["read_aloud"] or keys.is_empty():
 		return
 	_voice_play(keys, interrupt)
 	for k in keys:
-		_emit({"type": "say", "key": k})
+		_emit({"type": "say", "key": k, "on_screen": true})
 
 
 ## FR-018 AC-3: a short first-time explanation; returns true when it started.
@@ -285,6 +286,12 @@ func speak(key: String) -> void:
 	_emit({"type": "say", "key": key})
 
 
+## The speaker button of a text made of several parts (FR-019 AC-3): reads them one after the other, also when
+## read-aloud is off. The parts are on the screen already, so there is no event.
+func speak_all(keys: Array) -> void:
+	_voice_play(keys.filter(Texts.has_key))
+
+
 ## FR-019 AC-2: is a control's name read when it gets focus or the mouse rests on it? With a profile its read-aloud
 ## setting decides. Before a profile exists (start screen, new-player form) a child who cannot read yet could not
 ## turn it on, so names are read unless the form's own read-aloud choice (`form_choice`, null = not chosen) is off.
@@ -295,9 +302,13 @@ func names_read_aloud(form_choice = null) -> bool:
 
 
 ## Reads a control's name (FR-019 AC-2). Unlike speak(), no text is shown: the name is already on the screen.
+## A first explanation is heard only once in the game, so a name waits until it is over or skipped.
 func speak_name(key: String) -> void:
-	if Texts.has_key(key):
-		_voice_play([key])
+	if not Texts.has_key(key):
+		return
+	var explaining := _voice.filter(func(v): return v["explain"])
+	_voice_play([key])
+	_voice = explaining + _voice
 
 
 func speaking() -> Array:
@@ -913,6 +924,7 @@ func mount() -> Dictionary:
 			_say(r["message_key"])
 		return r
 	_mounted = true
+	_last_result = {}      # a result belongs to its own ride: another course starts with its own menu (FR-016)
 	_ride = Riding.new(_cur["age_group"])
 	_screen = "ride"
 	_explain("helmet")
@@ -1005,8 +1017,22 @@ func _finish_ride() -> void:
 		if not _cur["meadow_unlocked"] and (n == 3 or _cur["pony_finishes"] >= 5):
 			_cur["meadow_unlocked"] = true
 			_emit({"type": "course_unlocked", "course": "meadow", "key": "course.meadow_unlocked"})
-			_say("course.meadow_unlocked")
+			_voice_play(["course.meadow_unlocked"], false)      # after the praise, not over it
+			_emit({"type": "say", "key": "course.meadow_unlocked"})
+	_read(result_speech(), false)
 	_mark_dirty()
+
+
+## The last result as texts to read aloud (FR-015 AC-1): time in whole seconds, faults, the stars that were won.
+func result_speech() -> Array:
+	if _last_result.is_empty():
+		return []
+	var out: Array = ["result.title", "ride.time"] + MathTasks.number_speech(int(_last_result["time"])) \
+		+ ["ride.seconds", "ride.faults"] + MathTasks.number_speech(int(_last_result["faults"]))
+	for s in _last_result["stars"]:
+		if _last_result["stars"][s]:
+			out.append("result.star." + s)
+	return out
 
 
 func score_ride(course_id: String, age_group: String, time: float, faults: int, mood: float) -> Dictionary:

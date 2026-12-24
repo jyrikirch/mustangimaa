@@ -102,7 +102,8 @@ static func saved_state() -> Dictionary:
 
 # ---------------------------------------------------------------- starting and stepping the game
 
-func open_game() -> bool:
+## saved: the environment of a game closed before, to start it again on the same saves (after close_game()).
+func open_game(saved := {}) -> bool:
 	if _shared.has("main") and is_instance_valid(_shared["main"]):
 		_take(_shared["main"])
 		return true
@@ -113,7 +114,7 @@ func open_game() -> bool:
 		m.free()
 		return false
 	tree().root.size = SCREEN
-	var env := new_env("stseen")
+	var env := new_env("stseen") if saved.is_empty() else saved
 	env["clock"] = _clock     # not the suite's own clock: the shared game outlives one suite
 	m.core_config = env
 	tree().root.add_child(m)
@@ -194,6 +195,45 @@ func fresh(age := "7-9", type := "horse") -> bool:
 	refill(core)
 	await steps(0.5, 0.1)
 	return expect_eq(core.location(), "stall", "the player starts in the stall")
+
+
+## A fourth player for one test, with named horses, on the farm in the stall with the big horse. remove_guest() deletes
+## it again through the parent settings, so the shared game keeps room for a new player. One that a failed test left
+## behind is deleted first.
+func guest(name: String, opts := {}, age := "7-9", named := true) -> String:
+	if not await open_game():
+		return ""
+	_release_keys()
+	if _shared.get("guest", "") != "":
+		await remove_guest(_shared["guest"])
+	if core.screen() in ["farm", "gate", "ride"]:
+		core.pause()
+		core.pause_select("switch_player")
+	await step(0.05)
+	core.begin_new_profile()
+	var with := {"read_aloud": false}
+	with.merge(opts, true)
+	var id := create(core, name, age, with)
+	_shared["guest"] = id
+	if named:
+		name_horses(core)
+		core.select_horse(horse_of_type(core, "horse")["id"])
+		refill(core)
+	await steps(0.3, 0.05)
+	return id
+
+
+func remove_guest(id: String) -> void:
+	_release_keys()
+	if _shared.get("guest", "") == id:
+		_shared["guest"] = ""
+	core.cancel_delete()
+	if core.screen() != "settings":
+		open_settings(core)
+	core.request_delete_profile(id)
+	expect(core.confirm_delete(), "the extra player of this test could not be deleted")
+	core.close_settings()
+	await step(0.05)
 
 
 func _to_stall() -> void:

@@ -195,7 +195,7 @@ func _group(kind: String, mesh: Mesh, all: Array, mid: Vector3, shadow: bool) ->
 	for i in all.size():
 		var t: Transform3D = all[i]
 		mm.set_instance_transform(i, Transform3D(t.basis, t.origin - mid))
-		if kind != "grass":
+		if kind != "grass":      # see grass()
 			_list(kind, mi, t)
 	add_child(mi)
 	return mi
@@ -262,12 +262,17 @@ func _grow_grass() -> void:
 
 ## Draws this part of all grass tufts (FR-034): the copies are in random order, so every part is spread evenly.
 func show_grass(part: float) -> void:
-	scenery["grass"] = []
 	for mi in _grass:
-		var n := ceili(mi.multimesh.instance_count * part)
-		mi.multimesh.visible_instance_count = n
-		for i in n:
-			_list("grass", mi, _grass_entries[mi][i])
+		mi.multimesh.visible_instance_count = ceili(mi.multimesh.instance_count * part)
+
+
+## Every drawn tuft, like `scenery`. There are tens of thousands, so the list is made only when a test asks for it.
+func grass() -> Array:
+	var out := []
+	for mi in _grass:
+		for i in mi.multimesh.visible_instance_count:
+			out.append({"node": mi, "transform": _grass_entries[mi][i]})
+	return out
 
 
 # ---------------------------------------------------------------- keeping the camera out of the leaves

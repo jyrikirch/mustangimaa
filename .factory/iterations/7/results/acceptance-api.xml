@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="NFR-010: all texts are in one Estonian translation file registered in project.godot" time="0.535888" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="NFR-010: scene texts are translation keys, not hard-coded Estonian" time="0.453232" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="FR-019 / AC-4: every text and every number 0-1000 has an Estonian voice file; a missing one fails the build" time="0.143936" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="FR-018 / AC-2: no text calls a mistake wrong, and there is no losing or game over" time="0.007008" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="NFR-011: every asset file has a source, an allowed licence and an author in assets/ASSETS.csv" time="0.553813" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="NFR-011: LITSENTSID.txt names every asset author and licence" time="0.001801" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\content.test.mjs"/>
+	<testcase name="NFR-011: every 3D model and ground texture is CC0 with the address of its page" time="0.177014" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="NFR-011: the licence file of every model collection is kept beside its models" time="0.175702" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="NFR-011: only used model files are in the game" time="0.644047" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="FR-030 / AC-7: the game never names a falling, hitting or dying animation" time="0.599653" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="SEC-008: a written threat model covers saves, downloaded models and textures, the build and the release" time="0.002316" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="NFR-008: on the reference PC low quality rides at 30 frames per second or more and starts within 15 s (MUSTANGIMAA_BENCH)" time="0.001535" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="NFR-015: the picture set has 13 different 1920 × 1080 pictures and a video of up to a minute (MUSTANGIMAA_LOOK)" time="0.126389" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\graphics.test.mjs"/>
+	<testcase name="NFR-001 / NFR-015: without a recorded yes nothing is released, and the first release always needs one" time="0.757417" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: any change to code, assets, texts, project, import or export settings waits for a new yes" time="3.666073" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: a small Godot update of an approved game is released without asking, also several in a row" time="0.411260" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: a larger or unfinished Godot version waits for the yes" time="0.944304" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: a change to build or test tools only makes no release" time="0.320629" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-015: after a no nothing is released, not even a small Godot update, until the user says yes again" time="0.829082" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-008 / NFR-015: a yes counts only from the user, with 13 pictures, the video and measured speed within the limits" time="1.322537" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: a damaged record file never leads to a release" time="0.727121" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-015: the notice after a small engine update names the release, both Godot versions, the deadline 7 days later and what to do" time="0.216407" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: CI publishes only when the release rules say so, after tests and scans, for the same commit" time="0.002556" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: each release carries the facts the next check of the rules needs" time="0.001059" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-015: together with a small engine update CI opens the follow-up issue, and only then" time="0.001899" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-001: Renovate merges small Godot updates by itself after the checks, larger ones never" time="0.000666" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="NFR-015: the runbook tells how to record the yes or no, the 7-day follow-up and how to take a release back" time="0.000791" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\release.test.mjs"/>
+	<testcase name="SEC-002: no Godot network classes, shell_open or web links in the game (CI check)" time="0.992665" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="SEC-002: the texts shown to the child contain no web links" time="0.006736" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="NFR-004: no telemetry, update check or crash-report endpoints in code or settings" time="0.841413" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="SEC-003: save data is parsed as plain JSON; no deserialiser that can create objects or load packs" time="0.329728" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="SEC-004 / NFR-006: Godot file logging is off or kept out of user:// (no logs in %APPDATA%)" time="0.000760" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="SEC-005: the guide documents the parent gate as a child lock, not a security mechanism" time="0.000853" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="SEC-006: the settings text tells the parent that .rikutud files are kept until removed by hand" time="0.004689" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\security.test.mjs"/>
+	<testcase name="NFR-001: every GitHub action is pinned to a full commit SHA" time="0.004844" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-001 / NFR-005: CI uses one exact Godot version (x.y[.z]-stable) everywhere" time="0.002554" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-001: Renovate updates Godot and actions automatically, waiting 3 days for new versions" time="0.001309" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-001: CI runs on every push and pull request and publishes releases without manual steps" time="0.002343" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-001: build, tests and release end within 25 minutes together (timeouts along every chain of jobs)" time="0.003268" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-002: no runtime addons or GDExtensions; at most 15 direct dependencies" time="0.499152" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-005: GDScript only (no C#/.NET); RUNBOOK has the Godot end-of-life and Windows 10 plan" time="0.473634" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-006 / NFR-009: export preset is one Windows x86_64 exe with the data embedded; no other platforms" time="0.001289" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-007: the exe is at most 800 MB (release job sets MUSTANGIMAA_EXE)" time="0.000542" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-007: the release workflow runs the size check on the built exe" time="0.001240" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-012 / SEC-007: the release is built in CI and ships the exe, SHA-256 checksum, CycloneDX SBOM and signed provenance" time="0.001315" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="SEC-007: no prebuilt exe or pck is committed; release files come only from CI" time="0.454805" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-012: the Estonian guide explains the SmartScreen warning and how to check the checksum" time="0.000802" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<testcase name="NFR-013: CI runs the acceptance tests headless on Windows and checks the test lock" time="0.001041" classname="test" file="C:\Users\jyrik\Claude\projects\mustangimaa\tests\acceptance\static\supply-chain.test.mjs"/>
+	<!-- tests 48 -->
+	<!-- suites 0 -->
+	<!-- pass 48 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 9904.0672 -->
+</testsuites>

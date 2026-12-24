@@ -13,7 +13,9 @@ tests headless within the CI time, and move only on its own clock.
   building into one mesh, makes coarser versions for the distance, and leaves out the unused (also the harsh) animations.
 - **Own poser (`src/game/poser.gd`, 140 lines) instead of AnimationPlayer/AnimationTree:** the seat, reins, hooves and head
   need the bone poses of this very moment, gaits run by the distance covered so hooves do not slide, and a paused game
-  must stand still. AnimationPlayer lags or needs its own clock for these.
+  must stand still. (Corrected in iteration 7, ARCH-31: AnimationPlayer can do this too, in its manual mode with
+  `advance()`. The real reason is smaller: the game sets the phase of a clip directly, from metres and from the jump, and needs
+  the bone helpers in the same file anyway. Manual mode is worth trying when this file is next changed.)
 - **Trot and lying down** are not in the pack. `horse_clips.gd` makes them once at start (50 ms) from hoof paths and
   two-bone bending.
 - **Far trees are pictures** of the same models, taken from eight sides in the game's own light and committed (1.2 MB). The

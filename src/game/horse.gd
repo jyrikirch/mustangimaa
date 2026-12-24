@@ -189,7 +189,7 @@ func update(delta: float) -> void:
 func _wanted() -> String:
 	if jump_phase >= 0.0:
 		return "Gallop_Jump"
-	if lying or _lie_phase > 0.0 and speed < 0.1:
+	if (lying or _lie_phase > 0.0) and speed < 0.1:      # led by hand it walks, and lies down where it stops
 		return "LieDown"
 	_lie_phase = 0.0
 	if speed > 0.15 and GAIT_CLIP.has(gait):

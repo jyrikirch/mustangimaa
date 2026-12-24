@@ -66,7 +66,7 @@ func stop() -> void:
 		gait = "halt"
 
 
-## Handles one input. Returns events ({type:"jump", clean}).
+## Handles one input. Returns events ({type:"jump", clean, obstacle}); obstacle: its number, for the 3D view.
 func input(action: String, pressed: bool) -> Array:
 	match action:
 		"up", "down":
@@ -99,7 +99,7 @@ func _jump() -> Array:
 	_decided = true
 	if not clean:
 		faults += 1
-	return [{"type": "jump", "clean": clean}]
+	return [{"type": "jump", "clean": clean, "obstacle": cleared}]
 
 
 ## Advances the ride. Returns events: refusal, passed obstacle, finish.

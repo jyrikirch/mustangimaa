@@ -10,10 +10,12 @@ const SPEED := 5.0
 const RADIUS := 0.35
 const MAX_STEP := 0.05
 const CELL := 8.0
+const WAY_CELL := 0.5                        # finer than the thinnest fence with room for the character
 const HORSE_ROOM := Vector2(0.55, 1.35)      # half width and half length a standing horse takes
 
 var solids: Array[Rect2] = []                # x = world x, y = world z
 var _cells := {}
+var _grid: AStarGrid2D                       # made when a way around something is first needed
 
 
 func add(more: Array[Rect2]) -> void:
@@ -38,6 +40,50 @@ func blocked(p: Vector2) -> bool:
 ## Whether the character can stand at p at all.
 func can_stand(p: Vector2) -> bool:
 	return Map.BOUNDS.grow(-RADIUS).has_point(p) and not blocked(p)
+
+
+## Whether the straight line from a to b touches nothing solid.
+func clear(a: Vector2, b: Vector2) -> bool:
+	var n := ceili(a.distance_to(b) / 0.1)
+	for i in n + 1:
+		if blocked(a.lerp(b, float(i) / maxi(n, 1))):
+			return false
+	return true
+
+
+## The corners of a way from a to b around everything solid, without a itself; empty when there is no way.
+func way(a: Vector2, b: Vector2) -> Array:
+	if clear(a, b):
+		return [b]
+	if _grid == null:
+		_make_grid()
+	var steps := _grid.get_point_path(Vector2i((a / WAY_CELL).floor()), Vector2i((b / WAY_CELL).floor()))
+	if steps.is_empty():
+		return []
+	steps[-1] = b
+	var out := []
+	var here := a
+	for i in range(1, steps.size()):      # only the corners that are needed
+		if not clear(here, steps[i]):
+			here = steps[i - 1]
+			out.append(here)
+	out.append(b)
+	return out
+
+
+func _make_grid() -> void:
+	_grid = AStarGrid2D.new()
+	var corner := Vector2i((Map.BOUNDS.position / WAY_CELL).floor())
+	_grid.region = Rect2i(corner, Vector2i((Map.BOUNDS.end / WAY_CELL).ceil()) - corner)
+	_grid.cell_size = Vector2.ONE * WAY_CELL
+	_grid.offset = Vector2.ONE * WAY_CELL / 2.0
+	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_grid.update()
+	for r in solids:
+		var g := r.grow(RADIUS)
+		var from := Vector2i((g.position / WAY_CELL - Vector2(0.5, 0.5)).ceil())
+		var to := Vector2i((g.end / WAY_CELL - Vector2(0.5, 0.5)).floor())
+		_grid.fill_solid_region(Rect2i(from, to - from + Vector2i.ONE).intersection(_grid.region))
 
 
 ## Where a walk from p in direction dir (length up to 1) ends after delta seconds. horses: the horses to go around.

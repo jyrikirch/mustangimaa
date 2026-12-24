@@ -5,10 +5,10 @@ extends CanvasLayer
 ## (FR-019 AC-2, see voice()).
 
 const Catalog = preload("res://src/core/catalog.gd")
-const Texts = preload("res://src/core/texts.gd")
 const SettingsUi = preload("res://src/game/ui_settings.gd")
+const GateUi = preload("res://src/game/ui_gate.gd")
+const Overlay = preload("res://src/game/ui_overlay.gd")
 const ICON := "res://assets/ui/%s.svg"
-const SYMBOLS := {"op.plus": "+", "op.minus": "−", "op.times": "×", "op.divided": ":", "word.equals": "="}
 const HOVER_SECONDS := 0.5
 const RESULT_FOCUS_DELAY := 0.8
 
@@ -29,7 +29,9 @@ const SELECTED := Color(1.0, 0.82, 0.25)
 const SIDE_WIDTH := 448          # inside; with the panel's margins and room for a scroll bar it is 478 at most
 const SIDE_MARGIN := 11
 const SIDE_LEFT := 10
+const SIDE_END := 480            # the messages stand to the right of it
 const TILE := 214
+const PLACE := Vector2(139, 92) # a picture of "Kuhu lähme?", three in a row
 const RING_ROOM := 5
 const CREATE_WIDTH := 1570      # the new-player form has two columns, so its last button is always in view
 
@@ -40,11 +42,11 @@ var _scroll: ScrollContainer
 var _pad: MarginContainer
 var _fitted := Vector2.ZERO
 var _box: VBoxContainer
-var _toast: Label
-var _toast_left := 0.0
+var _overlay: Overlay
 var _shown := ""
 var _form := {}
 var _bars := {}
+var _bar_pictures := {}
 var _ride_info: Label
 var _care_info: Label
 var _blink := 0.0
@@ -69,13 +71,10 @@ func setup(c) -> void:
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_root)
-	_toast = Label.new()
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast.position.y = 30
-	_toast.add_theme_font_size_override("font_size", 40)
-	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
-	_toast.add_theme_constant_override("outline_size", 10)
-	add_child(_toast)
+	_overlay = Overlay.new()
+	add_child(_overlay)
+	_overlay.setup(self)
+	_apply_font()      # a message may come before the first screen
 
 
 ## Rebuilds the screen when it changed; refreshes live values every frame.
@@ -87,22 +86,21 @@ func refresh(delta: float, force := false) -> void:
 		_rebuild(same_screen)
 	_live(delta)
 	_fit()
-	_toast_left -= delta
-	_toast.visible = _toast_left > 0.0
+	_overlay.update(delta)
 
 
-func toast(key: String, params := {}) -> void:
-	_toast.text = core.text(key, params)
-	_toast.reset_size()
-	_toast.position.x = (_root.size.x - _toast.size.x) / 2.0
-	_toast_left = 4.0
+func toast(key: String) -> void:
+	_overlay.message(core.text(key))
 
 
 func toast_text(s: String) -> void:
-	_toast.text = s
-	_toast.reset_size()
-	_toast.position.x = (_root.size.x - _toast.size.x) / 2.0
-	_toast_left = 5.0
+	_overlay.message(s, 5.0)
+
+
+## FR-018 AC-1: a praise in words, with stars flying up.
+func praise(key: String) -> void:
+	toast(key)
+	_overlay.cheer()
 
 
 ## The panel of the current screen.
@@ -111,22 +109,19 @@ func menu_panel() -> Control:
 
 
 func care_active() -> bool:
-	return _form.get("care", false)
+	return core.care_action() != ""
 
 
 func care_progress(p: float) -> void:
 	if _care_info != null:
 		_care_info.text = "%s %d %%" % [core.text("care.stroke"), int(p * 100.0)]
-	if p >= 1.0 or p <= 0.0:
-		_form["care"] = false
-		_rebuild(true)
 
 
 func _screen_key() -> String:
 	var s: String = core.screen()
 	if s == "farm":
-		return "farm/%s/%s/%s/%d" % [core.location(), core.selected_horse(), _form.get("panel", ""),
-			core.horses_needing_name().size()]
+		return "farm/%s/%s/%s/%s/%s/%d" % [core.location(), core.horse_location(), core.selected_horse(), core.care_action(),
+			_form.get("panel", ""), core.horses_needing_name().size()]
 	if s == "ride":
 		return "ride/%s/%s" % [core.ride_state()["on_course"], not core.last_ride_result().is_empty()]
 	return s
@@ -142,6 +137,7 @@ func _rebuild(same_screen := false) -> void:
 		_root.get_viewport().gui_release_focus()   # the old controls stay until freed; none may keep the focus
 	_delay_focus = null
 	_bars = {}
+	_bar_pictures = {}
 	_ride_info = null
 	_care_info = null
 	_focus_next = null
@@ -167,7 +163,7 @@ func _rebuild(same_screen := false) -> void:
 		"start": _start()
 		"profile_create": _create()
 		"farm": _farm()
-		"gate": _gate()
+		"gate": GateUi.build(self, core)
 		"ride": _ride()
 		"pause": _menu("pause.title", core.pause_menu(), func(id): core.pause_select(id), "pause.")
 		"parent_gate": _parent_gate()
@@ -192,7 +188,8 @@ func _rebuild(same_screen := false) -> void:
 
 
 ## Makes the panel as high as its contents. Rows and wrapped names know their height only after the first layout pass,
-## so refresh() calls this every frame; it does something only when the size has changed.
+## so refresh() calls this every frame; it does something only when the size has changed. The side panel hangs from the
+## top, so the horse's bars are always in the same corner (FR-006).
 func _fit() -> void:
 	var want := _pad.get_combined_minimum_size()
 	if want.is_equal_approx(_fitted):
@@ -201,12 +198,16 @@ func _fit() -> void:
 	var most := _root.size.y - (2.0 * SIDE_MARGIN + 16.0 if _side_panel() else 80.0)
 	_scroll.custom_minimum_size.y = minf(want.y, most)
 	_panel.reset_size()
-	_panel.position = Vector2(SIDE_LEFT, (_root.size.y - _panel.size.y) / 2) if _side_panel() \
-		else (_root.size - _panel.size) / 2
+	_panel.position = Vector2(SIDE_LEFT, SIDE_LEFT) if _side_panel() else (_root.size - _panel.size) / 2
 
 
 func _side_panel() -> bool:
 	return core.screen() in ["farm", "ride"]
+
+
+## Where the part of the screen beside the menu starts.
+func side_room() -> float:
+	return SIDE_END if _side_panel() else 0.0
 
 
 func _apply_font() -> void:
@@ -252,7 +253,7 @@ func _apply_font() -> void:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		theme.set_color(c, "Button", Color.WHITE)
 	_root.theme = theme
-	_toast.add_theme_font_override("font", theme.default_font)
+	_overlay.theme = theme
 
 
 ## The farm without a form or brushing: the movement keys walk unless the menu has the focus.
@@ -429,9 +430,11 @@ func voice(c: Control, key: String) -> void:
 	c.mouse_entered.connect(func():
 		var token := Time.get_ticks_usec()
 		c.set_meta("hover", token)
+		var who := c.get_instance_id()      # the control itself may be gone by then
 		get_tree().create_timer(HOVER_SECONDS).timeout.connect(func():
+			var now := instance_from_id(who) as Control
 			# A control that appears under a resting mouse (after a rebuild) is not "hovered" by the player.
-			if is_instance_valid(c) and c.get_meta("hover", -1) == token and _mouse_moved_at > _rebuilt_at:
+			if now != null and now.get_meta("hover", -1) == token and _mouse_moved_at > _rebuilt_at:
 				_say_name(key)))
 	c.mouse_exited.connect(func(): c.remove_meta("hover"))
 
@@ -455,12 +458,27 @@ func row() -> HFlowContainer:
 
 
 func speaker(keys: Array, parent: Node = null) -> void:
-	button("common.speaker", func(): _speak(keys), "speaker", parent)
+	button("common.speaker", func(): core.speak_all(keys), "speaker", parent)
 
 
-func _speak(keys: Array) -> void:
-	for k in keys:
-		core.speak(k)
+## A picture of its own, not a button's.
+func picture(texture: Texture2D, parent: Node, shown_size := Vector2(56, 56)) -> TextureRect:
+	var tex := TextureRect.new()
+	tex.texture = texture
+	tex.custom_minimum_size = shown_size
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(tex)
+	return tex
+
+
+## A text field; key: its spoken name.
+func text_field(key: String) -> LineEdit:
+	var f := LineEdit.new()
+	_box.add_child(f)
+	voice(f, key)
+	return f
 
 
 func _gear(parent: Node) -> void:
@@ -519,13 +537,11 @@ func _create() -> void:
 	var head := row()
 	plain(core.text("create.name"), head)
 	speaker(["create.name", "name.hint"], head)
-	var name := LineEdit.new()
+	var name := text_field("create.name")
 	name.text = _form.get("name", "")
 	name.max_length = Catalog.NAME_MAX
 	name.custom_minimum_size.x = 600
 	name.text_changed.connect(func(t): _form["name"] = t)
-	_box.add_child(name)
-	voice(name, "create.name")
 	if _form.get("error_field", "") == "name":
 		_error(_form["error"])
 		_focus_next = name
@@ -542,7 +558,8 @@ func _create() -> void:
 		b.set_meta("fid", "face|" + f)
 		select(b, _form["face"] == f)
 	_box = halves[1]
-	var ages := _choices("create.age", core.age_groups().map(func(a): return a["id"]), "age", "age.")
+	var ages := _choices("create.age", core.age_groups().map(func(a): return a["id"]), "age", "age.",
+		core.age_groups().map(func(a): return a["icon"]))
 	if _form.get("error_field", "") == "age":
 		_error(_form["error"])
 		_focus_next = ages[0]
@@ -568,13 +585,17 @@ func _two_columns() -> Array:
 	return out
 
 
-func _choices(title_key: String, ids: Array, field: String, prefix: String) -> Array:
+func _choices(title_key: String, ids: Array, field: String, prefix: String, icons := []) -> Array:
 	label(title_key)
 	var r := row()
 	var out := []
-	for id in ids:
-		var v: String = id
+	for i in ids.size():
+		var v: String = ids[i]
 		var b := button(prefix + v, func(): _set_form(field, v), "", r)
+		if not icons.is_empty():      # FR-002 AC-4: the cake has a candle for every year
+			b.icon = load(icons[i])
+			b.add_theme_font_size_override("font_size", 28)
+			b.add_theme_constant_override("icon_max_width", 60)
 		select(b, _form[field] == v)
 		out.append(b)
 	return out
@@ -616,12 +637,63 @@ func _farm() -> void:
 	if not need.is_empty():
 		_name_horse(need[0])
 		return
-	var top := row()
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	_box.add_child(top)
 	_gear(top)
-	button("", func(): core.pause(), "menu/continue", top, "pause.title")
+	_status(top)
 	var loc: String = core.location()
-	var here := plain(core.text("place." + loc), top)
-	here.custom_minimum_size.y = 56
+	if loc != "stall":
+		_form.erase("panel")
+	var home: bool = core.horse_location() == loc      # the horse is here
+	match _form.get("panel", ""):
+		"food", "treats":
+			_food_panel(_form["panel"])
+			return
+		"cabinet":
+			_cabinet_panel()
+			return
+	if loc == "stall":
+		_stall_actions(home)
+	elif loc in Catalog.OUTSIDE_GATE and home:
+		button("act.mount", func(): core.mount(), "helmet")
+	if care_active():
+		return
+	label("farm.where_to_go")
+	var places := row()
+	places.add_theme_constant_override("h_separation", 9)
+	# FR-004 AC-2: the small ones get every place as a picture; its name is spoken and stands under the mouse.
+	var all: Array = core.where_to_go_options()
+	for p in (all if not all.is_empty() else ["stall", "paddock"]):
+		if p != loc:
+			var pp: String = p
+			if all.is_empty():
+				button("place." + p, func(): core.travel_to(pp), "places/" + p, places)
+			else:
+				var b := button("", func(): core.travel_to(pp), "places/" + p, places, "place." + p)
+				b.custom_minimum_size = PLACE
+				b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				b.add_theme_constant_override("icon_max_width", 80)
+	for p in Catalog.PLACES:
+		var pp: String = p
+		if p != loc and (loc == "paddock" or not (p in Catalog.OUTSIDE_GATE)):
+			button("act.lead." + p, func(): core.lead_horse_to(pp))
+
+
+## FR-005 AC-2, FR-006: pause, the name of the chosen horse and its five bars, always at the top of the side panel, on foot
+## and in the saddle.
+func _status(top: Container) -> void:
+	# UX-18: Space and gamepad A are both "jump" and "ui_accept", so the Pause button never takes the focus on the ride;
+	# Esc and the gamepad menu button pause, and the mouse can still click it.
+	var stop := button("", func(): core.pause(), "menu/pause", top, "pause.title")
+	if core.screen() == "ride":
+		stop.focus_mode = Control.FOCUS_NONE
+	var chosen: Dictionary = core.horses().filter(func(h): return h["id"] == core.selected_horse())[0]
+	var name := plain(core.format_case(chosen["name"], core.profile()["letter_case"]), top)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name.add_theme_font_size_override("font_size", 30 if chosen["name"].length() <= 12 else 24)
+	name.add_theme_constant_override("line_spacing", -6)
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", 3)
 	_box.add_child(bars)
@@ -629,11 +701,7 @@ func _farm() -> void:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 10)
 		bars.add_child(r)
-		var icon := TextureRect.new()
-		icon.texture = load(ICON % ("bars/" + b))
-		icon.custom_minimum_size = Vector2(34, 34)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.add_child(icon)
+		_bar_pictures[b] = picture(load(ICON % ("bars/" + b)), r, Vector2(34, 34))
 		var bar := ProgressBar.new()
 		bar.custom_minimum_size = Vector2(320, 24)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -645,47 +713,30 @@ func _farm() -> void:
 		bar.add_theme_stylebox_override("fill", fill)
 		r.add_child(bar)
 		_bars[b] = bar
-	if _form.get("panel", "") == "treats" or _form.get("panel", "") == "food":
-		_food_panel(_form["panel"])
-		return
-	if loc == "stall":
-		_stall_actions()
-	if loc in Catalog.OUTSIDE_GATE:
-		button("act.mount", func(): core.mount(), "helmet")
-	label("farm.where_to_go")
-	var places := row()
-	for p in Catalog.PLACES:
-		if p != loc and not (p in Catalog.OUTSIDE_GATE):
-			var pp: String = p
-			button("place." + p, func(): core.travel_to(pp), "places/" + p, places)
-	for p in Catalog.PLACES:
-		if p != loc:
-			var pp: String = p
-			if (p in Catalog.OUTSIDE_GATE) and loc != "paddock":
-				continue
-			button("act.lead." + p, func(): core.lead_horse_to(pp))
 
 
-func _stall_actions() -> void:
-	if _form.get("care", false):
+## home: the horse is in its stall. Otherwise there is nobody to groom or feed, and one button fetches it (UX-20).
+func _stall_actions(home: bool) -> void:
+	if care_active():
 		_care_info = label("care.stroke")
 		return
-	var care := row()
-	for a in Catalog.CARE_ACTIONS:
-		var aa: String = a
-		button("care." + a, func(): _begin_care(aa), "care/" + a, care)
-	button("care.water", func(): core.fill_water(), "care/water", care)
-	var more := row()
-	button("stall.feed", func(): _set_form("panel", "food"), "food/hay", more)
-	button("stall.treats", func(): _set_form("panel", "treats"), "food/carrot", more)
-	button("stall.switch_horse", _switch_horse, "menu/switch_horse", more)
-	button("stall.cabinet", _cabinet, "awards/rosette", more)
+	var actions := row()
+	if home:
+		for a in Catalog.CARE_ACTIONS:
+			var aa: String = a
+			button("care." + a, func(): _begin_care(aa), "care/" + a, actions)
+		button("care.water", func(): core.fill_water(), "care/water", actions)
+		button("stall.feed", func(): _set_form("panel", "food"), "food/hay", actions)
+		button("stall.treats", func(): _set_form("panel", "treats"), "food/carrot", actions)
+	else:
+		button("act.lead.stall", func(): core.lead_horse_to("stall"), "places/stall", actions)
+	button("stall.switch_horse", _switch_horse, "menu/switch_horse", actions)
+	button("stall.cabinet", _cabinet, "awards/rosette", actions)
 
 
 func _begin_care(action: String) -> void:
 	if core.begin_care(action):
-		_form["care"] = true
-		_rebuild(true)
+		refresh(0.0)
 
 
 func _food_panel(kind: String) -> void:
@@ -704,12 +755,35 @@ func _switch_horse() -> void:
 
 
 func _cabinet() -> void:
-	var list: Array = core.awards()
-	if list.is_empty():
-		toast("cabinet.empty")
+	if core.awards().is_empty():
 		core.speak("cabinet.empty")
 		return
-	toast_text(", ".join(list.map(func(a): return a["label"])))
+	_set_form("panel", "cabinet")
+	if core.names_read_aloud():
+		core.speak_all(_award_keys())
+
+
+func _award_keys() -> Array:
+	return core.awards().map(func(a): return a["label_key"])
+
+
+## FR-017 AC-4: every award with its picture and its course, all at once.
+func _cabinet_panel() -> void:
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	_box.add_child(head)
+	button("", func(): core.speak_all(_award_keys()), "speaker", head, "common.speaker")
+	plain(core.text("stall.cabinet"), head)
+	for a in core.awards():
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 10)
+		_box.add_child(r)
+		picture(load(ICON % ("awards/" + ("medal_" + a["tier"] if a["type"] == "medal" else a["type"]))), r, Vector2(58, 58))
+		var name := plain(a["label"], r)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name.add_theme_font_size_override("font_size", 26)
+	button("common.back", func(): _set_form("panel", ""))
 
 
 func _name_horse(id: String) -> void:
@@ -717,12 +791,10 @@ func _name_horse(id: String) -> void:
 	plain(core.text("horse.name_title") + " (" + core.text("horse." + h["type"]) + ")")
 	speaker(["horse.name_title"], row())
 	var suggestion: String = core.suggested_horse_name(id)
-	var name := LineEdit.new()
+	var name := text_field("horse.name_title")
 	name.text = _form.get("horse_name", suggestion)
 	name.max_length = Catalog.NAME_MAX
 	name.text_changed.connect(func(t): _form["horse_name"] = t)
-	_box.add_child(name)
-	voice(name, "horse.name_title")
 	if _form.has("error"):
 		_error(_form["error"])
 		_focus_next = name
@@ -754,84 +826,12 @@ func _finish_horse_name(id: String, suggestion: String) -> void:
 	_rebuild(true)
 
 
-func _gate() -> void:
-	var t: Dictionary = core.current_task()
-	var head := row()
-	title("gate.title")
-	speaker(t["speech"], head)
-	plain(" ".join(t["speech"].map(_show_word)))
-	for i in t["item_groups"].size():
-		var items := row()
-		for n in int(t["item_groups"][i]):
-			_icon("items/" + str(t["item"]), items)
-	if t["hint"]:
-		label("gate.hint_picture")
-	var r := row()
-	for i in t["choices"].size():
-		var idx: int = i
-		var b := button("", func(): _show_answer(core.answer_choice(idx)), "", r, _answer_name(t["choices"][i]))
-		b.set_meta("fid", "answer|%d" % i)
-		if i < t["choice_pictures"].size():
-			b.icon = load(t["choice_pictures"][i])
-		else:
-			b.text = _answer_text(t["choices"][i])
-	if t["input_mode"] != "choice3":
-		label("gate.type_hint")
-		var typed := LineEdit.new()
-		typed.custom_minimum_size.x = 300
-		typed.text_submitted.connect(func(s): _show_answer(core.answer_typed(s)))
-		_box.add_child(typed)
-		voice(typed, "gate.type_hint")
-	if _form.has("solution"):
-		plain(" ".join(_form["solution"].map(_show_word)))
-
-
-## The spoken name of an answer: a whole number 0-1000 or a shape has its own voice line.
-func _answer_name(v) -> String:
-	if (v is int or (v is float and v == floorf(v))) and v >= 0 and v <= 1000:
-		return "num.%d" % int(v)
-	if v is String and Texts.has_key("shape." + v):
-		return "shape." + v
-	return ""
-
-
-func _show_answer(r: Dictionary) -> void:
-	if r["gate_open"]:
-		_form.erase("solution")
-		return
-	if r["hint_key"] != "":
-		toast(r["hint_key"])
-	if r["show_solution"]:
-		_form["solution"] = r["solution_steps"]
-		_rebuild(true)
-
-
-func _show_word(key: String) -> String:
-	if key.begins_with("num."):
-		return key.substr(4)
-	return SYMBOLS.get(key, core.text(key))
-
-
-func _answer_text(v) -> String:
-	if v is Dictionary:
-		return "%d:%02d" % [v["h"], v["m"]]
-	return str(v).replace(".", ",")
-
-
-func _icon(name: String, parent: Node) -> void:
-	var tex := TextureRect.new()
-	tex.texture = load(ICON % name)
-	tex.custom_minimum_size = Vector2(56, 56)
-	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	parent.add_child(tex)
-
-
 func _ride() -> void:
 	var res: Dictionary = core.last_ride_result()
-	var top := row()
-	# UX-18: Space and gamepad A are both "jump" and "ui_accept", so the Pause button never takes the focus on the
-	# ride; Esc and the gamepad menu button pause, and the mouse can still click it.
-	button("pause.title", func(): core.pause(), "menu/continue", top).focus_mode = Control.FOCUS_NONE
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	_box.add_child(top)
+	_status(top)
 	if not res.is_empty() and not core.ride_state()["on_course"]:
 		_result(res)
 		return
@@ -851,11 +851,12 @@ func _ride() -> void:
 
 func _result(res: Dictionary) -> void:
 	title("result.title")
-	label("ride.time")
-	plain("%s %s" % [res["time_text"], core.text("ride.seconds")])
+	speaker(core.result_speech(), row())
+	plain("%s: %s %s" % [core.text("ride.time"), res["time_text"], core.text("ride.seconds")])
+	plain("%s: %d" % [core.text("ride.faults"), res["faults"]])
 	for s in ["time", "clean", "mood"]:
 		var stars := row()      # each star beside its own name
-		_icon("star" if res["stars"][s] else "star_empty", stars)
+		picture(load(ICON % ("star" if res["stars"][s] else "star_empty")), stars)
 		plain(core.text("result.star." + s), stars)
 	var course: String = res["course"]
 	# UX-19: the focus goes to "Uuesti", but only after a moment, so a jump pressed as the ride ends restarts nothing.
@@ -878,11 +879,8 @@ func _parent_gate() -> void:
 	title("parent.title")
 	label("parent.question")
 	plain("%d × %d = ?" % [task["a"], task["b"]])
-	var answer := LineEdit.new()
+	var answer := text_field("parent.question")
 	answer.custom_minimum_size.x = 300
-	answer.secret = false
-	_box.add_child(answer)
-	voice(answer, "parent.question")
 	answer.text_submitted.connect(func(s): core.answer_parent_gate(s))
 	button("parent.ok", func(): core.answer_parent_gate(answer.text))
 	button("common.back", func(): core.answer_parent_gate(""))
@@ -911,7 +909,9 @@ func _live(delta: float) -> void:
 		_delay_left -= delta
 		if _delay_left <= 0.0:
 			if is_instance_valid(_delay_focus) and _delay_focus.is_inside_tree() and not menu_focused():
+				_quiet = true      # the result is being read aloud; the name of the button must not cut it off
 				_delay_focus.grab_focus()
+				_quiet = false
 			_delay_focus = null
 	if not _bars.is_empty():
 		var values: Dictionary = core.bars()
@@ -919,8 +919,8 @@ func _live(delta: float) -> void:
 			_bars[b].value = values.get(b, 0.0)
 			var ind: Dictionary = core.bar_indicator(b)
 			var on: bool = not ind["blinking"] or fmod(_blink * ind["blink_hz"], 1.0) < 0.5
-			# A low bar blinks by fading, never by turning red (FR-018 AC-2).
-			_bars[b].modulate = Color.WHITE if on else Color(1, 1, 1, 0.35)
+			# The picture of a low bar blinks by fading, never by turning red (FR-006 AC-5, FR-018 AC-2).
+			_bar_pictures[b].modulate = Color.WHITE if on else Color(1, 1, 1, 0.3)
 	if _ride_info != null:
 		var rs: Dictionary = core.ride_state()
 		if rs["on_course"]:

@@ -19,6 +19,7 @@ func define() -> void:
 	test("FR-030 / AC-7: a groomed horse lowers its head calmly", "t_ac7_content")
 	test("FR-030 / AC-7: a thirsty horse turns its head towards the water", "t_ac7_signal")
 	test("FR-030 / AC-7: a horse with tummy ache lies calmly on folded legs and gets up when well", "t_ac7_lie")
+	test("FR-030 / AC-8: seen from above both hind legs of the lying horse and pony are folded against the body, at most 15 cm outside its side line and with no ground between", "t_ac8")
 
 
 func t_ac1():
@@ -404,3 +405,119 @@ func t_ac7_lie():
 	await steps(4.0, 0.05)
 	expect(b.bone("Torso").y - ground_under(b.bone("Torso")) > 0.9 * stand, "the horse does not get up when it is well again")
 	return done()
+
+
+# ---------------------------------------------------------------- AC-8, seen from straight above
+
+const TRUNK := ["Back", "Torso", "Torso2", "Torso3"]
+## The hind leg from the haunch to the hoof. All of it counts, not only the three joints the requirement names.
+const HIND := ["BackLeg.", "BackUpperLeg.", "BackLowerLeg.", "IKBackLeg.", "FFB."]
+const JOINTS := {"BackUpperLeg.": "knee", "BackLowerLeg.": "hock", "FFB.": "hoof"}
+const CELL := 0.01             # m, one cell of the drawing from above
+const OUTSIDE := 0.15          # m, the most a hind leg may stand out over the body's side line
+const FOLDED := 0.75           # hip to hoof, compared with the standing horse
+
+
+func t_ac8():
+	for type in ["horse", "pony"]:
+		if not await fresh("7-9", type):
+			return done()
+		var b := horse_body()
+		if b == null:
+			return done()
+		var long := {}
+		for s in ["L", "R"]:
+			long[s] = b.bone("BackLeg." + s).distance_to(b.bone("FFB." + s))
+		for i in 4:
+			core.feed("carrot")
+		if not expect(core.horse_status()["colic"], "no tummy ache after four treats"):
+			return done()
+		await steps(5.0, 0.05)
+		for i in 3:
+			await steps(0.5, 0.1)
+			_from_above(b, "%s, %.1f s after it lay down" % [type, 5.5 + 0.5 * i])
+			for s in ["L", "R"]:
+				var now := b.bone("BackLeg." + s).distance_to(b.bone("FFB." + s))
+				expect(now <= FOLDED * long[s], "%s: hind leg %s is not folded, it reaches %.0f %% of its standing length" % [type, s, 100.0 * now / long[s]])
+			if has_problems():
+				break
+		_pass_time(200.0)
+	return done()
+
+
+## Draws the trunk, the hind legs and the whole horse as seen from straight above: x to its left, y forward.
+func _from_above(b: Body, who: String) -> void:
+	var o := b.skeleton.global_transform.origin
+	var part := {}       # vertex number -> "trunk", "L", "R" or "" (anything else)
+	for v in b.group(TRUNK):
+		part[v[3]] = "trunk"
+	for s in ["L", "R"]:
+		for v in b.group(HIND.map(func(n): return n + s)):
+			part[v[3]] = s
+	for v in b.group(["Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "Tail6", "Tail7"]):
+		part[v[3]] = "tail"
+	var trunk := PackedVector2Array()
+	var leg := {"L": {}, "R": {}}
+	var horse := {}
+	for f in b.surfaces:
+		var at := {}
+		for v in f["verts"]:
+			var p := b.point(v) - o
+			at[v[3]] = Vector2(p.dot(b.left()), p.dot(b.forward()))
+		for i in range(0, f["tris"].size(), 3):
+			var c: Array = range(3).map(func(k): return f["verts"][f["tris"][i + k]][3])
+			var kinds: Array = c.map(func(n): return part.get(n, ""))
+			if kinds.has("tail"):
+				continue      # a tail lying over the gap would only hide it
+			var t: Array = c.map(func(n): return at[n])
+			_fill(horse, t)
+			for k in 3:
+				if kinds[k] == "trunk":
+					trunk.append(t[k])
+			for s in leg:
+				if kinds.all(func(k): return k == s):
+					_fill(leg[s], t)
+	# The body's side line: the outline around the trunk. At the croup few points belong to the trunk alone, so the line
+	# runs straight between them. The haunches of the standing horse are then 12 cm outside it, so 15 cm is a tight fold.
+	var outline := Geometry2D.convex_hull(trunk)
+	var line := {}        # row -> [right side line, left side line] of the trunk, in cells
+	for i in outline.size() - 1:
+		var p := outline[i] / CELL
+		var q := outline[i + 1] / CELL
+		for y in range(ceili(minf(p.y, q.y)), floori(maxf(p.y, q.y)) + 1):
+			var x := lerpf(p.x, q.x, (y - p.y) / (q.y - p.y)) if absf(q.y - p.y) > 0.001 else p.x
+			var e: Array = line.get(y, [x, x])
+			line[y] = [minf(e[0], x), maxf(e[1], x)]
+	if not expect(line.size() > 50 and leg.values().all(func(l): return l.size() > 200), "%s: the body or a hind leg cannot be seen from above" % who):
+		return
+	for s in leg:
+		var side := 1 if s == "L" else -1
+		var worst := 0.0
+		var hole := 0
+		var ends := {}
+		for c in leg[s]:
+			ends[c.y] = maxi(ends.get(c.y, -9999), c.x * side)
+		for y in ends:
+			var row: int = clampi(y, line.keys().min(), line.keys().max())
+			var edge: float = line[row][1] if side > 0 else -line[row][0]
+			worst = maxf(worst, (ends[y] - edge) * CELL)
+			if line.has(y):
+				hole = maxi(hole, range(0, ends[y]).filter(func(x): return not horse.has(Vector2i(x * side, y))).size())
+		var joints := []
+		for j in JOINTS:
+			var p := b.bone(j + s) - o
+			joints.append("%s %.2f m" % [JOINTS[j], p.dot(b.left()) * side])
+		expect(worst <= OUTSIDE + 0.005, "%s: hind leg %s stands %.0f cm outside the body's side line, at most 15 cm allowed (from the middle of the back: %s)" % [
+			who, s, worst * 100.0, ", ".join(PackedStringArray(joints))])
+		expect(hole * CELL <= 0.02, "%s: %d cm of ground show between the body and hind leg %s" % [who, hole, s])
+
+
+## Marks the cells of a triangle.
+func _fill(cells: Dictionary, t: Array) -> void:
+	var lo: Vector2 = t[0].min(t[1]).min(t[2])
+	var hi: Vector2 = t[0].max(t[1]).max(t[2])
+	for y in range(floori(lo.y / CELL), floori(hi.y / CELL) + 1):
+		for x in range(floori(lo.x / CELL), floori(hi.x / CELL) + 1):
+			var c := Vector2i(x, y)
+			if not cells.has(c) and Geometry2D.point_is_inside_triangle((Vector2(c) + Vector2(0.5, 0.5)) * CELL, t[0], t[1], t[2]):
+				cells[c] = true

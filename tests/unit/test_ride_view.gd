@@ -21,7 +21,7 @@ func _ride(press: float, size := 1.0) -> Dictionary:
 		if press > 0.0 and r.pos >= d - press and not pressed:
 			pressed = true
 			for e in r.input("jump", true):
-				v.press(e["clean"])
+				v.press(e["clean"], e["obstacle"])
 		r.step(DT)
 		v.step("pony", r.state(), size, false, false, DT)
 		var shown := v.place.x - Map.TRACK_START["pony"][0].x
@@ -71,13 +71,13 @@ func test_a_press_in_the_air_belongs_to_the_next_obstacle(t) -> void:
 	var v := RideView.new()
 	var hit := []
 	var st := {"on_course": true, "progress": 0.0, "obstacles_cleared": 0, "heading": 0.0, "track_heading": 0.0, "gait": "canter"}
-	v.press(true)
+	v.press(true, 0)
 	for i in 400:
 		var pos := 8.0 + i * 0.05
 		st["progress"] = pos / 58.0
 		st["obstacles_cleared"] = 0 if pos < 12.0 else (1 if pos < 24.0 else 2)
 		if i == 85:      # 0.25 m behind the first obstacle, still in the air
-			v.press(false)
+			v.press(false, 1)
 		v.step("pony", st, 1.0, false, false, DT)
 		if i == 90:
 			t.check(v.jump_phase > 0.5, "the first jump goes on to its landing")
@@ -86,9 +86,51 @@ func test_a_press_in_the_air_belongs_to_the_next_obstacle(t) -> void:
 	t.check(hit == [1], "only the second rail falls (%s)" % [hit])
 
 
+func test_a_late_press_on_a_slow_pc_knocks_the_rail_it_was_meant_for(t) -> void:
+	# CODE-20: one long frame took the logic past the first obstacle before the view saw the press.
+	var v := RideView.new()
+	var st := {"on_course": true, "progress": 11.6 / 58.0, "obstacles_cleared": 0, "heading": 0.0, "track_heading": 0.0, "gait": "canter"}
+	v.step("pony", st, 1.0, false, false, DT)
+	v.press(false, 0)
+	var hit := []
+	for i in 60:
+		st["progress"] = (12.2 + i * 0.1) / 58.0
+		st["obstacles_cleared"] = 1
+		v.step("pony", st, 1.0, false, false, DT)
+		if v.knocked >= 0:
+			hit.append(v.knocked)
+	t.check(hit == [0], "the first rail falls, not the second (%s)" % [hit])
+
+
+func test_the_rider_folds_for_the_jump_and_sits_up_again(t) -> void:
+	for press in [6.0, 4.0, 1.0]:
+		var r := Riding.new("7-9")
+		r.start("pony")
+		r.gait = "canter"
+		var v := RideView.new()
+		var at_rail := 0.0
+		var last := 0.0
+		var jerk := 0.0
+		for i in 300:
+			if r.pos >= 12.0 - press:
+				for e in r.input("jump", true):
+					v.press(e["clean"], e["obstacle"])
+			r.step(DT)
+			if r.pos > 18.0:
+				break
+			v.step("pony", r.state(), 1.0, false, false, DT)
+			if absf(v.place.x - Map.TRACK_START["pony"][0].x - 12.0) < 0.3:
+				at_rail = maxf(at_rail, v.fold)
+			jerk = maxf(jerk, absf(v.fold - last))
+			last = v.fold
+		t.check(at_rail > 0.7, "pressed %.0f m before: folded over the rail (%.2f)" % [press, at_rail])
+		t.check(jerk <= RideView.FOLD_RATE * DT + 0.001, "smoothly (%.2f in one frame)" % jerk)
+		t.check(last < 0.01, "sitting again before the next obstacle (%.2f)" % last)
+
+
 func test_the_pony_jumps_higher_over_high_rails(t) -> void:
 	var v := RideView.new()
-	v.press(true)
+	v.press(true, 4)
 	var highest := 0.0
 	for i in 200:
 		v.step("meadow", {"on_course": true, "progress": (81.0 + i * 0.05) / 112.0, "obstacles_cleared": 4, "heading": 90.0,

@@ -5,10 +5,11 @@ extends RefCounted
 
 const Catalog = preload("res://src/core/catalog.gd")
 const Map = preload("res://src/game/farm_map.gd")
+const Riding = preload("res://src/core/riding.gd")
 
 const HOLD_FROM := 3.4         # metres before an obstacle where the horse starts to hang back
 const HOLD_AT := 1.55          # where a refusing horse stands
-const LOGIC_STOP := 0.3        # where the logic stops it (riding.gd REFUSE_BEFORE)
+const LOGIC_STOP := Riding.REFUSE_BEFORE      # where the logic stops it
 const CUT := 5.0               # a jump of the logic's position longer than this is shown as a new start
 ## The jump clip by the horse's distance to the rail (metres of a horse of size 0.44): the fore hooves are highest
 ## when they cross the rail, and so are the hind hooves.
@@ -18,6 +19,11 @@ const LATE_FROM := 0.22        # a late jump starts this far into the clip
 const CLEARS := 0.76           # metres every hoof of the big horse clears by the clip alone
 const MARGIN := 0.16
 const HIT_AT := -0.45          # where a badly timed jump touches the rail
+## The rider folds forward (FR-031 AC-7) from the take-off to shortly before the rail and sits up again after it: metres
+## from the rail for a horse of size 0.44, and how fast at most (whole folds a second), so nothing jerks in a late jump.
+const FOLD_IN := Vector2(-3.4, -1.3)
+const FOLD_OUT := Vector2(1.0, 3.0)
+const FOLD_RATE := 5.0
 
 var place := Vector2.ZERO
 var yaw := 0.0
@@ -26,7 +32,8 @@ var turning := 0.0             # -1 left .. 1 right
 var gait := "halt"
 var jump_phase := -1.0
 var lift := 0.0
-var cut := true                # the horse is somewhere else now, not on its way there
+var fold := 0.0                # how far the rider is folded forward for the jump, 0 .. 1
+var cut := true               # the horse is somewhere else now, not on its way there
 var knocked := -1              # number of the obstacle whose rail was hit in this step
 var _course := ""
 var _shown := 0.0              # the horse's distance along the track
@@ -41,14 +48,15 @@ func leave() -> void:
 	_next = {}
 	jump_phase = -1.0
 	lift = 0.0
+	fold = 0.0
 
 
-## The logic accepted a jump.
-func press(clean: bool) -> void:
+## The logic accepted a jump over obstacle number `which`. When the picture comes late, the logic may be past it already.
+func press(clean: bool, which: int) -> void:
 	if _press.has("obstacle"):
-		_next = {"clean": clean}      # pressed for the next obstacle while still in the air over this one
+		_next = {"clean": clean, "which": which}      # pressed for the next obstacle while still in the air over this one
 	else:
-		_press = {"clean": clean}
+		_press = {"clean": clean, "which": which}
 
 
 ## st: the facade's ride_state(). size: 1.0 for the horse, 0.75 for the pony. small: ages 3-6, led along the track.
@@ -68,6 +76,7 @@ func step(course: String, st: Dictionary, size: float, small: bool, finished: bo
 	if cut:
 		speed = 0.0
 	_jump(size)
+	fold = 0.0 if cut else move_toward(fold, _wanted_fold(size), FOLD_RATE * delta)
 	var at := Map.track_point(course, _shown)
 	place = at[0]
 	gait = st["gait"] if st["on_course"] else "halt"
@@ -100,7 +109,7 @@ func _along(c: Dictionary, pos: float, cleared: int, size: float, on_course: boo
 			_next = {}
 	if not _press.is_empty():
 		if not _press.has("obstacle"):
-			_begin(c, pos, cleared, size)
+			_begin(c, pos, size)
 		return pos - float(_press["lag"]) * (1.0 - smoothstep(_press["pos"], float(_press["at"]) + 2.0 * size, pos))
 	if not on_course or cleared >= obstacles.size():
 		return pos
@@ -115,8 +124,8 @@ static func _hold(left: float) -> float:
 	return shown - left
 
 
-func _begin(c: Dictionary, pos: float, cleared: int, size: float) -> void:
-	var i := mini(cleared, c["obstacles"].size() - 1)
+func _begin(c: Dictionary, pos: float, size: float) -> void:
+	var i: int = _press["which"]
 	var d := float(c["obstacles"][i])
 	var lag := _hold(d - pos) if pos < d else 0.0
 	var from := pos - lag - d
@@ -128,6 +137,13 @@ func _begin(c: Dictionary, pos: float, cleared: int, size: float) -> void:
 		table = [[minf(from, at_rail[0][0] - 0.05), LATE_FROM]] + at_rail
 	_press.merge({"obstacle": i, "at": d, "pos": pos, "lag": lag, "table": table, "hit": false,
 		"extra": maxf(0.0, float(c["heights_cm"][i]) / 100.0 + MARGIN - CLEARS * size)})
+
+
+func _wanted_fold(size: float) -> float:
+	if not _press.has("obstacle"):
+		return 0.0
+	var rel := (_shown - float(_press["at"])) / size
+	return smoothstep(FOLD_IN.x, FOLD_IN.y, rel) * (1.0 - smoothstep(FOLD_OUT.x, FOLD_OUT.y, rel))
 
 
 func _jump(size: float) -> void:

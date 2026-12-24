@@ -9,6 +9,8 @@ const Materials = preload("res://src/game/materials.gd")
 const MODEL := "res://assets/models/hooned/%s.fbx"
 const FENCE_LENGTH := 5.7          # metres of one fence model from post to post
 const FENCE_CELL := 6              # so many pieces are drawn together
+const SIGN_PIXEL := 0.0040         # metres of one letter pixel on a stall's name board
+const SIGN_WIDTH := 2.5            # metres of the board that a name may fill
 
 var scenery := {}                  # kind -> [{node, transform}]
 var solids: Array[Rect2] = []
@@ -112,7 +114,7 @@ func _stable() -> void:
 		_box(stall, Vector3(2.70, 0.34, 0.06), Vector3(0, 0.27, 1.76), plank)
 		var text := Label3D.new()
 		text.position = Vector3(0, 0.27, 1.796)
-		text.pixel_size = 0.0040
+		text.pixel_size = SIGN_PIXEL
 		text.font_size = 56
 		text.outline_size = 0
 		text.modulate = Color(1.0, 0.96, 0.86)

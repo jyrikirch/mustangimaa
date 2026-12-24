@@ -1,6 +1,6 @@
 # Mustangimaa acceptance tests (locked)
 
-Written by the test designer from the signed-off requirements (version 2, decision 491DD648). **Locked:** the developer may not edit
+Written by the test designer from the signed-off requirements (version 3, decision 88AE461A). **Locked:** the developer may not edit
 anything under `tests/acceptance/` (see `.lock`). Make the tests pass by building the game; when a test looks
 wrong, report it, do not change it.
 
@@ -10,14 +10,15 @@ wrong, report it, do not change it.
 |---|---|---|
 | Game logic (GDScript, headless) | behaviour of the game through the logic facade below | `godot --headless --path . -s res://tests/acceptance/game/runner.gd` |
 | 3D view (GDScript, headless, same command) | the real main scene, stepped frame by frame, see "The 3D view" | the same; only these: `-- --filter=FR-03` |
+| Screens (GDScript, headless, same command) | what the player can read, press and hear, see "The screens" | the same; only these: `-- "--filter=on screen"` |
 | Repository (node:test, no npm packages) | CI, release, assets, licences, texts, forbidden APIs | `node --test tests/acceptance/static/*.test.mjs` |
 
 Optional: `godot --headless --path . -s res://tests/acceptance/game/runner.gd -- --filter=FR-010` runs only
 tests whose name contains the text. The runner exits 0 only when every test passed. It creates scratch folders
 in `res://.acceptance-tmp/` (git-ignored, with a `.gdignore`) and removes them at the end.
 
-Release-only check: `MUSTANGIMAA_EXE=<path to built exe> node --test tests/acceptance/static/` also checks the
-exe size (NFR-007). CI's release job must set it.
+Release-only check: `MUSTANGIMAA_EXE=<path to built exe> node --test tests/acceptance/static/*.test.mjs` also checks the
+exe size (NFR-007). CI's release job must set it. Always name the files: Node 24 does not accept the folder.
 
 ## Fixed file locations (the tests read these)
 
@@ -32,6 +33,8 @@ exe size (NFR-007). CI's release job must set it.
 | `assets/` (models, textures) | only used files; each model collection in its own folder with its `License.txt`; register entries with the page address (quaternius.com, ambientcg.com) and CC0 (NFR-011). Scripts name files whole or with `%d` for a number (`Rock_%d`) |
 | `.factory/adr/*.md` | one with a heading containing "Ohumudel": the threat model (SEC-008) |
 | `src/tools/bench.tscn`, `src/tools/pictures.tscn` | the benchmark and picture commands (NFR-008, NFR-015) |
+| `tools/release/plan.mjs`, `tools/release/followup.mjs`, `release/approvals.json` | the release rules, see "Release rules" (NFR-001, NFR-008, NFR-015) |
+| `assets/ui/` | pictures of the screens; the screen tests look for these files: `faces/<gender>_<face>.svg`, `items/<item>.svg`, `star.svg`, `star_empty.svg`, `awards/rosette.svg`, `awards/medal_<tier>.svg`, `awards/trophy.svg`, and whatever path the facade returns |
 | `JUHEND.md` | Estonian release/parent guide: SmartScreen warning, checksum check, the parent gate is a child lock (NFR-012, SEC-005) |
 | `RUNBOOK.md` | includes the Godot end-of-life plan and the Windows 10 support end (NFR-005) |
 | `export_presets.cfg` | Windows Desktop, x86_64, `embed_pck=true` (NFR-006, NFR-009) |
@@ -181,7 +184,7 @@ save folder is a profile candidate.
 - Audio buses `Music`, `SFX`, `Voice` exist in `AudioServer`; volume settings apply to them immediately.
 - `write_log(message)` the game's logger: log files in `exe_dir`, each at most 1 MB, oldest removed, profile names never written.
 
-## The 3D view (requirements version 2, FR-030 to FR-035)
+## The 3D view (FR-030 to FR-035)
 
 The 3D suites (`game/suites/test_fr030…` to `test_fr035…`) start the **real main scene** headless and step it frame by
 frame. They measure the skinned meshes, bones, materials, camera and controls of the running game. They never ask the
@@ -231,6 +234,16 @@ foot of its trunk.
   names** and orientation: they look along +z of their skeleton. Meshes stay skinned `MeshInstance3D`s below the node.
 - Coat, mane, skin and hair colours are read from `BaseMaterial3D` materials (albedo colour × mean of the albedo texture).
   The coat button's icon has the same tone in its middle pixel. Face colours are those of the picture in `assets/ui/faces/`.
+  In those pictures the big circle is the skin and every other fill, apart from the dark lines and eyes, is hair, written as
+  `fill="#rrggbb"`. Blond (FR-031 AC-6) is measured on both girl's and boy's picture and on the model.
+- Lying down (FR-030 AC-8), seen from straight above: the side line is the outline around the vertices of `Back` and
+  `Torso`…`Torso3`; everything that follows the hind leg bones (`BackLeg` to `FFB`) stays within 15 cm of it, no ground (over
+  2 cm) shows between the middle of the back and the leg, and hip to hoof is at most 75 % of its standing length. The tail does
+  not count.
+- Leaning in the jump (FR-031 AC-7): the line from the bone `Hips` to the bone `Neck` against the vertical, towards the horse's
+  head. 20-45° when the middle between the horse's bones `Back` and `Torso3` is over the rail; never under 0° while all hooves are
+  over 5 cm up; at most 5° of change in 1/60 s; within 3° of the usual seat from 1 s after landing on. Seat, helmet and reins
+  keep their limits all the way.
 - A **plain shape** ("lihtkuju") is an engine primitive (`BoxMesh`, `CylinderMesh`, …) or a home-made box whose material
   has no texture. Primitives with a wood or other texture are allowed for scenery, never for horses and people. The
   helmet is the only exception.
@@ -244,6 +257,78 @@ foot of its trunk.
 ### UI (`main.ui`)
 - `menu_panel() -> Control` the panel of the current screen. The brushing button has the text or tooltip of
   `care.brush`. Bars are `ProgressBar`s (or other `Range`s).
+
+## The screens (`game/ui_suite.gd`, `suites/test_ui_screens.gd`)
+
+These tests read the real user interface below `main.ui` and press it with mouse, key and gamepad events sent to the window.
+They know no node names. What they rely on:
+
+- **A text counts as shown** when a `Label`, `RichTextLabel`, `Button` or `LineEdit` with it is visible, at least 30 % opaque and
+  fully inside the screen and every scroll or clipping area. Line breaks do not matter.
+- **A button's name** is its text, the text of a `Label` inside it, or its tooltip, and equals `core.text(<key>)`. Its picture is its
+  `icon` or a `TextureRect` inside it, loaded straight from the file, so that `texture.resource_path` is the path.
+- Buttons are found by these keys: `start.new_player`, `create.*`, `age.*`, `case.*`, `common.done`, `common.back`, `common.close`,
+  `common.next`, `common.speaker`, `care.*`, `stall.*`, `food.*`, `place.*`, `act.*`, `pause.*`, `parent.title`, `gq.*`, `settings.*`,
+  `confirm.*`.
+- **Ages (FR-002 AC-4):** each age button has the picture of `age_groups()[i].icon`.
+- **Kuhu lähme (FR-004 AC-2), ages 3-6:** on the farm a button `place.<id>` with a picture for each place except the present one. It
+  takes the character there alone (`travel_to`). All of FR-035 AC-1 still holds.
+- **Name and bars (FR-005 AC-2, FR-006):** the bars are five `Range`s (0-100), each on one line with its picture from `bar_icons()`,
+  all inside one quarter of the screen (a corner). They are shown on the farm **and all the time while mounted**: before the
+  start, on the course and with the result. The horse's name, in the player's letter case and at least 24 pixels high, is at most
+  60 pixels above or below a bar, or beside one, and changes at once after `stall.switch_horse`. Under 25 the **picture** of the bar
+  blinks (its opacity changes by at least 30 %), at most once a second.
+- **Hint in pictures (FR-011 AC-3), ages 7+:** when `current_task().hint` is true, the gate shows at least one picture of 40 × 40
+  pixels or more that is not a button.
+- **Result (FR-015 AC-1):** `ride.faults` with the number in the same text, on the same line, or right under it, also when it is 0;
+  the time as `time_text`; stars as `star.svg` / `star_empty.svg` inside `menu_panel()`. With read-aloud on, `ride.faults` and
+  `num.<faults>` are both heard within 25 s by themselves; the name of a button that gets the focus must not cut them off.
+- **A new place, a new menu (FR-016):** a result belongs to its course. Mounted at the other course the player sees
+  `act.start.<course>`, not the old result.
+- **Cabinet (FR-017 AC-4):** `stall.cabinet` shows every award at once, without scrolling: its label (24 pixels or more) and its
+  picture from `assets/ui/awards/`. With read-aloud on all labels are heard one after the other. `common.back` returns to the stall.
+- **Praise (FR-018 AC-1):** after a right answer, a clean jump and a finished ride something below `main.ui` moves, turns, grows or
+  fades in at least 12 of the next 36 frames at 30 a second. It stops afterwards.
+- **First explanations (FR-018 AC-3):** while `explain.care`, `explain.gate` or `explain.riding` is spoken, a box is shown with a picture of
+  at least 64 × 64 pixels and the button `common.next`. Pressing it stops the voice and removes the box. Picture and
+  button share a container of their own, smaller than `menu_panel()`. The button takes no focus while riding (Space jumps).
+- **Speaker button (FR-019 AC-3):** `common.speaker` reads **all** its texts, one after the other, with read-aloud on or off.
+- The mouse is measured in real time (0.5 s); everything else follows `_process(delta)`.
+
+## Release rules (NFR-001, NFR-008, NFR-015; `static/release.test.mjs`)
+
+The rules are a script that works on files only, so they can be checked without GitHub.
+
+`node tools/release/plan.mjs --root <project folder> [--last-release <release.json>]` prints one JSON object and ends with 0:
+`{action, kind, reason, godot, previous_godot, game_hash}`. Without `--last-release` there has been no release yet.
+
+| `action` | When |
+|---|---|
+| `none` | Godot and the game are the same as in the last release (only tools, tests, workflows or documents changed) |
+| `release`, `kind: "approved"` | the **newest** record is a valid yes to exactly this `game_hash` and Godot version |
+| `release`, `kind: "engine_patch"` | the newest record is a valid yes to this `game_hash`, the last release had the same `game_hash`, and only the last part of the Godot version is higher than in the last release and otherwise the same as in the yes (`4.8` counts as `4.8.0`; only `-stable`) |
+| `hold` | everything else: no record, a no as the newest record, an incomplete yes, a damaged file, a larger Godot update, a first release without its own yes |
+
+- `godot` is `GODOT_VERSION` in `.github/workflows/ci.yml`.
+- `game_hash` is a SHA-256 over names and contents of everything the game is made of. Not part of it: `.git*`, `.github/`, `.factory/`,
+  `.godot/`, `.acceptance-tmp/`, `.unit-tmp/`, `tests/`, `tools/` **except `tools/import/`** (it changes the imported models), `release/`, `build/`,
+  `export/`, `save/`, `logs/`, `*.uid`, `*.log`, `*.md` in the project folder, `LICENSE`, `LITSENTSID.txt`, `renovate.json`, `seaded.json`. Anything else,
+  also a new folder, belongs to the game. It must be the same on Windows and Linux.
+- `release/approvals.json` is `{"records": [...]}`, oldest first: `{decision: "yes"|"no", by: "human", decision_id, date, godot, game_hash,
+  pictures: {"pilt-01.png": <sha256>, … "pilt-13.png", "video.avi"}, bench: {pony_course, jump, meadow_course, start_screen_seconds}}` with the
+  numbers of level "madal". A yes without the human, a decision ID, all 14 hashes or all numbers within NFR-008 (at least 30, at
+  most 15 s) does not count. **Only a real answer of the user may be recorded there.**
+
+`node tools/release/followup.mjs --version <release> --from <Godot> --to <Godot> --released <ISO time>` prints `{title, body}` in Estonian: the
+release, both Godot versions, the deadline 7 days after the release as `YYYY-MM-DD`, the picture and benchmark commands, and a
+pointer to `RUNBOOK.md`.
+
+Workflow: a job of its own runs `plan.mjs` with `--last-release` and has the output `action` (and `kind`). The only job with
+`gh release create` needs it together with `test` and `scan` and runs only when `needs.<job>.outputs.action == 'release'` on `main`. It
+uploads `release.json` (`{version, godot, game_hash}`) with each release; that file is the next `--last-release`, taken from the
+release that is "Latest" now. After publishing it opens the issue (`gh issue create`, text from `followup.mjs`) if the kind is
+`engine_patch`; it needs `issues: write`. If the last release cannot be looked up the job must fail, not go on as if there were
+none. The time limits along the longest chain still add up to at most 25 minutes.
 
 ## Benchmark and picture commands (NFR-008, NFR-015)
 
@@ -275,3 +360,4 @@ Headless Godot draws nothing. These need a real screen and graphics card:
 2. The benchmark command, then `MUSTANGIMAA_BENCH=<file.json> node --test tests/acceptance/static/graphics.test.mjs`.
 3. The picture command, then `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`.
 4. The user looks at the pictures and the video (NFR-015).
+5. The answer is recorded in `release/approvals.json`. After a small engine update steps 2 to 5 follow within 7 days of the release.

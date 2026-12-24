@@ -145,5 +145,6 @@ func _lie(f: float) -> void:
 		_leg(side, FRONT, ankle, 112.0 * a, Vector3.DOWN, 0.25 * a)
 		a = smoothstep(0.28 + late, 0.92 + late, f)
 		rest = _at("IKBackLeg." + side)
-		ankle = rest.lerp(Vector3(out * 0.60, 0.17, -0.40), a)
-		_leg(side, HIND, ankle, -66.0 * a, Vector3.DOWN.lerp(Vector3(0, -0.04, 1.0), a), 0.9 * a)
+		# Seen from above both hind legs lie against the belly (FR-030 AC-8).
+		ankle = rest.lerp(Vector3(out * 0.46, 0.17, -0.40), a)
+		_leg(side, HIND, ankle, -66.0 * a, Vector3.DOWN.lerp(Vector3(0, -0.04, 1.0), a), 0.16 * a)

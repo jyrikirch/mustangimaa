@@ -49,3 +49,30 @@ added, A-06, A-07, A-11, A-12, FR-026 AC-3, NFR-008, NFR-011, out of scope.
 - The human changed one answer: "25 minutit" (5AA218FF). NFR-001 now allows at most 25 minutes to build, test and
   release (was under 1 hour).
 - The human signed off version 2: "Kinnitan, tee lõpuni (Recommended)" (491DD648). No default was objected to.
+
+## Round 3 (2026-12-24), requirements-analyst: engine updates and three look fixes (requirements version 3)
+
+Input: the human's answers to the iteration 6 approval cards: one more round (CBB4F79E, "Jah, veel üks voor"); the look
+is fine, fix three things (70E6C204, "Sobib, paranda need kolm"); small engine updates automatic (FAAFEA1A, "Väikesed
+automaatselt"). Reopened by B1E2D9CB. The v2 sign-off is archived in `signoffs/v2.json`.
+
+### Interpretation
+- Engine updates: NFR-001 defines a small update and the automatic path; NFR-008 and NFR-015 name it as the only
+  exception and describe the check within 7 days. Everything else still waits for the human's yes.
+- Lying horse: FR-030 AC-7 already asks for legs under the body but has no measure; AC-8 adds one.
+- Blond hair: FR-031 AC-5 ties the hair to the face picture, which is bright yellow (#f1c40f); AC-6 sets a natural
+  blond for both the picture and the model. AC-5 is unchanged.
+- Rider in the jump: no criterion covered the posture; FR-031 AC-7 adds it. FR-031 AC-2 (stays in the saddle) and FR-033
+  are unchanged.
+- FR-004 AC-2, FR-005 AC-2, FR-015 AC-1, FR-017 AC-4 and FR-031 AC-1 are testable as written and unchanged.
+- The limits (15 cm, HSV range, 20-45 degrees) are defaults and were not measured on the current build.
+
+### Questions asked
+None. Defaults are listed under "Sinu eest otsustatud" (part for version 3).
+
+### Result
+REQUIREMENTS.md v3 written, status AWAITING_HUMAN_SIGNOFF. New: FR-030 AC-8, FR-031 AC-6 and AC-7. Changed: NFR-001,
+NFR-008, NFR-015.
+
+### Sign-off (2026-12-24)
+- The human signed off version 3: "Kinnitan, tee lõpuni (Recommended)" (88AE461A). No default was objected to.

@@ -154,6 +154,8 @@ func shadow_size() -> int:
 func scenery(kind: String) -> Array:
 	if kind == "ground":
 		return [{"node": _landscape.ground, "transform": _landscape.ground.global_transform}]
+	if kind == "grass":
+		return _plants.grass()
 	return _buildings.scenery.get(kind, _plants.scenery.get(kind, [])).duplicate()
 
 
@@ -169,8 +171,11 @@ func place_at(p: Vector2) -> String:
 	return Map.place_at(p)
 
 
-func route(p: Vector2, from: String, to: String) -> Array:
-	return Map.route(p, from, to, Map.SPOT[to])
+## FR-032 AC-5: the points of a walk from p to a place. From open ground it goes straight to the yard and not through the
+## gate of the place that was entered last; what stands in the way of the first stretch is walked around.
+func route(p: Vector2, to: String) -> Array:
+	var pts := Map.route(p, Map.place_at(p), to, Map.SPOT[to])
+	return [p] + _walker.way(p, pts[1]) + pts.slice(2)
 
 
 ## Test hook: puts the walking character at p unless something solid is there. The UI cannot reach it, and like the
@@ -197,8 +202,9 @@ func walk(core, dir: Vector2, delta: float) -> void:
 		return
 	if dir.length() > 1.0:
 		dir = dir.normalized()
-	if dir.length() < 0.05:
+	if dir.length() < 0.05 or core.care_action() != "":
 		return
+	_care_left = 0.0      # the look at the groomed horse ends with the first step, so the character is seen to walk
 	walk_pos = _walker.walk(walk_pos, dir, delta, _horses.values())
 	_face = Map.yaw_of(dir)
 	var place := Map.place_at(walk_pos)
@@ -228,7 +234,7 @@ func show_state(core, delta: float) -> void:
 func on_event(e: Dictionary) -> void:
 	match e.get("type", ""):
 		"jump":
-			_ride.press(e["clean"])
+			_ride.press(e["clean"], e["obstacle"])
 		"horse_reaction":
 			var h: Horse = _horses.get(e["horse_id"])
 			if h == null:
@@ -288,6 +294,8 @@ func _show_name(core, h: Dictionary) -> void:
 	var sign_: Label3D = _buildings.signs[int(h["stall"]) - 1]
 	sign_.font = load(core.font_path(letters))
 	sign_.text = core.format_case(h["name"], letters)
+	var long := sign_.font.get_string_size(sign_.text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign_.font_size).x
+	sign_.pixel_size = minf(Buildings.SIGN_PIXEL, Buildings.SIGN_WIDTH / maxf(long, 1.0))      # a long name fits its board
 
 
 ## Starts, follows and ends the trip that is shown (FR-004 AC-2).
@@ -298,7 +306,7 @@ func _follow_trip(core) -> void:
 		return
 	if _trip.is_empty() or _trip["to"] != t["to"] or _trip["horse"] != t["horse"]:
 		var to: String = t["to"]
-		_trip = {"to": to, "horse": t["horse"], "player": Map.route(walk_pos, _at, to, Map.SPOT[to])}
+		_trip = {"to": to, "horse": t["horse"], "player": route(walk_pos, to)}
 		var from: String = core.horse_location()
 		_trip["animal"] = Map.led_route(from, to, _horse_spot(core, from), _horse_spot(core, to))
 	_trip["progress"] = t["progress"]
@@ -339,17 +347,15 @@ func _show_player(core, delta: float) -> void:
 	if not _player.visible:
 		_shown_pos = walk_pos
 		return
+	_player.brushing = _grooming(core) and core.care_action() != ""
+	if _player.brushing:      # it really stands there now, so it walks on from there afterwards
+		walk_pos = Map.GROOM_PLAYER
+		_face = FARM_YAW
 	var p := walk_pos
-	var yaw := _face
-	_player.brushing = false
-	if _grooming(core):
-		p = Map.GROOM_PLAYER
-		yaw = FARM_YAW
-		_player.brushing = core.care_action() != ""
 	var moved := p.distance_to(_shown_pos) if _shown_pos != Vector2.INF else 0.0
 	_shown_pos = p
 	_player.position = Vector3(p.x, _landscape.height(p), p.y)
-	_player.turn_to(yaw)
+	_player.turn_to(_face)
 	_player.set_face(core.profile()["avatar"]["face"])
 	if delta > 0.0:
 		_player.speed = moved / delta if moved < 2.0 else 0.0
@@ -427,7 +433,7 @@ func _show_rider(core, delta: float) -> void:
 	if not _rider.visible:
 		_rider.visible = true
 		_rider.sit(horse.size)
-	_tacks[_selected].update(_rider, _ride.turning, delta)
+	_tacks[_selected].update(_rider, _ride.turning, _ride.fold, delta)
 	_rider.place_helmet()
 
 

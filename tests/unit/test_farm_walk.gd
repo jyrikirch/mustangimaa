@@ -135,6 +135,95 @@ func test_walking_into_a_place_takes_the_player_there(t) -> void:
 	_done([w])
 
 
+## Where a walk along the points first goes through something solid, or INF.
+func _blocked_at(w: Node3D, pts: Array) -> Vector2:
+	for i in pts.size() - 1:
+		var n := maxi(1, ceili((pts[i] as Vector2).distance_to(pts[i + 1]) / 0.2))
+		for k in n + 1:
+			var p: Vector2 = (pts[i] as Vector2).lerp(pts[i + 1], float(k) / n)
+			if w.blocked(p):
+				return p
+	return Vector2.INF
+
+
+## CODE-21: from open ground, wherever the player has walked, and also from behind the stable.
+func test_a_trip_from_open_ground_goes_around_the_buildings(t) -> void:
+	var c = H.core_with_profile("open", "3-4")
+	var w := _world(t, c)
+	var starts := [Vector2(-18, -9), Vector2(-24, -4), Vector2(1, -30), Vector2(10, -25), Vector2(0, -9), Vector2(40, 25),
+		Vector2(-55, 20), Vector2(75, -90), Vector2(-30, -90), Vector2(60, 12)]
+	for start: Vector2 in starts:
+		t.check(not w.blocked(start), "%s is a place to stand" % start)
+		for to in World.SPOT:
+			var pts: Array = w.route(start, to)
+			var bad := _blocked_at(w, pts)
+			t.check(bad == Vector2.INF, "%s -> %s goes through an obstacle near %s" % [start, to, bad])
+			t.check(pts[0] == start and pts[-1] == World.SPOT[to] and pts.size() < 20, "from the character to the place (%d points)" % pts.size())
+	# The way that is really shown, frame by frame, from behind the stable.
+	w.walk_pos = starts[0]
+	c.travel_to("paddock")
+	for i in 40:
+		c.advance(0.1)
+		w.show_state(c, 0.1)
+		var p := Vector2(w.player().position.x, w.player().position.z)
+		if w.blocked(p):
+			t.check(false, "the character is seen inside something at %s" % p)
+			break
+	t.check(w.place_at(w.walk_pos) == "paddock", "it arrives")
+	_done([w])
+
+
+## CODE-17: after brushing the first step is seen at once and the character does not jump.
+func test_after_brushing_the_first_step_moves_the_character(t) -> void:
+	var c = H.core_with_profile("groom")
+	var w := _world(t, c)
+	c.begin_care("brush")
+	w.show_state(c, 0.1)
+	for i in 60:
+		if c.care_stroke(true) >= 1.0:
+			break
+	for e in c.drain_events():
+		w.on_event(e)
+	w.show_state(c, 0.1)
+	var last: Vector3 = w.player().position
+	for i in 10:
+		w.walk(c, Vector2(1, 0), 0.05)
+		w.show_state(c, 0.05)
+		var step: float = w.player().position.x - last.x
+		t.check(step > 0.15 and w.player().position.distance_to(last) < 0.4, "step %d moves it by %.2f m" % [i + 1, step])
+		last = w.player().position
+	_done([w])
+
+
+## CODE-18: a horse with tummy ache is led on its feet and lies down where it stops.
+func test_a_sick_horse_walks_when_it_is_led(t) -> void:
+	var c = H.core_with_profile("sick")
+	var w := _world(t, c)
+	for i in 4:
+		c.feed("carrot")
+	for i in 40:
+		c.advance(0.1)
+		w.show_state(c, 0.1)
+	var h: Node3D = w.horse_node(c.selected_horse())
+	var lying: float = h.bone("Torso").origin.y
+	c.lead_horse_to("paddock")
+	var hoof := []
+	var back := []
+	while not c.travel_state().is_empty():
+		c.advance(1.0 / 30.0)
+		w.show_state(c, 1.0 / 30.0)
+		if h.speed > 0.3 and c.travel_state().get("progress", 1.0) > 0.2:
+			hoof.append(h.bone("FF.L").origin.y)
+			back.append(h.bone("Torso").origin.y)
+	t.check(back.size() > 30 and back.min() > lying + 0.3, "it is on its feet all the way")
+	t.check(hoof.max() - hoof.min() > 0.05, "and its legs move")
+	for i in 40:
+		c.advance(0.1)
+		w.show_state(c, 0.1)
+	t.check(absf(h.bone("Torso").origin.y - lying) < 0.05, "it lies down again where it stops")
+	_done([w])
+
+
 func test_where_shall_we_go_walks_the_character_around_every_obstacle(t) -> void:
 	var c = H.core_with_profile("route", "3-4")
 	var w := _world(t, c)
@@ -146,16 +235,11 @@ func test_where_shall_we_go_walks_the_character_around_every_obstacle(t) -> void
 		for to in World.SPOT:
 			if from == to:
 				continue
-			var pts: Array = w.route(World.SPOT[from], from, to)
-			for i in pts.size() - 1:
-				var a: Vector2 = pts[i]
-				var b: Vector2 = pts[i + 1]
-				var n := int(ceil(a.distance_to(b) / 0.2))
-				for k in n + 1:
-					if w.blocked(a.lerp(b, float(k) / float(maxi(n, 1)))):
-						t.check(false, "route %s -> %s goes through an obstacle near %s" % [from, to, a.lerp(b, float(k) / n)])
-						_done([w])
-						return
+			var bad := _blocked_at(w, w.route(World.SPOT[from], to))
+			if bad != Vector2.INF:
+				t.check(false, "route %s -> %s goes through an obstacle near %s" % [from, to, bad])
+				_done([w])
+				return
 	var seen := {}
 	for place in ["paddock", "meadow", "stall"]:
 		c.travel_to(place)

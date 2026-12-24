@@ -5,7 +5,6 @@ const Map = preload("res://src/game/farm_map.gd")
 const Catalog = preload("res://src/core/catalog.gd")
 const Quality = preload("res://src/game/quality.gd")
 const RideView = preload("res://src/game/ride_view.gd")
-const Riding = preload("res://src/core/riding.gd")
 
 
 func test_every_place_holds_its_own_spots(t) -> void:
@@ -46,10 +45,6 @@ func test_a_long_trip_shows_leaving_and_arriving(t) -> void:
 	t.check(Map.trip_distance(10.0, 0.5) == 5.0, "a short trip is walked as it is")
 	t.check(Map.trip_distance(80.0, 0.0) == 0.0 and Map.trip_distance(80.0, 1.0) == 80.0, "a long one begins and ends at its ends")
 	t.check(Map.trip_distance(80.0, 0.49) < 7.0 and Map.trip_distance(80.0, 0.51) > 73.0, "and leaves out the middle")
-
-
-func test_the_view_knows_where_the_logic_stops_a_refusing_horse(t) -> void:
-	t.check(RideView.LOGIC_STOP == Riding.REFUSE_BEFORE, "ride_view.gd and riding.gd agree")
 
 
 func test_every_graphics_level_is_defined_and_never_worse_than_the_one_below(t) -> void:

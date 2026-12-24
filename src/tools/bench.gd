@@ -63,7 +63,7 @@ func _measure(view: String, level: String) -> void:
 	for f in slow:
 		sum += f
 	var row := {"view": view, "quality": level, "seconds": snappedf(seconds, 0.01),
-		"avg_fps": snappedf(_frames.size() / seconds, 0.1), "worst1_ms": snappedf(sum / slow.size() * 1000.0, 0.01) + 0.01}
+		"avg_fps": snappedf(_frames.size() / seconds, 0.1), "worst1_ms": ceilf(sum / slow.size() * 100000.0) / 100.0}      # rounded up, never better than it was
 	if view == "jump":
 		row["jumps"] = _jumps
 	if view == "pony_course":
