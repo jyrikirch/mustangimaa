@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "approval",
+  "stage": "release",
   "iteration": 4,
-  "status": "running",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -161,6 +161,18 @@
       "iteration": 4,
       "result": "reviews done: arch pass, security pass, code pass, ux pass, ui skipped",
       "ts": "2026-12-21T05:34:35Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 4,
+      "result": "PASS; committed cd67629 and pushed iteration-4; waiting: Before the first merge",
+      "ts": "2026-12-21T05:44:19Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "branch protection on main set (test, scan); 75 min CI accepted; waiting: Fix the licence commit on GitHub main",
+      "ts": "2026-12-21T05:51:27Z"
     }
   ]
 }
