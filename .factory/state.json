@@ -1,6 +1,6 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
+  "stage": "approval",
   "iteration": 9,
   "status": "in_progress",
   "web": false,
@@ -467,6 +467,12 @@
       "iteration": 9,
       "result": "DEV_COMPLETE: 295/295; draft PR and CI before the reviews",
       "ts": "2026-12-25T08:58:41Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 9,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on 2081009",
+      "ts": "2026-12-25T09:16:36Z"
     }
   ]
 }
