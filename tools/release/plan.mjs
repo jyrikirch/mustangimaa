@@ -3,6 +3,7 @@
 // the same question can be asked in CI and on any PC, and it never releases anything itself. Whatever is unknown, damaged
 // or incomplete holds the release back.
 // Usage: node tools/release/plan.mjs --root <project folder> [--last-release <release.json of the latest release>]
+//        [--withdrawn <list of the release.json contents of all releases that were taken back>]
 // Prints {action: release|hold|none, kind: approved|engine_patch|"", reason, godot, previous_godot, game_hash}.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -13,14 +14,17 @@ import { parseArgs } from 'node:util';
 
 const NOT_GAME_DIRS = new Set(['.factory', '.godot', '.acceptance-tmp', '.unit-tmp', 'tests', 'release', 'build', 'export', 'save', 'logs']);
 const NOT_GAME_FILES = new Set(['LICENSE', 'LITSENTSID.txt', 'renovate.json', 'seaded.json']);
-// *.translation is made from i18n/texts.csv by every import and is never in git, so a PC that has imported the project
-// and a fresh checkout must not differ because of it.
-const NOT_GAME = /\.(uid|log|translation)$/;
+const NOT_GAME = /\.(uid|log)$/;
+// Made from i18n/texts.csv by every import and never in git, so a PC that has imported the project and a fresh checkout must
+// not differ because of it.
+const MADE = 'i18n/texts.et.translation';
 
-/** Whether a file (path from the project folder, with /) is part of the game. A new folder always is. */
+/** Whether a file (path from the project folder, with /) is part of the game. A new folder always is. What is left out here
+ * must be left out of the exe too: exclude_filter in export_presets.cfg. */
 function isGame(path) {
   const [top, ...rest] = path.split('/');
-  if (top.startsWith('.git') || NOT_GAME_DIRS.has(top) || NOT_GAME.test(path)) return false;
+  if (top.startsWith('.git') || NOT_GAME_DIRS.has(top) || NOT_GAME.test(path) || path === MADE) return false;
+  if (path.startsWith('src/tools/')) return false;      // the benchmark and the picture command
   if (top === 'tools') return path.startsWith('tools/import/');      // the import script changes the models
   return rest.length > 0 || !(NOT_GAME_FILES.has(path) || path.endsWith('.md'));
 }
@@ -89,9 +93,19 @@ function missing(record, hash) {
   return '';
 }
 
+/** Whether a valid yes was given after this release was taken back: it is to a higher Godot version, or to the same one and
+ * names the release in despite_withdrawn. */
+function knowsOf(record, withdrawn) {
+  const [yes, bad] = [stable(record.godot), stable(withdrawn.godot)];
+  if (!yes) return false;
+  if (same(yes, bad)) return Array.isArray(record.despite_withdrawn) && record.despite_withdrawn.includes(withdrawn.version);
+  const differs = yes.findIndex((n, i) => n !== bad[i]);
+  return yes[differs] > bad[differs];
+}
+
 // ---------------------------------------------------------------- the decision
 
-function decide(root, last) {
+function decide(root, last, withdrawn) {
   const godot = godotVersion(root);
   const hash = gameHash(root);
   const say = (action, kind, reason) => ({ action, kind, reason, godot, previous_godot: last?.godot ?? null, game_hash: hash });
@@ -106,6 +120,9 @@ function decide(root, last) {
     return say('hold', '', `release/approvals.json cannot be read: ${e.message}`);
   }
   const why = missing(record, hash);
+  // Taking this game back stops every further release of it, whatever the reason was, until a yes that knows of it.
+  const bad = withdrawn.filter((w) => w.game_hash === hash && (why || !knowsOf(record, w))).map((w) => w.version);
+  if (bad.length) return say('hold', '', `this game was withdrawn as ${bad.join(', ')} and no newer yes covers that${why && ` (${why})`}`);
   if (why) return say('hold', '', why);
   const seen = stable(record.godot);
   if (!seen) return say('hold', '', 'the newest yes names no stable Godot version');
@@ -119,15 +136,24 @@ function decide(root, last) {
   return say('hold', '', `the yes is for Godot ${record.godot}; ${godot} is not a small update of the last release`);
 }
 
-const { values } = parseArgs({ options: { root: { type: 'string' }, 'last-release': { type: 'string' } } });
+const { values } = parseArgs({ options: { root: { type: 'string' }, 'last-release': { type: 'string' }, withdrawn: { type: 'string' } } });
 if (!values.root) {
-  console.error('usage: node tools/release/plan.mjs --root <project folder> [--last-release <release.json>]');
+  console.error('usage: node tools/release/plan.mjs --root <project folder> [--last-release <release.json>] [--withdrawn <withdrawn.json>]');
   process.exit(3);
 }
+const isRelease = (r) => isHash(r?.game_hash) && stable(r.godot) !== null;
 let last = null;
-if (values['last-release']) {
+if (values['last-release'] !== undefined) {
   last = JSON.parse(readFileSync(values['last-release'], 'utf8'));
   // Never go on as if there had been no release: a damaged file stops the workflow.
-  if (!isHash(last?.game_hash) || !stable(last.godot)) throw new Error(`${values['last-release']} is not a release.json`);
+  if (!isRelease(last)) throw new Error(`${values['last-release']} is not a release.json`);
 }
-console.log(JSON.stringify(decide(values.root, last)));
+let withdrawn = [];
+if (values.withdrawn !== undefined) {
+  withdrawn = JSON.parse(readFileSync(values.withdrawn, 'utf8'));
+  // The same here: a release that was taken back must never be forgotten.
+  if (!Array.isArray(withdrawn) || !withdrawn.every((w) => isRelease(w) && typeof w.version === 'string' && w.version !== '')) {
+    throw new Error(`${values.withdrawn} is not a list of release.json contents`);
+  }
+}
+console.log(JSON.stringify(decide(values.root, last, withdrawn)));

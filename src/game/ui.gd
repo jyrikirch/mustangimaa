@@ -41,6 +41,7 @@ var _panel: PanelContainer
 var _scroll: ScrollContainer
 var _pad: MarginContainer
 var _fitted := Vector2.ZERO
+var _fitted_in := Vector2.ZERO      # the size of the screen then
 var _box: VBoxContainer
 var _overlay: Overlay
 var _shown := ""
@@ -56,9 +57,17 @@ var _rebuilt_at := 0
 var _mouse_moved_at := 0
 var _delay_focus: Control    # gets the focus after _delay_left seconds (the ride result, UX-19)
 var _delay_left := 0.0
+var _skipping := false       # the skip key is still held down
+var _menu_from := 0          # which child of _box is the first below the horse's name and bars
 
 
 func _input(event: InputEvent) -> void:
+	# FR-018 AC-3: the key that skips an explanation does so on every screen and does nothing else, not even write in a
+	# field. Without an explanation it is a letter like any other.
+	if event.is_action("skip") and (_overlay.explaining() or _skipping):
+		_skipping = event.is_pressed()
+		core.skip_explanation()
+		get_viewport().set_input_as_handled()
 	if event is InputEventMouseMotion:
 		_mouse_moved_at = Time.get_ticks_msec()
 	elif event is InputEventMouseButton and event.pressed and _walk_view():
@@ -120,17 +129,23 @@ func care_progress(p: float) -> void:
 func _screen_key() -> String:
 	var s: String = core.screen()
 	if s == "farm":
-		return "farm/%s/%s/%s/%s/%s/%d" % [core.location(), core.horse_location(), core.selected_horse(), core.care_action(),
-			_form.get("panel", ""), core.horses_needing_name().size()]
+		return "farm/%s/%s/%s/%s/%s/%d/%s" % [core.location(), core.horse_location(), core.selected_horse(), core.care_action(),
+			_form.get("panel", ""), core.horses_needing_name().size(), core.travel_state().is_empty()]
 	if s == "ride":
 		return "ride/%s/%s" % [core.ride_state()["on_course"], not core.last_ride_result().is_empty()]
 	return s
 
 
-## same_screen: the screen only changed state (a choice, an error), so the focus stays on the same control (UX-4).
-func _rebuild(same_screen := false) -> void:
+## same_screen: the screen only changed state (a choice, an error), so the focus stays on the same control (UX-4), or goes to
+## the one named by then (its "fid") when the player was in the menu.
+func _rebuild(same_screen := false, then := "") -> void:
 	var was: Control = _root.get_viewport().gui_get_focus_owner() if _root.is_inside_tree() else null
 	var keep: String = str(was.get_meta("fid", "")) if same_screen and was != null and _root.is_ancestor_of(was) else ""
+	if keep != "" and then != "":
+		keep = then
+	match core.screen():      # nothing half done goes along to the next player or the next task
+		"start": _form = {}
+		"farm": _form.erase("solution")
 	for c in _root.get_children():
 		c.queue_free()
 	if _root.is_inside_tree():
@@ -141,8 +156,9 @@ func _rebuild(same_screen := false) -> void:
 	_ride_info = null
 	_care_info = null
 	_focus_next = null
+	_menu_from = 0
 	_apply_font()
-	_panel = PanelContainer.new()
+	_panel =PanelContainer.new()
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _side_panel() else Control.PRESET_CENTER)
 	_root.add_child(_panel)
 	_scroll = ScrollContainer.new()
@@ -181,10 +197,12 @@ func _rebuild(same_screen := false) -> void:
 	elif _walk_view():
 		# FR-004 AC-1: the farm starts in walking mode; only a player already in the menu stays in it.
 		if keep != "" and not _focus_fid(_box, keep):
-			_focus_first(_box)
+			_focus_menu()
 	elif keep == "" or not _focus_fid(_box, keep):
-		_focus_first(_box)
+		_focus_menu()
 	_quiet = false
+	if _side_panel() and _root.is_inside_tree() and not get_tree().process_frame.is_connected(_link_rows):
+		get_tree().process_frame.connect(_link_rows, CONNECT_ONE_SHOT)      # once the controls have their places
 
 
 ## Makes the panel as high as its contents. Rows and wrapped names know their height only after the first layout pass,
@@ -192,8 +210,12 @@ func _rebuild(same_screen := false) -> void:
 ## top, so the horse's bars are always in the same corner (FR-006).
 func _fit() -> void:
 	var want := _pad.get_combined_minimum_size()
-	if want.is_equal_approx(_fitted):
+	# The panel itself is looked at too: full screen starts a moment after the first layout, and the panel would keep the
+	# height it had for a moment then.
+	var least := _panel.get_combined_minimum_size()
+	if want.is_equal_approx(_fitted) and _panel.size.is_equal_approx(least) and _root.size == _fitted_in:
 		return
+	_fitted_in = _root.size
 	_fitted = want
 	var most := _root.size.y - (2.0 * SIDE_MARGIN + 16.0 if _side_panel() else 80.0)
 	_scroll.custom_minimum_size.y = minf(want.y, most)
@@ -248,6 +270,7 @@ func _apply_font() -> void:
 		e.border_color = TEXT if state == "normal" else RING
 		theme.set_stylebox(state, "LineEdit", e)
 	theme.set_color("font_color", "LineEdit", TEXT)
+	theme.set_color("font_placeholder_color", "LineEdit", Color(TEXT, 0.75))      # 5.4:1 on white
 	theme.set_color("caret_color", "LineEdit", TEXT)
 	theme.set_color("font_color", "Label", TEXT)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
@@ -274,7 +297,7 @@ func walk_allowed() -> bool:
 ## Tab or gamepad Y on the farm: into the menu (its first control, read aloud) or back to walking.
 func enter_menu() -> void:
 	if _walk_view():
-		_focus_first(_box)
+		_focus_menu()
 
 
 func leave_menu() -> void:
@@ -282,9 +305,50 @@ func leave_menu() -> void:
 		_root.get_viewport().gui_release_focus()
 
 
+## The first control of the menu itself; the parent's button and the pause button above it only when there is nothing else.
+func _focus_menu() -> void:
+	for c in _box.get_children().slice(_menu_from):
+		if _can_focus(c):
+			c.grab_focus()
+			return
+		if _focus_first(c):
+			return
+	_focus_first(_box)
+
+
+static func _can_focus(c: Node) -> bool:
+	return (c is BaseButton or c is LineEdit) and c.focus_mode != Control.FOCUS_NONE
+
+
+## NFR-003: up and down go from row to row of the side panel, to the nearest control, left and right along the row. Without
+## this Godot jumps past some buttons, and they could not be reached with a gamepad.
+func _link_rows() -> void:
+	if not is_instance_valid(_box) or not _side_panel():
+		return
+	var rows := []
+	for c: Control in _box.find_children("*", "Control", true, false).filter(func(x): return _can_focus(x) and x.is_visible_in_tree()):
+		var r := c.get_global_rect()
+		var row_: Array = rows.filter(func(q): return absf(q[0].get_global_rect().get_center().y - r.get_center().y) < r.size.y / 2.0).slice(0, 1)
+		if row_.is_empty():
+			rows.append([c])
+		else:
+			row_[0].append(c)
+	for row_: Array in rows:
+		for i in row_.size() - 1:
+			row_[i].focus_neighbor_right = row_[i].get_path_to(row_[i + 1])
+			row_[i + 1].focus_neighbor_left = row_[i + 1].get_path_to(row_[i])
+	for i in rows.size() - 1:
+		for pair in [[rows[i], rows[i + 1], "focus_neighbor_bottom"], [rows[i + 1], rows[i], "focus_neighbor_top"]]:
+			for c: Control in pair[0]:
+				var x := c.get_global_rect().get_center().x
+				var nearest: Control = pair[1].reduce(func(a, b):
+					return b if absf(b.get_global_rect().get_center().x - x) < absf(a.get_global_rect().get_center().x - x) else a)
+				c.set(pair[2], c.get_path_to(nearest))
+
+
 func _focus_first(n: Node) -> bool:
 	for c in n.get_children():
-		if (c is BaseButton or c is LineEdit) and c.focus_mode != Control.FOCUS_NONE:
+		if _can_focus(c):
 			c.grab_focus()
 			return true
 		if _focus_first(c):
@@ -311,6 +375,11 @@ func title(key: String) -> void:
 
 func label(key: String, params := {}) -> Label:
 	return plain(core.text(key, params))
+
+
+## A text that is not only a text key (names, numbers with units) in the player's letters (FR-003).
+func in_letters(s: String) -> String:
+	return core.format_case(s, core.profile().get("letter_case", "lower"))
 
 
 func plain(s: String, parent: Node = null) -> Label:
@@ -417,13 +486,13 @@ func on_off(title_key: String, on: bool, on_change: Callable) -> void:
 		select(b, on == v)
 
 
-## FR-019 AC-2: the control says its name (text key) on keyboard or gamepad focus and after the mouse has rested on
-## it for 0.5 s, when read-aloud is on.
-func voice(c: Control, key: String) -> void:
-	if key == "":
+## FR-019 AC-2: the control says its name (a text key, or several one after the other) on keyboard or gamepad focus and after
+## the mouse has rested on it for 0.5 s, when read-aloud is on.
+func voice(c: Control, key) -> void:
+	if key.is_empty():
 		return
 	if not c.has_meta("fid"):
-		c.set_meta("fid", key)
+		c.set_meta("fid", str(key))
 	c.focus_entered.connect(func():
 		if not _quiet:
 			_say_name(key))
@@ -436,10 +505,12 @@ func voice(c: Control, key: String) -> void:
 			# A control that appears under a resting mouse (after a rebuild) is not "hovered" by the player.
 			if now != null and now.get_meta("hover", -1) == token and _mouse_moved_at > _rebuilt_at:
 				_say_name(key)))
-	c.mouse_exited.connect(func(): c.remove_meta("hover"))
+	c.mouse_exited.connect(func(): c.set_meta("hover", null))
+	if c is BaseButton:      # what the press brings (a hint, a praise) is not talked over by the name
+		c.button_down.connect(func(): c.set_meta("hover", null))
 
 
-func _say_name(key: String) -> void:
+func _say_name(key) -> void:
 	var form_choice = null
 	if core.screen() == "profile_create":
 		form_choice = _form.get("read")
@@ -476,6 +547,7 @@ func picture(texture: Texture2D, parent: Node, shown_size := Vector2(56, 56)) ->
 ## A text field; key: its spoken name.
 func text_field(key: String) -> LineEdit:
 	var f := LineEdit.new()
+	f.keep_editing_on_text_submit = true      # after a wrong answer the next one can be typed at once
 	_box.add_child(f)
 	voice(f, key)
 	return f
@@ -512,6 +584,7 @@ func _start() -> void:
 	title("start.title")
 	_gear(top)
 	speaker(["start.title"], top)
+	_menu_from = _box.get_child_count()      # the first focus is on a player, not on the parent's button
 	var s: Dictionary = core.start_screen()
 	var r := row()
 	for p in s["profiles"]:
@@ -567,6 +640,8 @@ func _create() -> void:
 	var read: bool = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
 	on_off("create.read_aloud", read, func(on): _set_form("read", on))
 	button("create.start", _create_profile)
+	if core.can_cancel_new_profile():
+		button("common.back", func(): core.cancel_new_profile())
 	_box = whole
 
 
@@ -642,6 +717,7 @@ func _farm() -> void:
 	_box.add_child(top)
 	_gear(top)
 	_status(top)
+	_menu_from = _box.get_child_count()
 	var loc: String = core.location()
 	if loc != "stall":
 		_form.erase("panel")
@@ -653,7 +729,9 @@ func _farm() -> void:
 		"cabinet":
 			_cabinet_panel()
 			return
-	if loc == "stall":
+	if not core.travel_state().is_empty():
+		pass      # on the way: nobody is there to groom or to mount (UX-20)
+	elif loc == "stall":
 		_stall_actions(home)
 	elif loc in Catalog.OUTSIDE_GATE and home:
 		button("act.mount", func(): core.mount(), "helmet")
@@ -726,8 +804,8 @@ func _stall_actions(home: bool) -> void:
 			var aa: String = a
 			button("care." + a, func(): _begin_care(aa), "care/" + a, actions)
 		button("care.water", func(): core.fill_water(), "care/water", actions)
-		button("stall.feed", func(): _set_form("panel", "food"), "food/hay", actions)
-		button("stall.treats", func(): _set_form("panel", "treats"), "food/carrot", actions)
+		button("stall.feed", func(): _open_panel("food"), "food/hay", actions)
+		button("stall.treats", func(): _open_panel("treats"), "food/carrot", actions)
 	else:
 		button("act.lead.stall", func(): core.lead_horse_to("stall"), "places/stall", actions)
 	button("stall.switch_horse", _switch_horse, "menu/switch_horse", actions)
@@ -739,12 +817,26 @@ func _begin_care(action: String) -> void:
 		refresh(0.0)
 
 
+## A panel in place of the stable buttons. A player in the menu goes to its first thing, and afterwards back to the button that
+## opened it.
+func _open_panel(kind: String) -> void:
+	var f := _root.get_viewport().gui_get_focus_owner()
+	_form["opener"] = str(f.get_meta("fid", "")) if f != null else ""
+	_form["panel"] = kind
+	_rebuild(true)
+
+
+func _close_panel() -> void:
+	_form.erase("panel")
+	_rebuild(true, _form.get("opener", ""))
+
+
 func _food_panel(kind: String) -> void:
 	var r := row()
 	for item in (Catalog.FEEDS if kind == "food" else Catalog.TREATS):
 		var it: String = item
 		button("food." + item, func(): core.feed(it), "food/" + item, r)
-	button("common.back", func(): _set_form("panel", ""))
+	button("common.back", _close_panel)
 
 
 func _switch_horse() -> void:
@@ -758,7 +850,7 @@ func _cabinet() -> void:
 	if core.awards().is_empty():
 		core.speak("cabinet.empty")
 		return
-	_set_form("panel", "cabinet")
+	_open_panel("cabinet")
 	if core.names_read_aloud():
 		core.speak_all(_award_keys())
 
@@ -783,13 +875,13 @@ func _cabinet_panel() -> void:
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name.add_theme_font_size_override("font_size", 26)
-	button("common.back", func(): _set_form("panel", ""))
+	button("common.back", _close_panel)
 
 
 func _name_horse(id: String) -> void:
 	var h: Dictionary = core.horses().filter(func(x): return x["id"] == id)[0]
 	plain(core.text("horse.name_title") + " (" + core.text("horse." + h["type"]) + ")")
-	speaker(["horse.name_title"], row())
+	speaker(core.naming_speech(), row())
 	var suggestion: String = core.suggested_horse_name(id)
 	var name := text_field("horse.name_title")
 	name.text = _form.get("horse_name", suggestion)

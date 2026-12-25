@@ -14,7 +14,7 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
    real key and gamepad events through the viewport).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
-   a folder; the summary must show 48 tests).
+   a folder; the summary must show 53 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
@@ -56,18 +56,21 @@ GitHub release `v0.1.<run number>` with the exe, checksum, SBOM, `LITSENTSID.txt
 Only release builds ship: debug builds and runs from source are never published.
 
 ### What may be released
-`node tools/release/plan.mjs --root . [--last-release <release.json of the latest release>]` decides from local files; the
-`plan` job runs it on `main` and writes the answer and its reason to the summary page of the run.
+`node tools/release/plan.mjs --root . [--last-release <release.json of the latest release>] [--withdrawn <list of the
+release.json contents of all pre-releases>]` decides from local files; the `plan` job runs it on `main` and writes the answer
+and its reason to the summary page of the run.
 
 | Answer | When | What happens |
 |---|---|---|
 | `release`, `approved` | the newest record in `release/approvals.json` is the user's yes to exactly this game and Godot version | the release goes out |
 | `release`, `engine_patch` | only the last part of the Godot version is higher than in the last release (4.8 -> 4.8.1), and the game is the one the user said yes to | the release goes out by itself, and CI opens the follow-up issue |
 | `none` | the game and Godot are those of the last release; only tools, tests, workflows or documents changed | nothing; the change goes along with the next release |
-| `hold` | everything else, also a no, an incomplete yes and the very first release without its own yes | nothing until the user has said yes |
+| `hold` | everything else, also a no, an incomplete yes, the very first release without its own yes, and a game that was withdrawn (marked as pre-release) until a newer yes | nothing until the user has said yes |
 
-`game_hash` covers every file the game is made of (code, assets, texts, project, import and export settings). When `plan`
-fails, GitHub could not be asked or the latest release has no `release.json`: fix that and run the job again.
+`game_hash` covers every file the game is made of (code, assets, texts, project, import and export settings), but not
+`src/tools/` (benchmark and picture commands). Whatever it leaves out is left out of the exe too (`exclude_filter` in
+`export_presets.cfg`; a static test compares the two). When `plan` fails, GitHub could not be asked, or the latest release or a
+pre-release has no `release.json`: fix that and run the job again.
 
 ### The user's yes or no
 1. On the version to be released, measure speed and make the pictures and the video (below). The user looks at them and
@@ -82,13 +85,14 @@ fails, GitHub could not be asked or the latest release has no `release.json`: fi
    ```
    `pictures` needs all 13 pictures and the video (`sha256sum *.png video.avi`), `bench` the average frames per second on
    "madal" and the time to the start screen from `bench.json`. For a no, `"decision": "no"` with the same first six fields is
-   enough.
+   enough. A yes to a game and Godot version that was withdrawn before also needs all its withdrawn versions, for example
+   `"despite_withdrawn": ["0.1.8"]`; without them nothing is released. A yes to a higher Godot version does not need it.
 3. Ask `plan.mjs` again; it must say `release` or give the reason why not. Any later change to the game needs a new yes.
 
 ### After a small engine update (within 7 days)
 CI has opened an issue with the release, both Godot versions and the deadline. Do steps 1 and 2 above with the newest
 version. Yes: record it and close the issue. No, or under 30 frames per second on "madal", or over 15 s to the start screen:
-record the no **and** roll back (next section but one); after a no nothing is released until a new yes. When the deadline
+first record and merge the no, then roll back ("Roll back"); after a no nothing is released until a new yes. When the deadline
 passes without an answer, the issue stays open and the release stays: silence is not a yes. Later small updates still go
 out, and the check is then made with the newest one. If the issue is missing (the last step of the `release` job failed),
 make its text with `node tools/release/followup.mjs` and open it by hand.
@@ -126,13 +130,19 @@ Settings hardening: `project.godot` sets `application/config/disable_project_set
 `override.cfg` placed next to the exe (for example on a copied USB stick) is ignored.
 
 ## Roll back
-Releases are immutable files. To take a release back:
-1. On the GitHub Releases page mark the bad release as a pre-release (`gh release edit v0.1.<n> --prerelease`), so the
-   previous one is "Latest" again. Check it: `gh release view --json tagName`.
-2. If the user said no, record it in `release/approvals.json` ("The user's yes or no"), so that nothing goes out by itself.
+Releases are immutable files. To take a release back, whatever the reason:
+1. Ask the user, record the no as a decision and in `release/approvals.json` ("The user's yes or no"), and merge it **before**
+   the next step. From then on nothing goes out by itself.
+2. On the GitHub Releases page mark the bad release as a pre-release (`gh release edit v0.1.<n> --prerelease`), so the
+   previous one is "Latest" again. Check it: `gh release view --json tagName`. Never delete the release or its
+   `release.json`: a pre-release is how the rules know that this game was withdrawn.
 3. Revert the faulty merge on `main`, or fix it. A revert that gives exactly the game and Godot version of the release that
    is now "Latest" makes no new release, because players have that one already (`plan` says `none`). Anything else waits for
    the user's yes like every other change.
+
+In an emergency step 2 may come first: `plan` then holds the withdrawn game back by itself, also its next small Godot updates.
+Still record the no right after. To release the same game and Godot version again, the new yes names every withdrawn version of
+it in `despite_withdrawn`.
 
 Players keep their `save` folder; the save format is versioned (`format: 1`) and a newer game never deletes an older file.
 

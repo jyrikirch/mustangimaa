@@ -4,6 +4,8 @@ extends RefCounted
 ## unit tests can check what a hint says.
 
 const NUMBER := "res://assets/ui/numbers/%d.svg"
+const SHAPE := "res://assets/ui/shapes/%s.svg"
+const HOURS_AT := 0.345        # how far from the middle of the clock the hours stand, as a part of its width
 const INK := "#1d1d1b"
 const FULL := "#5dade2"        # the part the question is about
 const PALE := "#fff8e7"
@@ -14,11 +16,15 @@ const BIG_UNIT := {"cm": 100, "m": 100, "g": 1000, "kg": 1000, "min": 60, "h": 6
 const SMALL_NAME := {"cm": "cm", "m": "cm", "g": "g", "kg": "g", "min": "min", "h": "min"}
 
 
-## The hint of a task as rows of {picture: Texture2D or null, text: String}. Empty for tasks that are a picture already.
+## The hint of a task as rows of {picture: Texture2D or null, text: String}. Empty only for a clock, whose hint is on its
+## face (clock() with marked).
 static func hint(t: Dictionary) -> Array:
 	var o: Array = t["operands"]
+	if t["kind"] == "shape":      # "the same as": the shape once more, without words
+		var shape := {"picture": load(SHAPE % t["answer"]), "text": ""}
+		return [[shape, {"picture": null, "text": "="}, shape]]
 	if t["input_mode"] == "choice3":      # ages 3-6: the numbers once more as dots
-		return [] if t["kind"] == "shape" else [o.map(_dots)]
+		return [o.map(_dots)]
 	match str(t["kind"]):
 		"arith":
 			return _arith(int(o[0]), t["op"], int(o[1]))
@@ -98,10 +104,14 @@ static func _strip(width: float, color: String) -> Texture2D:
 		width - 4.0, HEIGHT - 4.0, color, INK])
 
 
-## The face of a clock with its two hands. marked: the way of the minute hand since the full hour is coloured (the hint).
+## The face of a clock with its two hands. marked (the hint): the way of the minute hand since the full hour is coloured, or
+## at a full hour the number the short hand points to.
 static func clock(h: int, m: int, marked: bool) -> Texture2D:
 	var body := "<circle cx=\"100\" cy=\"100\" r=\"95\" fill=\"#ffffff\" stroke=\"%s\" stroke-width=\"7\"/>" % INK
-	if marked and m > 0:
+	if marked and m == 0:
+		var at := _on_face(h * 30.0, 200.0 * HOURS_AT)
+		body += "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"17\" fill=\"%s\" fill-opacity=\"0.55\"/>" % [at.x, at.y, FULL]
+	elif marked:
 		var to := _on_face(m * 6.0, 57.0)
 		body += "<path d=\"M100 100 L100 43 A57 57 0 %d 1 %.1f %.1f Z\" fill=\"%s\" fill-opacity=\"0.55\"/>" % [int(m > 30), to.x, to.y, FULL]
 	for i in 12:

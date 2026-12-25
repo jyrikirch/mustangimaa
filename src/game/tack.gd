@@ -111,7 +111,7 @@ func _lead_hands(rider: Person, give: float) -> void:
 		var at := seat + b * Vector3(HANDS.x * out + maxf(-pull, 0.0) * 0.6 * out, HANDS.y, HANDS.z + pull + give)
 		rider.hold(side, at)
 		var hand := rider.bone("Middle1." + side).origin + b * Vector3(0, 0, 0.03)
-		var bit := head * Vector3((_meshes["BitOut"] as float) * out, BIT, 0.02)
+		var bit := head * (_meshes["Bit"][i] as Vector3)
 		var last := bit
 		for k in REIN_PARTS:
 			var f := float(k + 1) / REIN_PARTS
@@ -190,14 +190,16 @@ func _radius(deg: float, z: float) -> float:
 	return _ray(_heart(z), Vector3(sin(deg_to_rad(deg)), cos(deg_to_rad(deg)), 0))
 
 
-func _ray(o: Vector3, d: Vector3) -> float:
-	var best := 0.0
+## Distance from o in direction d to the last surface of the horse, or to the first one (from inside the head, where the ray
+## may go on into the neck).
+func _ray(o: Vector3, d: Vector3, first := false) -> float:
+	var best := INF if first else 0.0
 	for i in range(0, _faces.size(), 3):
 		if absf(_faces[i].z - o.z) > 0.8 and absf(_faces[i + 1].z - o.z) > 0.8:
 			continue
 		var hit = Geometry3D.ray_intersects_triangle(o, d, _faces[i], _faces[i + 1], _faces[i + 2])
 		if hit != null:
-			best = maxf(best, o.distance_to(hit))
+			best = minf(best, o.distance_to(hit)) if first else maxf(best, o.distance_to(hit))
 	return best
 
 
@@ -276,16 +278,19 @@ func _make_bridle(leather: Material) -> void:
 			var a := TAU * i / 20.0
 			var d := head.basis * Vector3(sin(a), 0, cos(a))
 			var o := head * Vector3(0, y, 0.0)
-			var r := _ray(o, d.normalized())
+			var r := _ray(o, d.normalized(), true)
 			ring.append(o + d.normalized() * (r + 0.018))
 			if i in [5, 15]:
 				side[[y, i]] = ring[-1]
 		_band(m, inv, ring, head.basis.y.normalized(), 0.028, leather)
+	var bits := []
 	for i in [5, 15]:
 		var bit: Vector3 = side[[0.80, i]] + head.basis.y.normalized() * (BIT - 0.80)
 		_band(m, inv, [side[[0.30, i]], side[[0.80, i]], bit], head.basis.z.normalized(), 0.022, leather)
+		bits.append(bit)
 	_meshes["Bridle"] = m
-	_meshes["BitOut"] = absf((inv * (side[[0.80, 5]] as Vector3)).x)
+	bits.sort_custom(func(a, b): return a.x > b.x)      # the left side is on +x of the skeleton, whichever way the head bone is turned
+	_meshes["Bit"] = bits.map(func(p): return inv * p)
 
 
 ## A flat strap along the points; across = its width direction.

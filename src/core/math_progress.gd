@@ -57,14 +57,68 @@ static func record(m: Dictionary, first_right: bool) -> void:
 	m["solved"] += 1
 
 
-## FR-012 AC-2: the worked solution as speech keys.
+## FR-012 AC-2: the worked solution as speech keys, in the order they are read.
 static func solution_steps(t: Dictionary) -> Array:
-	if t.get("kind") == "arith":
-		var o: Array = t["operands"]
-		var op_key: String = {"+": "op.plus", "-": "op.minus", "*": "op.times", "/": "op.divided"}[t["op"]]
-		return MathTasks.number_speech(int(o[0])) + [op_key] + MathTasks.number_speech(int(o[1])) \
-			+ ["word.equals"] + MathTasks.number_speech(int(t["answer"]))
-	return ["gate.solution_is"] + MathTasks.answer_speech(t)
+	var out := []
+	for line in solution_lines(t):
+		out.append_array(line)
+	return out
+
+
+## The worked solution step by step: one Array of speech keys for each line. Small children count the things in the picture;
+## the others get the calculation and then the answer with its unit.
+static func solution_lines(t: Dictionary) -> Array:
+	var o: Array = t["operands"]
+	var out := []
+	var unit := []
+	match str(t["kind"]):
+		"count", "compare":
+			out = o.map(func(n): return range(1, int(n) + 1).map(func(i): return "num.%d" % i))
+		"arith":
+			return [_sum([o[0], t["op"], o[1]], t["answer"])]
+		"money":
+			var euros := int(o[0]) / 100
+			out = [_say(euros) + ["word.euro" if euros == 1 else "word.euros", "word.is"] + _say(o[0]) + ["word.cents"],
+				_sum([o[0], "-", o[1]], t["answer"])]
+		"fraction":
+			out = [_sum([o[1], "/", o[0]], t["answer"])]
+		"percent":
+			var part := int(o[1]) * int(o[0]) / 100
+			out = [_sum([o[1], "*", o[0], "/", 100], part)]
+			if t["op"] != "percent_of":
+				out.append(_sum([o[1], "-" if t["op"] == "discount" else "+", part], t["answer"]))
+				unit = ["word.euros"]
+		"units":
+			var to_big: bool = int(o[0]) > int(t["answer"])
+			out = [_sum([o[0], "/", int(o[0]) / int(t["answer"])] if to_big else [o[0], "*", int(t["answer"]) / int(o[0])], t["answer"])]
+			unit = ["unit.%s" % o[2]]
+		"profit":
+			out = [_sum([o[0], "-", o[1], "-", o[2]], t["answer"])]
+			unit = ["word.euros"]
+		"budget":      # as many times the price as fits, and what is left over
+			var spent := int(t["answer"]) * int(o[1])
+			out = [_sum([t["answer"], "*", o[1]], spent), _sum([o[0], "-", spent], int(o[0]) - spent)]
+		"equation":
+			out = [["word.x", "word.equals"] + _sum([o[1], "-" if t["op"] == "x+a=b" else "/", o[0]], t["answer"])]
+	return out + [["gate.solution_is"] + MathTasks.answer_speech(t) + unit]
+
+
+const OP_KEY := {"+": "op.plus", "-": "op.minus", "*": "op.times", "/": "op.divided"}
+
+
+## A calculation as speech keys: numbers and signs in turn, then "võrdub" and the result.
+static func _sum(parts: Array, result) -> Array:
+	var out := []
+	for p in parts:
+		if p is String:
+			out.append(OP_KEY[p])
+		else:
+			out.append_array(_say(p))
+	return out + ["word.equals"] + _say(result)
+
+
+static func _say(n) -> Array:
+	return MathTasks.number_speech(int(n))
 
 
 ## Typed answer -> value comparable with the task answer, or null when it is not an answer at all.

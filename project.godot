@@ -88,6 +88,11 @@ menu={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":4194306), Object(InputEventJoypadButton,"button_index":3)]
 }
+; FR-018 AC-3: skips a first explanation (E as in "Edasi", gamepad X); ui.gd names both in the box.
+skip={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"keycode":69), Object(InputEventJoypadButton,"button_index":2)]
+}
 pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"keycode":4194305), Object(InputEventJoypadButton,"button_index":6)]

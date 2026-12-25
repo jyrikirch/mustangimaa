@@ -303,11 +303,13 @@ func names_read_aloud(form_choice = null) -> bool:
 
 ## Reads a control's name (FR-019 AC-2). Unlike speak(), no text is shown: the name is already on the screen.
 ## A first explanation is heard only once in the game, so a name waits until it is over or skipped.
-func speak_name(key: String) -> void:
-	if not Texts.has_key(key):
+## name: a text key, or several that make up the name ("veerand" + "neli").
+func speak_name(name) -> void:
+	var keys: Array = (name if name is Array else [name]).filter(Texts.has_key)
+	if keys.is_empty():
 		return
 	var explaining := _voice.filter(func(v): return v["explain"])
-	_voice_play([key])
+	_voice_play(keys)
 	_voice = explaining + _voice
 
 
@@ -400,6 +402,16 @@ func begin_new_profile() -> bool:
 	return true
 
 
+## The way back from the new-player form to the start screen; there is none before the first player.
+func can_cancel_new_profile() -> bool:
+	return _screen == "profile_create" and not (_profiles.is_empty() and _unreadable.is_empty())
+
+
+func cancel_new_profile() -> void:
+	if can_cancel_new_profile():
+		_screen = "start"
+
+
 func validate_profile_name(name) -> Dictionary:
 	var r := _check_name(name)
 	if r["ok"]:
@@ -482,6 +494,7 @@ func _open_profile(id: String) -> void:
 	_signal_timers = {}
 	_since_save = 0.0
 	_screen = "farm"
+	_read(naming_speech())
 
 
 func _close_profile() -> void:
@@ -609,6 +622,12 @@ func horses_needing_name() -> Array:
 	return _cur["horses"].filter(func(h): return h["name"] == "").map(func(h): return h["id"])
 
 
+## The question for the next horse without a name, as texts to read aloud (FR-019 AC-1); empty when all have one.
+func naming_speech() -> Array:
+	var need := horses_needing_name()
+	return [] if need.is_empty() else ["horse.name_title", "horse." + str(_horse(need[0])["type"]), "name.hint", "horse.coat_title"]
+
+
 func _horse(id: String) -> Dictionary:
 	if _cur.is_empty():
 		return {}
@@ -635,6 +654,7 @@ func name_horse(id: String, name) -> Dictionary:
 	if r["ok"]:
 		h["name"] = str(name).strip_edges()
 		_mark_dirty()
+		_read(naming_speech())
 	return r
 
 
@@ -722,7 +742,8 @@ func begin_care(action) -> bool:
 	if not Catalog.CARE_ACTIONS.has(action) or not _in_stall_with_horse():
 		return false
 	_care = {"action": action, "count": 0}
-	_explain("care")
+	if not _explain("care"):
+		_read(["care.stroke"])
 	return true
 
 
@@ -852,6 +873,7 @@ func answer_typed(text) -> Dictionary:
 		return _result(false, false, "")
 	var v = Mathprog.parse_typed(text, _gate["task"])
 	if v == null:
+		_read(["gate.type_number"])
 		return _result(false, true, "gate.type_number")
 	return _answer(v == _gate["task"]["answer"])
 
@@ -878,7 +900,7 @@ func _answer(correct: bool) -> Dictionary:
 	_gate["attempts"] += 1
 	if _gate["attempts"] >= 3:
 		var steps := Mathprog.solution_steps(task)
-		_read(steps)
+		_read(["gate.solution"] + steps)
 		var r2 := _result(false, true, "gate.solution")
 		r2["show_solution"] = true
 		r2["solution_steps"] = steps
@@ -927,7 +949,10 @@ func mount() -> Dictionary:
 	_last_result = {}      # a result belongs to its own ride: another course starts with its own menu (FR-016)
 	_ride = Riding.new(_cur["age_group"])
 	_screen = "ride"
-	_explain("helmet")
+	var explained := _explain("helmet")
+	for id in Catalog.COURSES:
+		if Catalog.COURSES[id]["location"] == _cur["location"] and not course_unlocked(id):
+			_read(["course.locked"], not explained)
 	return r
 
 
@@ -1018,17 +1043,21 @@ func _finish_ride() -> void:
 			_cur["meadow_unlocked"] = true
 			_emit({"type": "course_unlocked", "course": "meadow", "key": "course.meadow_unlocked"})
 			_voice_play(["course.meadow_unlocked"], false)      # after the praise, not over it
-			_emit({"type": "say", "key": "course.meadow_unlocked"})
+			_emit({"type": "say", "key": "course.meadow_unlocked", "on_screen": true})      # shown for the event above
 	_read(result_speech(), false)
 	_mark_dirty()
 
 
-## The last result as texts to read aloud (FR-015 AC-1): time in whole seconds, faults, the stars that were won.
+## The last result as texts to read aloud (FR-015 AC-1): the time as it is shown ("9,7": "üheksa sekundit seitse", because
+## there is no voice line for "koma"), faults, the stars that were won.
 func result_speech() -> Array:
 	if _last_result.is_empty():
 		return []
-	var out: Array = ["result.title", "ride.time"] + MathTasks.number_speech(int(_last_result["time"])) \
-		+ ["ride.seconds", "ride.faults"] + MathTasks.number_speech(int(_last_result["faults"]))
+	var tenths := roundi(float(_last_result["time"]) * 10.0)
+	var out: Array = ["result.title", "ride.time"] + MathTasks.number_speech(tenths / 10) + ["ride.seconds"]
+	if tenths % 10 > 0:
+		out += MathTasks.number_speech(tenths % 10)
+	out += ["ride.faults"] + MathTasks.number_speech(int(_last_result["faults"]))
 	for s in _last_result["stars"]:
 		if _last_result["stars"][s]:
 			out.append("result.star." + s)
@@ -1094,6 +1123,8 @@ func pause() -> bool:
 	if _cur_id == "" or not GAME_SCREENS.has(_screen):
 		return false
 	_pause_back = _screen
+	for way in ["left", "right"]:      # a key let go in the menu is not heard of, and the horse would turn on for ever
+		_ride.input(way, false)
 	_screen = "pause"
 	return true
 

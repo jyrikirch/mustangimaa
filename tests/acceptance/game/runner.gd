@@ -30,13 +30,7 @@ func _run() -> void:
 		if arg.begins_with("--filter="):
 			filter = arg.substr(9)
 	_install_error_logger()
-	var tmp_abs := ProjectSettings.globalize_path(TMP_ROOT)
-	_remove_tree(tmp_abs)
-	DirAccess.make_dir_recursive_absolute(tmp_abs)
-	var gd := FileAccess.open(tmp_abs + "/.gdignore", FileAccess.WRITE)
-	if gd != null:
-		gd.store_string("")
-		gd.close()
+	var tmp_abs := _own_folder()
 
 	var core_present := FileAccess.file_exists(CORE_PATH) or ResourceLoader.exists(CORE_PATH)
 	var total := 0
@@ -99,7 +93,7 @@ func _run() -> void:
 				failed += 1
 				var joined := "; ".join(PackedStringArray(problems.map(func(p): return str(p))))
 				failures.append(name + " -- " + joined)
-				print("FAIL  ", name, " -- ", joined)
+				print("FAIL  ", name, " -- ", joined, "  (", ms, " ms)")
 		suite.teardown_suite()
 
 	if scene_suite != null:
@@ -108,6 +102,24 @@ func _run() -> void:
 	print("==== Acceptance summary: %d tests, %d passed, %d failed ====" % [total, passed, failed])
 	_remove_tree(tmp_abs)
 	quit(0 if failed == 0 and total > 0 else 1)
+
+
+## Every run has its own scratch folder, run-<start time>-<process>. Two runs in the same project folder used to delete each
+## other's saves, which made a few tests fail now and then. What runs of over 2 hours ago left behind is removed.
+func _own_folder() -> String:
+	var root := ProjectSettings.globalize_path(TMP_ROOT)
+	DirAccess.make_dir_recursive_absolute(root)
+	if not FileAccess.file_exists(root + "/.gdignore"):
+		var gd := FileAccess.open(root + "/.gdignore", FileAccess.WRITE)
+		if gd != null:
+			gd.close()
+	var now := int(Time.get_unix_time_from_system())
+	for old in DirAccess.get_directories_at(root):
+		if not old.begins_with("run-") or now - int(old.get_slice("-", 1)) > 7200:
+			_remove_tree(root + "/" + old)
+	var own := "%s/run-%d-%d" % [root, now, OS.get_process_id()]
+	DirAccess.make_dir_recursive_absolute(own)
+	return own
 
 
 func _install_error_logger() -> void:

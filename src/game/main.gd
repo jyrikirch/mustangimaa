@@ -5,11 +5,11 @@ extends Node
 const Core = preload("res://src/core/core.gd")
 const World = preload("res://src/game/world.gd")
 const Ui = preload("res://src/game/ui.gd")
+const PlaceSounds = preload("res://src/game/place_sounds.gd")
 const VOICE := "res://assets/voice/%s.%s"
 const VOICE_EXTS := ["ogg", "wav", "mp3"]   # tools/voice/make_voice.py writes .ogg (or .wav when VLC is missing)
-const AUDIO := "res://assets/audio/%s.ogg"
 const RIDE_KEYS := {"move_up": "up", "move_down": "down", "move_left": "left", "move_right": "right", "jump": "jump"}
-const HOOF_PITCH := {"halt": 0.0, "walk": 0.8, "trot": 1.1, "canter": 1.4}
+const STICK_PUSHED := 0.3      # of the way from the dead zone to the edge; let go only inside the dead zone
 
 ## Screens over a stopped game: the 3D world stands still behind them.
 const STOPPED := ["pause", "parent_gate", "settings", "confirm_delete", "reminder"]
@@ -21,12 +21,10 @@ var core
 var world: Node3D
 var ui: CanvasLayer
 var _voice: AudioStreamPlayer
-var _music: AudioStreamPlayer
-var _ambience: AudioStreamPlayer
-var _hooves: AudioStreamPlayer
 var _horse: AudioStreamPlayer
+var _sounds: PlaceSounds
 var _spoken := ""
-var _music_for := ""
+var _stick := {}               # actions the gamepad stick is pushed to on a ride
 var _stroke_motion := 0.0
 var _applied := {}
 
@@ -46,10 +44,9 @@ func _ready() -> void:
 	add_child(ui)
 	ui.setup(core)
 	_voice = _player("Voice")
-	_music = _player("Music")
-	_ambience = _player("SFX")
-	_hooves = _player("SFX")
 	_horse = _player("SFX")
+	_sounds = PlaceSounds.new()
+	add_child(_sounds)
 
 
 func _player(bus: String) -> AudioStreamPlayer:
@@ -66,11 +63,15 @@ func _process(delta: float) -> void:
 		return
 	for e in core.drain_events():
 		_on_event(e)
+	if core.screen() != "ride":
+		_stick.clear()
 	_farm_walk(delta)
-	world.show_state(core, 0.0 if STOPPED.has(core.screen()) else delta)
+	var stopped := STOPPED.has(core.screen())
+	world.show_state(core, 0.0 if stopped else delta)
 	ui.refresh(delta)
 	_play_voice()
-	_play_place_sounds()
+	var place: String = core.location() if core.location() != "" else "start"
+	_sounds.update("ride" if core.rider_state()["mounted"] else place, {} if stopped else world.hooves(), delta)
 	_apply_machine_settings()
 
 
@@ -96,19 +97,20 @@ func _on_event(e: Dictionary) -> void:
 		"say", "refusal", "course_unlocked":
 			if not e.get("on_screen", false):
 				ui.toast(e["key"])
+			if e["type"] == "refusal":      # FR-020 AC-3: a horse that refuses is nervous
+				_horse_sound("neigh")
 		"praise":
 			ui.praise(e["key"])
 		"horse_reaction":
 			_horse_sound("neigh" if e["kind"] == "happy" else "snort")
-		"horse_signal":
+		"horse_signal":      # heard, and seen on the horse and on the blinking picture of the bar (FR-006 AC-5)
 			_horse_sound("snort")
-			ui.toast("bar." + e["need"])
 		"reminder":
 			ui.toast_text(e["text"])
 
 
 func _horse_sound(name: String) -> void:
-	_horse.stream = load(AUDIO % name)
+	_horse.stream = load(PlaceSounds.AUDIO % name)
 	_horse.play()
 
 
@@ -140,33 +142,6 @@ func _voice_stream(key: String) -> AudioStream:
 func _voice_length(key: String) -> float:
 	var stream := _voice_stream(key)
 	return 0.0 if stream == null else stream.get_length()
-
-
-func _play_place_sounds() -> void:
-	var s: String = core.screen()
-	var place: String = core.location() if core.location() != "" else "start"
-	var want := "ride" if s == "ride" else place
-	if want != _music_for:
-		_music_for = want
-		_loop(_music, "music_ride" if want == "ride" else "music_farm")
-		_loop(_ambience, "amb_stall" if want == "stall" else "amb_birds")
-	var rs: Dictionary = core.ride_state()
-	var gait: String = rs["gait"] if core.rider_state()["mounted"] else "halt"
-	if gait == "halt":
-		_hooves.stop()
-		return
-	var name: String = "hoof_" + world.surface(core)
-	if _hooves.stream == null or not _hooves.playing or _hooves.get_meta("name", "") != name:
-		_hooves.set_meta("name", name)
-		_loop(_hooves, name)
-	_hooves.pitch_scale = HOOF_PITCH[gait]
-
-
-func _loop(p: AudioStreamPlayer, name: String) -> void:
-	var stream: AudioStreamOggVorbis = load(AUDIO % name)
-	stream.loop = true
-	p.stream = stream
-	p.play()
 
 
 func _apply_machine_settings() -> void:
@@ -201,7 +176,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if core.screen() == "ride":
 		for action in RIDE_KEYS:
-			if event.is_action_pressed(action):
+			if event is InputEventJoypadMotion:
+				_push_stick(event, action)
+			elif event.is_action_pressed(action):
 				core.ride_input(RIDE_KEYS[action], true)
 			elif event.is_action_released(action):
 				core.ride_input(RIDE_KEYS[action], false)
@@ -211,6 +188,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if core.screen() == "farm":
 		_farm_menu_input(event)
+
+
+## FR-013 AC-2: a stick sends many events on its way out and back; one push is one press.
+func _push_stick(event: InputEventJoypadMotion, action: String) -> void:
+	if not event.is_action(action):
+		return
+	var was: bool = _stick.get(action, false)
+	var pushed := event.get_action_strength(action) > (0.0 if was else STICK_PUSHED)
+	if pushed != was:
+		_stick[action] = pushed
+		core.ride_input(RIDE_KEYS[action], pushed)
 
 
 ## The farm has two modes: walking (no menu focus) and the menu. Tab or gamepad Y ("menu") switches between them;

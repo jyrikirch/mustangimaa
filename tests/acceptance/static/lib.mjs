@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
-const SKIP_DIRS = new Set(['.git', '.godot', 'node_modules', '.acceptance-tmp', '.factory', 'build', 'export']);
+// Scratch folders of other suites are left out too: they come and go while this one runs.
+const SKIP_DIRS = new Set(['.git', '.godot', 'node_modules', '.acceptance-tmp', '.unit-tmp', '.factory', 'build', 'export']);
 
 export const abs = (rel) => join(ROOT, rel);
 export const exists = (rel) => existsSync(abs(rel));

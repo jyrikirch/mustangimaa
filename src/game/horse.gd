@@ -192,10 +192,15 @@ func _wanted() -> String:
 	if (lying or _lie_phase > 0.0) and speed < 0.1:      # led by hand it walks, and lies down where it stops
 		return "LieDown"
 	_lie_phase = 0.0
-	if speed > 0.15 and GAIT_CLIP.has(gait):
+	if walks():
 		_action = ""
 		return GAIT_CLIP[gait]
 	return _action if _action != "" else _idle()
+
+
+## Whether its legs move over the ground (in a jump they do not touch it).
+func walks() -> bool:
+	return speed > 0.15 and GAIT_CLIP.has(gait) and jump_phase < 0.0
 
 
 ## Turns the head to what the horse wants, lowers it in contentment and tosses it for joy.

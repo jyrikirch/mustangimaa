@@ -1,6 +1,8 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 3 · Sign-off decision ID: 88AE461A-E772-4D57-ACD5-65F56C8E90C7
+Status: SIGNED_OFF · Version: 4 · Sign-off decision ID: B284E468-307D-4347-B3D0-3AB83BFC29D9
 Web interface: no
+
+Muudatus nõuete versioonis 4: FR-020 AC-3 ütleb nüüd, millal hobune on närviline: siis, kui ta keeldub tõkke ees (otsus B0A096A6). Muu ei muutu.
 
 Muudatus nõuete versioonis 3: mängumootori väikesed uuendused avaldatakse automaatselt ja kasutaja kontrollib välimust ja kiirust pärast (otsus FAAFEA1A); parandatakse lamava hobuse tagajalad, blondid juuksed ja ratsaniku asend hüppes (otsus 70E6C204). Uued on FR-030 AC-8, FR-031 AC-6 ja FR-031 AC-7; täpsustatud on NFR-001, NFR-008 ja NFR-015. Muu ei muutu.
 
@@ -218,7 +220,7 @@ Priority: must · Persona: Väike laps, Koolilaps · Area: Helid ja ettelugemine
 Mängus on päris salvestatud helid ja akustiline taustamuusika.
 - AC-1: **Given** hobune liigub **When** pind on muru, liiv või puit **Then** kõlab sellele pinnale vastav kapjade heli ja heli kiirus vastab sammule, traavile või galopile.
 - AC-2: **Given** mängija on tallis, talus või väljakul **When** koht vahetub **Then** taustamuusika ja keskkonnahelid (tallihelid, linnulaul) vahetuvad sujuvalt selle koha omaks.
-- AC-3: **Given** hobune on valitud **When** ta on rahulolev, närviline või annab märku **Then** kõlab hirnumine või turtsumine.
+- AC-3: **Given** hobune on valitud **When** ta on rahulolev, närviline (hobune on närviline siis, kui ta keeldub tõkke ees, vt FR-014 AC-3) või annab märku **Then** kõlab hirnumine või turtsumine.
 - AC-4: **Given** seaded **When** lapsevanem muudab muusika, helide või hääle valjust (0–100) **Then** muutus kehtib kohe ja salvestub.
 
 ### FR-021 Automaatne salvestamine

@@ -33,7 +33,7 @@ const UI_METHODS := ["menu_panel"]
 ## The two commands of NFR-008 and NFR-015; the runner starts them at once, so they run beside the other tests.
 const TOOLS := {"bench": {"scene": "res://src/tools/bench.tscn", "file": "bench.json", "args": ["--seconds=1"]},
 	"pictures": {"scene": "res://src/tools/pictures.tscn", "file": "plan.json", "args": ["--plan"]}}
-const TOOL_SECONDS := 90
+const TOOL_SECONDS := 300      # only a guard against a command that hangs; a busy PC may need more than a minute
 
 static var _shared := {}
 static var _shared_tools := {}
@@ -51,6 +51,8 @@ func tree() -> SceneTree:
 ## Frees the shared game; the runner calls it once after the last suite.
 static func close_game() -> void:
 	if _shared.has("main") and is_instance_valid(_shared["main"]):
+		if _shared["main"].core != null:
+			_shared["main"].core.request_quit()      # lets go of the log file, so the scratch folder can be removed
 		_shared["main"].get_parent().remove_child(_shared["main"])
 		_shared["main"].free()
 	_shared.clear()

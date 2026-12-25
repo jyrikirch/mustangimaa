@@ -20,6 +20,7 @@ const STABLE := Vector2(-18, -1.7)
 const STABLE_SIZE := 1.15        # so high that the big horse's head is seen under the eaves
 const STABLE_FLOOR := 0.247      # the barn model's floor is this high; it is sunk so hooves stand on it
 const STALLS := [Vector2(-19.41, -0.35), Vector2(-16.59, -0.35)]
+const WOODEN := Rect2(-21.0, -5.0, 6.0, 6.4)      # the floor of the two stalls
 const WELL := Vector2(-12.7, 1.9)
 ## Other buildings: model -> [place, turn in degrees, scale].
 const BUILDINGS := {"BigBarn": [Vector2(1.0, -18.0), 0.0, 1.25], "Silo": [Vector2(-6.4, -23.0), 0.0, 1.0],
@@ -52,6 +53,13 @@ static func place_at(p: Vector2) -> String:
 		if ZONES[place].has_point(p):
 			return place
 	return ""
+
+
+## FR-020 AC-1: what a hoof at p steps on.
+static func surface_at(p: Vector2) -> String:
+	if WOODEN.has_point(p):
+		return "wood"
+	return "sand" if ZONES["arena"].has_point(p) else "grass"
 
 
 static func course_at(place: String) -> String:

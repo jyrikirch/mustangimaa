@@ -4,6 +4,8 @@ extends RefCounted
 
 const H = preload("res://tests/unit/scene_helpers.gd")
 const MathTasks = preload("res://src/core/math_tasks.gd")
+const Mathprog = preload("res://src/core/math_progress.gd")
+const Gate = preload("res://src/game/ui_gate.gd")
 const Pictures = preload("res://src/game/ui_task_pictures.gd")
 const Ui = preload("res://src/game/ui.gd")
 const World = preload("res://src/game/world.gd")
@@ -27,8 +29,11 @@ func test_every_hint_has_a_picture_and_shows_the_numbers_of_the_task(t) -> void:
 			for i in 60:
 				var task := MathTasks.generate(age, stage, rng)
 				var rows := Pictures.hint(task)
-				if task["kind"] in ["shape", "clock"]:
-					t.check(rows.is_empty(), "%s %d is a picture itself" % [age, stage])
+				if task["kind"] == "clock":      # its hint is on the face, at every quarter and at the full hour
+					var o_: Array = task["operands"]
+					if Pictures.clock(o_[0], o_[1], true).get_image().get_data() == Pictures.clock(o_[0], o_[1], false).get_image().get_data():
+						t.check(false, "%s: the clock looks the same with and without the hint" % [o_])
+						break
 					continue
 				var many: int = rows.reduce(func(n, r): return n + r.filter(func(p): return p["picture"] != null).size(), 0)
 				if many == 0 or rows.any(func(r): return r.size() > 40):
@@ -42,6 +47,36 @@ func test_every_hint_has_a_picture_and_shows_the_numbers_of_the_task(t) -> void:
 				if shown != want:
 					t.check(false, "%s %d: %s %s %s is shown as %s dots" % [age, stage, o[0], task["op"], o[1], shown])
 					break
+
+
+## FR-009 AC-1: a number that is read in parts is written as one.
+func test_a_large_number_is_written_as_one(t) -> void:
+	var c = H.core_with_profile("line", "10-12")
+	for n in [0, 7, 60, 1000, 1001, 1500, 2000, 8000, 9250]:
+		var line := Gate._line(c, ["task.units.how_many"] + MathTasks.number_speech(n) + ["unit.g"])
+		t.check(line == "Mitu %d grammi" % n, "%d is written as \"%s\"" % [n, line])
+
+
+## FR-012 AC-2: the last step tells the answer, and every calculation on the way is right.
+func test_every_step_of_a_solution_is_right(t) -> void:
+	var c = H.core_with_profile("steps", "13+")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	for age in MathTasks.STAGES:
+		for stage in range(1, MathTasks.stage_count(age) + 1):
+			for i in 60:
+				var task := MathTasks.generate(age, stage, rng)
+				var lines := Mathprog.solution_lines(task).map(func(l): return Gate._line(c, l))
+				for l: String in lines:
+					if not l.contains("="):
+						continue
+					var sides := l.trim_prefix("x = ").split(" = ")
+					var sum := Expression.new()
+					sum.parse(sides[0].replace("×", "*").replace(":", "/").replace("−", "-"))
+					if sum.execute() != int(sides[1]):
+						t.check(false, "%s %d: %s" % [age, stage, l])
+				if not (task["answer"] is Dictionary or task["answer"] is String) and not lines[-1].contains(str(task["answer"])):
+					t.check(false, "%s %d: the answer %s is not in %s" % [age, stage, task["answer"], lines])
 
 
 func test_a_percent_hint_cuts_the_whole_into_equal_parts(t) -> void:

@@ -76,3 +76,23 @@ NFR-008, NFR-015.
 
 ### Sign-off (2026-12-24)
 - The human signed off version 3: "Kinnitan, tee lõpuni (Recommended)" (88AE461A). No default was objected to.
+
+## Round 4 (2026-12-25), requirements-analyst: when a horse is nervous (requirements version 4)
+
+Input: FR-020 AC-3 named a nervous horse without saying when a horse is nervous. The orchestrator asked the human, who
+answered "jah, mõlemad soovitatud" (B0A096A6): a horse is nervous when it refuses in front of an obstacle, and then it
+snorts or neighs. The v3 sign-off is archived in `signoffs/v3.json`.
+
+### Interpretation
+- FR-020 AC-3 points to the refusal already defined in FR-014 AC-3, so a test can trigger it and check the sound
+  (E155D549). No time limit or other condition was added.
+
+### Questions asked
+None by the analyst.
+
+### Result
+REQUIREMENTS.md v4 written. Changed: FR-020 AC-3 only.
+
+### Sign-off (2026-12-25)
+- The human signed off version 4 with the same answer, "jah, mõlemad soovitatud" (B284E468). The question had said that
+  only this sentence changes and that the answer counts as the confirmation of the new version.

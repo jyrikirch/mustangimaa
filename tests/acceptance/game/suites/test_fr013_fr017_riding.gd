@@ -69,7 +69,7 @@ func t_fr013_ac1():
 
 
 func t_fr013_ac2():
-	for age in ["7-9", "13+"]:
+	for age in OLDER:
 		var core = ride_game(age)
 		pass_gate(core, "arena")
 		expect(bool(core.mount()["ok"]), "mount")

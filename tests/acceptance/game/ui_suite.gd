@@ -244,3 +244,107 @@ func hush() -> void:
 		if core.speaking().is_empty():
 			return
 		await step(0.2)
+
+
+## Everything heard in order, also a line that comes back later; ends after `quiet` seconds of silence.
+func listen(seconds: float, quiet := 1.0) -> Array:
+	var out := []
+	var last := ""
+	var still := 0.0
+	for i in ceili(seconds / 0.05):
+		var now: String = core.speaking()[0] if not core.speaking().is_empty() else ""
+		if now != "" and now != last:
+			out.append(now)
+		still = 0.0 if now != "" else still + 0.05
+		last = now
+		if still >= quiet:
+			break
+		await step(0.05)
+	return out
+
+
+# ---------------------------------------------------------------- the gate and the ride
+
+const PRAISE := ["praise.1", "praise.2", "praise.3", "praise.4", "praise.5", "praise.6", "praise.7", "praise.8"]
+
+
+func _at_gate(what: String) -> Dictionary:
+	if core.location() != "paddock" and not await with_horse_at("paddock"):
+		return {}
+	core.lead_horse_to("arena")
+	await steps(0.1, 0.05)
+	return core.current_task() if expect_eq(core.screen(), "gate", what) else {}
+
+
+## What stands on an answer button without a picture.
+func answer_text(v) -> String:
+	return "%d:%02d" % [v["h"], v["m"]] if v is Dictionary else str(v)
+
+
+func _answer_button(task: Dictionary, index: int) -> Control:
+	var b := []
+	if index < task["choice_pictures"].size():
+		b = buttons().filter(func(x): return shows_picture(x, task["choice_pictures"][index]))
+	else:
+		b = buttons_named(answer_text(task["choices"][index]))
+	return b[0] if expect(not b.is_empty(), "the answer %s has no button" % [task["choices"][index]]) else null
+
+
+func _is_red(c: Color) -> bool:
+	return c.a > 0.3 and c.r > 0.45 and c.g < 0.55 * c.r and c.b < 0.55 * c.r
+
+
+## Texts and buttons drawn in red (pictures of apples may be red).
+func _red() -> Array:
+	return texts_shown().filter(func(t):
+		var c: Control = t["control"]
+		var box: StyleBox = c.get_theme_stylebox("normal")
+		return _is_red(c.get_theme_color("font_color") * c.modulate) or box is StyleBoxFlat and (_is_red(box.bg_color * c.modulate) or _is_red(box.border_color) and box.border_width_left > 0))
+
+
+func not_red(what: String) -> void:
+	var red := _red()
+	expect(red.is_empty(), "%s: this is red: %s" % [what, red.map(func(t): return t["text"])])
+
+
+## Pictures that belong to the task: not a button's.
+func _task_pictures() -> Array:
+	return pictures().filter(func(c): return not (c is BaseButton) and not (c.get_parent() is BaseButton) and c.size.x >= 40.0 and c.size.y >= 40.0)
+
+
+## The picture that belongs to a skip button: in the smallest box around both.
+func _picture_with(b: Control) -> bool:
+	var p := b.get_parent()
+	while p is Control:
+		if p == ui.menu_panel() or p.get_global_rect().size.x >= SCREEN.x * 0.95 and p.get_global_rect().size.y >= SCREEN.y * 0.95:
+			return false
+		for c in p.find_children("*", "Control", true, false):
+			if shown(c) and c != b and own_picture(c) != null and c.size.x >= 64.0 and c.size.y >= 64.0:
+				return true
+		p = p.get_parent()
+	return false
+
+
+## Rides the started Ponirada or Niidurada to its end with the screen running; the first `early` obstacles are jumped
+## too early, which is one fault each.
+func _finish(early: int, watch := Callable()) -> bool:
+	var jumped := -1
+	var w: float = core.jump_window(core.profile()["age_group"])
+	for i in 6000:
+		var st: Dictionary = core.ride_state()
+		if not st["on_course"]:
+			await step(0.02)
+			return true
+		steer(st)
+		var at: int = st["obstacles_cleared"]
+		if jumped != at and float(st["takeoff_in"]) <= (w * 1.4 if at < early else 0.0):
+			core.ride_input("jump")
+			jumped = at
+			if watch.is_valid():
+				await watch.call(at)
+		if i % 25 == 0:
+			await step(0.04)
+		else:
+			tick(0.04)
+	fail("the ride did not end")
+	return false

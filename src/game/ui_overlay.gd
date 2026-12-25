@@ -9,6 +9,7 @@ const CHEER_SECONDS := 1.8
 const STARS := 7
 const PICTURE := {"care": "care/brush", "gate": "explain/gate", "riding": "explain/riding", "helmet": "helmet"}
 const BOX_WIDTH := 390.0
+const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y"}
 
 var _ui
 var _toast := Label.new()
@@ -99,6 +100,22 @@ func _move_stars(delta: float) -> void:
 
 # ---------------------------------------------------------------- first explanations
 
+## Whether an explanation is shown that can be skipped.
+func explaining() -> bool:
+	return _box != null
+
+
+## For example "E / X".
+static func _skip_keys() -> String:
+	var names := []
+	for e in InputMap.action_get_events("skip"):
+		if e is InputEventKey:
+			names.append(OS.get_keycode_string(e.keycode))
+		elif e is InputEventJoypadButton:
+			names.append(PAD_NAMES.get(e.button_index, ""))
+	return " / ".join(names)
+
+
 func _show_explanation() -> void:
 	var now: Array = _ui.core.speaking()
 	var key: String = now[0] if not now.is_empty() and now[0].begins_with("explain.") else ""
@@ -128,6 +145,9 @@ func _show_explanation() -> void:
 	skip.focus_mode = Control.FOCUS_ALL if _ui.core.screen() == "gate" else Control.FOCUS_NONE
 	skip.pressed.connect(func(): _ui.core.skip_explanation())
 	all.add_child(skip)
+	var keys: Label = _ui.plain(_skip_keys(), all)      # the key and the gamepad button that do the same, on every screen
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keys.add_theme_font_size_override("font_size", 28)
 	add_child(_box)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN

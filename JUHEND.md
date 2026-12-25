@@ -51,6 +51,7 @@ Hoiatust näidatakse tavaliselt ainult esimesel korral.
   Enter või tühik vajutab nuppu. Tagasi kõndima: WASD, mängupuldi B-nupp või uuesti Y. Hiirega saab nuppe alati
   klõpsata.
 - **Ratsutamine:** nooleklahvid või juhtkang juhivad hobust, tühik või mängupuldi A-nupp on hüpe.
+- **Esimese korra selgitused:** nupp „Edasi“, E-klahv või mängupuldi X-nupp jätab selgituse vahele.
 - **Paus:** Esc või mängupuldi menüünupp.
 
 ## Lapsevanema värav ja seaded

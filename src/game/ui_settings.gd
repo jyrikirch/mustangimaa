@@ -10,7 +10,7 @@ static func build(ui, core) -> void:
 	if core.profile().is_empty():
 		ui.label("settings.no_profile")
 	else:
-		ui.plain(core.text("settings.profile") + ": " + core.profile()["name"])
+		ui.plain(ui.in_letters(core.text("settings.profile") + ": " + core.profile()["name"]))
 		_pick(ui, core, "settings.age_group", "age_group", Catalog.AGE_GROUPS, "age.", s)
 		_pick(ui, core, "settings.letter_case", "letter_case", Catalog.LETTER_CASES, "case.", s)
 		_toggle(ui, core, "settings.read_aloud", "read_aloud", s)
@@ -21,7 +21,7 @@ static func build(ui, core) -> void:
 			var b: Button = ui.button("", func(): _change(ui, core, "reminder_minutes", mm), "", r)
 			b.text = core.text("settings.off") if m == 0 else "%d %s" % [m, core.text("settings.minutes")]
 			b.set_meta("fid", "reminder|%d" % m)
-			ui.voice(b, "settings.off" if m == 0 else "num.%d" % m)
+			ui.voice(b, "settings.off" if m == 0 else ["num.%d" % m, "settings.minutes"])
 			ui.select(b, int(s["reminder_minutes"]) == m)
 	for key in ["volume_music", "volume_sfx", "volume_voice"]:
 		ui.label("settings." + key)
@@ -67,9 +67,9 @@ static func _overview(ui, core) -> void:
 	for p in core.math_overview():
 		var hours := int(p["total_play_time"]) / 3600
 		var minutes := (int(p["total_play_time"]) % 3600) / 60
-		ui.plain("%s · %s: %s · %s: %s · %s: %d · %s: %s %% · %s: %d h %02d min" % [p["name"],
+		ui.plain(ui.in_letters("%s · %s: %s · %s: %s · %s: %d · %s: %s %% · %s: %d h %02d min" % [p["name"],
 			core.text("overview.age"), core.text("age." + p["age_group"]), core.text("overview.stage"),
 			core.text(p["stage_name_key"]), core.text("overview.solved"), p["solved"], core.text("overview.recent20"),
-			str(p["recent20_percent"]).replace(".", ","), core.text("overview.play_time"), hours, minutes])
+			str(p["recent20_percent"]).replace(".", ","), core.text("overview.play_time"), hours, minutes]))
 		var id: String = p["profile_id"]
 		ui.button("settings.delete", func(): core.request_delete_profile(id))

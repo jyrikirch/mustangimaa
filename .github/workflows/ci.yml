@@ -91,8 +91,8 @@ jobs:
   # Windows exe built by the release job below (see ADR-003). trivy still scans the repository in the scan job.
 
   # May this commit be released? (NFR-001, NFR-008, NFR-015.) The rules are a script over local files; this job only fetches
-  # the facts of the latest release for it. When GitHub cannot be asked, or the latest release has no release.json, the job
-  # fails, and without it there is no release. It runs beside test and scan, so it adds no time to the chain. Runs on main
+  # the facts of the latest release and of the releases that were taken back (marked as pre-release) for it. When GitHub
+  # cannot be asked, or one of these releases has no release.json, the job fails, and without it there is no release. It runs beside test and scan, so it adds no time to the chain. Runs on main
   # follow one another (concurrency above), so the latest release cannot change under it.
   plan:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -108,23 +108,32 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
-      - name: Fetch the facts of the latest release
+      - name: Fetch the facts of the latest release and of the withdrawn ones
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          published=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select((.draft or .prerelease) | not)] | length')
-          echo "published releases: $published"
-          if [ "$published" != 0 ]; then
-            gh release download --repo "$GITHUB_REPOSITORY" --pattern release.json --dir "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select(.draft | not) | [if .prerelease then "withdrawn" else "published" end, .tag_name] | @tsv' > releases.tsv
+          cat releases.tsv
+          if grep -q '^published' releases.tsv; then
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern release.json --dir .
           fi
+          mkdir withdrawn
+          while IFS=$'\t' read -r state tag; do
+            if [ "$state" = withdrawn ]; then
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern release.json --output "withdrawn/$tag.json" < /dev/null
+            fi
+          done < releases.tsv
+          find withdrawn -name '*.json' -exec cat {} + | jq -s . > withdrawn.json
       - name: Ask the release rules
         id: rules
         run: |
           set -euo pipefail
           last=()
           if [ -f "$RUNNER_TEMP/release.json" ]; then last=(--last-release "$RUNNER_TEMP/release.json"); fi
-          node tools/release/plan.mjs --root . "${last[@]}" > "$RUNNER_TEMP/plan.json"
+          node tools/release/plan.mjs --root . "${last[@]}" --withdrawn "$RUNNER_TEMP/withdrawn.json" > "$RUNNER_TEMP/plan.json"
           jq -r '"Release rules: **\(.action)** \(.kind) (Godot \(.godot)). \(.reason)"' "$RUNNER_TEMP/plan.json" | tee -a "$GITHUB_STEP_SUMMARY"
           jq -r '"action=\(.action)", "kind=\(.kind)", "previous_godot=\(.previous_godot // "")", "game_hash=\(.game_hash)"' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
 

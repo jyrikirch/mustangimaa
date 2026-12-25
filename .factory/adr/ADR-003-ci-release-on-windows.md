@@ -28,6 +28,13 @@ service, so there is no image to build or deploy.
   the latest release and asks it. Yes comes from the user's newest answer in `release/approvals.json`, or, for a small Godot
   update of an approved game, from the rule itself; then `release` also opens an issue asking for the check within 7 days
   (`tools/release/followup.mjs`, `issues: write` for that job only). Both scripts use only Node's standard library.
+- Withdrawn releases (amended in iteration 8, ARCH-34 / SEC-F-14): `plan` also fetches `release.json` of every pre-release and
+  passes them as `--withdrawn`. A game that was withdrawn is held back, also its small Godot updates, until a newer yes: one to
+  a higher Godot version, or one that names the withdrawn versions in `despite_withdrawn`. So forgetting to record a no cannot
+  publish it again. If a pre-release has no `release.json`, the job fails.
+- The game hash leaves out the benchmark and picture commands (`src/tools/`), which are not in the exe. Every file it leaves out
+  is also in `exclude_filter`, so nothing can reach the exe without being covered by the yes. The one exception is
+  `i18n/texts.et.translation`, which every import makes from `i18n/texts.csv` (that file is in the hash).
 
 ## Alternatives considered (including "do nothing" and "write it ourselves")
 - Keep the Docker jobs: they would build nothing meaningful.

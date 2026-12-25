@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "approval",
-  "iteration": 7,
-  "status": "awaiting_human",
+  "stage": "development",
+  "iteration": 8,
+  "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -359,6 +359,48 @@
       "iteration": 7,
       "result": "ESCALATE: picture hints, skipping explanations without a mouse and the reins in the jump are only partly met. Waiting for: one more small round",
       "ts": "2026-12-24T15:02:50Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 7,
+      "result": "human: continue until done, up to iteration 10, small fixes only; look suits",
+      "ts": "2026-12-24T20:18:50Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "272 tests ready; 24 fail as expected. Waiting for: approval of the changed locked tests; when a horse is nervous",
+      "ts": "2026-12-24T21:15:49Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "human: locked test changes approved; nervous = refusing an obstacle; requirements reopened for version 4",
+      "ts": "2026-12-25T04:32:14Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 8,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-25T04:32:14Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 8,
+      "result": "version 4 signed off (one sentence, FR-020 AC-3)",
+      "ts": "2026-12-25T04:34:05Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "274 tests ready for version 4; 25 fail as expected",
+      "ts": "2026-12-25T04:41:11Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 8,
+      "result": "DEV_COMPLETE: 274/274 acceptance tests, 86 unit tests; lock 35 of 35 checked. CI is run on a draft pull request before the reviews",
+      "ts": "2026-12-25T05:56:09Z"
     }
   ]
 }

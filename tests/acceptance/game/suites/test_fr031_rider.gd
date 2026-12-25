@@ -8,8 +8,9 @@ const TACK := ["rider", "helmet", "saddle", "saddle_cloth", "reins"]
 func define() -> void:
 	test("FR-031 / AC-1: the walking character is a 1.3-1.5 m skinned human that walks, stands and looks where it goes", "t_ac1")
 	test("FR-031 / AC-2: the rider sits in the saddle (gap up to 5 cm) with a leg on each side at every speed and in the jump", "t_ac2")
-	test("FR-031 / AC-3: the helmet is on the rider's head and moves with it at every speed and in the jump", "t_ac3")
-	test("FR-031 / AC-4: saddle and cloth move with the back, the reins reach from both hands to the horse's mouth", "t_ac4_tack")
+	test("FR-031 / AC-3: the helmet is on the rider's head and moves with it at every speed, in a clean jump and when the rail falls, horse and pony", "t_ac3")
+	test("FR-031 / AC-4: saddle and cloth move with the back, the reins reach from both hands to the horse's mouth, also when the rail falls, horse and pony", "t_ac4_tack")
+	test("FR-031 / AC-4 and AC-7: seen from the side both reins are one unbroken line from hand to mouth in walk, trot, canter, clean jump and knocked-down rail, horse and pony", "t_ac4_reins")
 	test("FR-031 / AC-4 and FR-013 / AC-2: turning moves the hands and the reins", "t_ac4_turn")
 	test("FR-031 / AC-5: skin and hair of the character and the rider are those of the chosen face", "t_ac5")
 	test("FR-031 / AC-6: blond hair is a natural blond on every face picture and on the model of a girl and a boy", "t_ac6")
@@ -70,8 +71,9 @@ func _feet(b: Body) -> Array:
 	return [(b.bone("Foot.L") - o).dot(b.forward()), (b.bone("Foot.R") - o).dot(b.forward())]
 
 
-## Rides Ponirada through halt, walk, trot, canter and one clean jump, and calls look(situation) all the way.
-func _whole_ride(look: Callable) -> void:
+## Rides Ponirada through halt, walk, trot, canter and one jump, and calls look(situation) all the way. early: how long before
+## the ideal moment jump is pressed, in jump windows; over 1 knocks the rail down.
+func _whole_ride(look: Callable, early := 0.0) -> void:
 	for part in ["halt", "walk", "trot", "canter"]:
 		set_gait(part)
 		for i in 20:
@@ -83,11 +85,11 @@ func _whole_ride(look: Callable) -> void:
 	var pressed := false
 	for i in 400:
 		var st: Dictionary = core.ride_state()
-		if not pressed and float(st["takeoff_in"]) <= 0.0:
+		if not pressed and float(st["takeoff_in"]) <= early * core.jump_window("7-9"):
 			core.ride_input("jump")
 			pressed = true
 		await step(1.0 / 40.0)
-		look.call("jump")
+		look.call("jump" if early == 0.0 else "jump with the rail knocked down")
 		if has_problems():
 			return
 		if int(st["obstacles_cleared"]) > target and float(st["progress"]) * 58.0 > 15.0:
@@ -175,14 +177,20 @@ func _check_seat(horse: Body, r: Body, seat: Array, what: String) -> void:
 
 
 func t_ac3():
-	if not await _mounted():
-		return done()
+	for ride in [["horse", 0.0], ["pony", 1.4]]:
+		if not await _mounted(ride[0]):
+			break
+		await _helmet_stays(ride[1])
+	return done()
+
+
+func _helmet_stays(early: float) -> void:
 	var r := human_body(world.rider(), "the rider")
 	if r == null:
-		return done()
+		return
 	var h = world.helmet()
 	if not expect(h is Node3D and h.is_visible_in_tree() and not Body.drawn(h).is_empty(), "the rider has no visible helmet"):
-		return done()
+		return
 	var first := [null]
 	await _whole_ride(func(what):
 		var head := r.bone_transform("Head")
@@ -195,25 +203,30 @@ func t_ac3():
 			expect(box.end.y > crown - 0.02 and box.position.y < crown, "the helmet does not cover the top of the head")
 		var now: Transform3D = head * first[0]
 		expect(now.origin.distance_to(h.global_position) < 0.01, "%s: the helmet slips off the head" % what)
-		expect(now.basis.get_rotation_quaternion().angle_to(h.global_basis.get_rotation_quaternion()) < 0.05, "%s: the helmet does not turn with the head" % what))
-	return done()
+		expect(now.basis.get_rotation_quaternion().angle_to(h.global_basis.get_rotation_quaternion()) < 0.05, "%s: the helmet does not turn with the head" % what), early)
 
 
 func t_ac4_tack():
-	if not await _mounted():
-		return done()
+	for ride in [["horse", 0.0], ["pony", 1.4]]:
+		if not await _mounted(ride[0]):
+			break
+		await _tack_stays(ride[1])
+	return done()
+
+
+func _tack_stays(early: float) -> void:
 	var horse := horse_body()
 	var r := human_body(world.rider(), "the rider")
 	if horse == null or r == null:
-		return done()
+		return
 	var parts := {"saddle": world.saddle(), "saddle cloth": world.saddle_cloth()}
 	for p in parts:
 		if not expect(parts[p] is MeshInstance3D and parts[p].is_visible_in_tree() and parts[p].mesh != null, "there is no %s" % p):
-			return done()
+			return
 		expect(not Body.plain_shape(parts[p]), "the %s is a plain shape" % p)
 	var reins: Array = world.reins()
 	if not expect(not reins.is_empty() and reins.all(func(n): return n is MeshInstance3D), "there are no reins"):
-		return done()
+		return
 	var first := {}
 	await _whole_ride(func(what):
 		var back := horse.bone_transform("Torso")
@@ -237,8 +250,7 @@ func t_ac4_tack():
 			for q in side:
 				if (q - nose).dot(horse.left()) * s[1] > 0.0:
 					mine.append(q)
-			expect(_nearest(mine, nose) < 0.28, "%s: no rein reaches the horse's mouth on side %s" % [what, s[0]]))
-	return done()
+			expect(_nearest(mine, nose) < 0.28, "%s: no rein reaches the horse's mouth on side %s" % [what, s[0]]), early)
 
 
 func _nose(horse: Body) -> Vector3:
@@ -265,6 +277,188 @@ func _nearest(points: PackedVector3Array, to: Vector3) -> float:
 	for p in points:
 		d = minf(d, p.distance_to(to))
 	return d
+
+
+# The reins all the way (AC-4, and AC-7 in the lean): somebody stands beside the horse and looks at each rein.
+
+const JOIN := 0.02             # m, a larger gap between two pieces is a break
+const HIDDEN := 4              # cm of a rein that a lock of the mane may cover
+
+
+## What a rein can disappear in: triangles of the head, neck, mane, shoulders and trunk, as vertex refs.
+func _front(horse: Body) -> Array:
+	var near := {}
+	for v in horse.group(NECK + BARREL + ["Head"]):
+		near[v[3]] = true
+	var out := []
+	for s in horse.surfaces:
+		for i in range(0, s["tris"].size(), 3):
+			var t := [s["verts"][s["tris"][i]], s["verts"][s["tris"][i + 1]], s["verts"][s["tris"][i + 2]]]
+			if t.any(func(v): return near.has(v[3])):
+				out.append(t)
+	return out
+
+
+## Points every 2 cm along the edges of the reins, and a number for each; points with the same number hang together
+## without a gap over JOIN.
+func _rein_points() -> Array:
+	var pts := PackedVector3Array()
+	var links := []
+	var known := {}
+	for n in world.reins():
+		if not n.is_visible_in_tree() or n.mesh == null:
+			continue
+		var tris := Body.triangles(n)
+		for i in range(0, tris.size(), 3):
+			for e in [[0, 1], [1, 2], [2, 0]]:
+				var a: Vector3 = tris[i + e[0]]
+				var b: Vector3 = tris[i + e[1]]
+				var parts := maxi(1, ceili(a.distance_to(b) / 0.02))
+				var last := -1
+				for k in parts + 1:
+					var p := a.lerp(b, float(k) / parts)
+					var id := [n.get_instance_id(), p.snapped(Vector3.ONE * 0.006)]
+					if not known.has(id):
+						known[id] = pts.size()
+						pts.append(p)
+					if last >= 0 and last != known[id]:
+						links.append([last, known[id]])
+					last = known[id]
+	var root := range(pts.size())
+	var find := func(i: int) -> int:
+		while root[i] != i:
+			root[i] = root[root[i]]
+			i = root[i]
+		return i
+	for l in links:
+		root[find.call(l[0])] = find.call(l[1])
+	var cells := {}
+	for i in pts.size():
+		var c := Vector3i((pts[i] / JOIN).floor())
+		for x in [-1, 0, 1]:
+			for y in [-1, 0, 1]:
+				for z in [-1, 0, 1]:
+					for j in cells.get(c + Vector3i(x, y, z), []):
+						if pts[i].distance_to(pts[j]) <= JOIN:
+							root[find.call(i)] = find.call(j)
+		if not cells.has(c):
+			cells[c] = []
+		cells[c].append(i)
+	return [pts, root.map(func(i): return find.call(i))]
+
+
+## Seen from the side: how far along the horse, how high, and how far out towards the one who looks.
+static func _beside(p: Vector3, ahead: Vector3, out: Vector3) -> Vector3:
+	return Vector3(p.dot(ahead), p.y, p.dot(out))
+
+
+func _check_reins(horse: Body, r: Body, front: Array, what: String) -> void:
+	var found := _rein_points()
+	var pts: PackedVector3Array = found[0]
+	var nose := _nose(horse)
+	var mid := horse.bone("Torso2")
+	var ahead := horse.forward()
+	var skin := {}
+	for t in front:
+		for v in t:
+			if not skin.has(v[3]):
+				skin[v[3]] = horse.point(v)
+	for s in [["L", 1.0], ["R", -1.0]]:
+		var out: Vector3 = horse.left() * s[1]
+		var hand := r.bone("Middle1." + s[0])
+		var at_hand := {}
+		var at_mouth := {}
+		for i in pts.size():
+			if pts[i].distance_to(hand) < 0.12:
+				at_hand[found[1][i]] = true
+			if pts[i].distance_to(nose) < 0.28 and (pts[i] - nose).dot(out) > 0.0:
+				at_mouth[found[1][i]] = true
+		expect(at_hand.keys().any(func(k): return at_mouth.has(k)), "%s: the rein %s is not one piece from the hand to the mouth" % [what, s[0]])
+		var cells := {}       # 5 cm squares of the side view -> triangles of the horse there
+		for t in front:
+			var a := _beside(skin[t[0][3]] - mid, ahead, out)
+			var b := _beside(skin[t[1][3]] - mid, ahead, out)
+			var c := _beside(skin[t[2][3]] - mid, ahead, out)
+			var lo := (Vector2(minf(a.x, minf(b.x, c.x)), minf(a.y, minf(b.y, c.y))) / 0.05).floor()
+			var hi := (Vector2(maxf(a.x, maxf(b.x, c.x)), maxf(a.y, maxf(b.y, c.y))) / 0.05).floor()
+			for x in range(int(lo.x), int(hi.x) + 1):
+				for y in range(int(lo.y), int(hi.y) + 1):
+					if not cells.has(Vector2i(x, y)):
+						cells[Vector2i(x, y)] = []
+					cells[Vector2i(x, y)].append([a, b, c])
+		var line := {}        # every cm along the horse where this rein is seen
+		var deep := 0.0
+		for i in pts.size():
+			var p := _beside(pts[i] - mid, ahead, out)
+			if p.z < 0.0:
+				continue          # on the other side of the horse
+			var cover := 0.0
+			for t in cells.get(Vector2i((Vector2(p.x, p.y) / 0.05).floor()), []):
+				var hit = Geometry3D.ray_intersects_triangle(p, Vector3(0, 0, 1), t[0], t[1], t[2])
+				if hit != null:
+					cover = maxf(cover, hit.z - p.z)
+			deep = maxf(deep, cover)
+			if cover < 0.004:
+				line[floori(p.x * 100.0)] = true
+		var from := floori(_beside(hand - mid, ahead, out).x * 100.0) + 5
+		var to := floori(_beside(nose - mid, ahead, out).x * 100.0) - 10
+		var run := 0
+		var longest := 0
+		var till := 0
+		for x in range(from, to + 1):
+			run = 0 if line.has(x) else run + 1
+			if run > longest:
+				longest = run
+				till = x
+		expect(longest <= HIDDEN, "%s: from the side the rein %s is not seen for %d cm, ending %d cm behind the nose; it lies up to %.0f cm deep inside the horse" % [
+			what, s[0], longest, to + 10 - till, deep * 100.0])
+
+
+func t_ac4_reins():
+	# The last number says when jump is pressed, in jump windows before (+) or after (-) the ideal moment; over 1 knocks
+	# the rail down.
+	for ride in [["horse", "canter", 0.0], ["horse", "trot", 1.4], ["horse", "canter", -1.4], ["pony", "canter", 0.0], ["pony", "trot", 1.4]]:
+		if not await _mounted(ride[0]):
+			return done()
+		var horse := horse_body()
+		var r := human_body(world.rider(), "the rider")
+		if horse == null or r == null:
+			return done()
+		var front := _front(horse)
+		var clean: bool = ride[2] == 0.0
+		var bad := {}           # one message for each situation is enough
+		var look := func(what: String):
+			if bad.has(what):
+				return
+			var before := _problems.size()
+			_check_reins(horse, r, front, what)
+			if _problems.size() > before:
+				bad[what] = true
+				_problems.resize(before + 1)
+		if clean:
+			for gait in ["walk", "trot", "canter"]:
+				set_gait(gait)
+				await steps(0.35)
+				for i in 4:
+					await steps(0.12, 0.03)
+					look.call("%s, %s" % [ride[0], gait])
+		set_gait(ride[1])
+		var who := "%s, %s" % [ride[0], "clean jump" if clean else "rail knocked down %s" % ("early" if ride[2] > 0.0 else "late")]
+		var after := -1.0
+		for i in 700:
+			if after < 0.0 and float(core.ride_state()["takeoff_in"]) <= float(ride[2]) * core.jump_window("7-9"):
+				core.ride_input("jump")
+				after = 0.0
+			await step(1.0 / 40.0)
+			if after >= 0.0:
+				after += 1.0 / 40.0
+				if i % 4 == 0:
+					look.call(who)
+			if after > 1.6 and core.ride_state()["obstacles_cleared"] > 0:
+				break
+		expect_eq(core.ride_state()["obstacles_cleared"], 1, "%s: obstacles behind the horse" % who)
+		expect_eq(core.ride_state()["faults"], 0 if clean else 1, "%s: faults" % who)
+	return done()
 
 
 func t_ac4_turn():

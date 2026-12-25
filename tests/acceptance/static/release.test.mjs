@@ -28,6 +28,7 @@ const FILES = {
   'i18n/texts.csv': 'keys,et\napp.title,Mustangimaa\n',
   'tools/import/model_import.gd': 'extends EditorScenePostImport\n',
   'tools/ci/check_scripts.gd': 'extends SceneTree\n',
+  'src/tools/bench.gd': 'extends Node\n',
   'tests/unit/test_a.gd': 'extends RefCounted\n',
   'RUNBOOK.md': '# Runbook\n',
   'renovate.json': '{}',
@@ -53,9 +54,15 @@ function run(script, args) {
   return spawnSync(process.execPath, [abs(script), ...args], { encoding: 'utf8', timeout: 60_000, cwd: scratch, env: { ...process.env, GH_TOKEN: '', GITHUB_TOKEN: '' } });
 }
 
-/** What the rules say about a project: {action, kind, reason, godot, previous_godot, game_hash}. */
-function plan(root, last = null) {
+/** What the rules say about a project: {action, kind, reason, godot, previous_godot, game_hash}. withdrawn: the facts of releases
+ * that were taken back. */
+function plan(root, last = null, withdrawn = null) {
   const args = ['--root', root];
+  if (withdrawn) {
+    const f = join(scratch, `withdrawn${++folders}.json`);
+    writeFileSync(f, JSON.stringify(withdrawn));
+    args.push('--withdrawn', f);
+  }
   if (last) {
     const f = join(scratch, `last${++folders}.json`);
     writeFileSync(f, JSON.stringify(last));
@@ -143,7 +150,7 @@ test('NFR-001: a larger or unfinished Godot version waits for the yes', () => {
 test('NFR-001: a change to build or test tools only makes no release', () => {
   const hash = hashOf();
   const change = {
-    'tools/ci/check_scripts.gd': 'extends SceneTree\n# new\n', 'tests/unit/test_a.gd': 'extends RefCounted\n# new\n', 'tests/unit/test_b.gd': 'extends RefCounted\n',
+    'tools/ci/check_scripts.gd': 'extends SceneTree\n# new\n', 'src/tools/bench.gd': 'extends Node\n# new\n', 'src/tools/new.tscn': '[gd_scene format=3]\n', 'tests/unit/test_a.gd': 'extends RefCounted\n# new\n', 'tests/unit/test_b.gd': 'extends RefCounted\n',
     'RUNBOOK.md': '# Runbook 2\n', 'renovate.json': '{"extends":[]}', '.github/workflows/scan.yml': 'name: scan\n', '.factory/state.json': '{}', 'README.md': 'x\n',
   };
   const p = plan(project({ change, records: [yes(hash)] }), released(hash));
@@ -199,6 +206,71 @@ test('NFR-001: a damaged record file never leads to a release', () => {
   }
 });
 
+// ---------------------------------------------------------------- releases that were taken back
+
+test('NFR-015: a game and Godot version that was withdrawn is held until a yes that knows of it, whatever the reason was', () => {
+  const hash = hashOf();
+  // The first release was withdrawn: there is no latest release left. The yes that let it out is older than the withdrawal.
+  const bad = released(hash, '4.8-stable', '0.1.7');
+  const again = plan(project({ records: [yes(hash)] }), null, [bad]);
+  assert.equal(again.action, 'hold', `0.1.7 was withdrawn and would be published again: ${again.reason}`);
+  assert.match(again.reason, /0\.1\.7/, 'the reason names the withdrawn release');
+  // The latest release is an older game; the withdrawn one had a yes of its own.
+  assert.equal(plan(project({ records: [yes('b'.repeat(64)), yes(hash)] }), released('b'.repeat(64), '4.8-stable', '0.1.6'), [bad]).action, 'hold', 'a withdrawn game change');
+  // A yes that names the withdrawn release was given after it.
+  const knows = yes(hash, { despite_withdrawn: ['0.1.7'], date: '2027-01-08T10:00:00Z' });
+  assert.equal(plan(project({ records: [yes(hash), knows] }), null, [bad]).action, 'release', 'a newer yes to the withdrawn version');
+  assert.equal(plan(project({ records: [knows, no(hash)] }), null, [bad]).action, 'hold', 'and a no after it');
+  const twice = plan(project({ records: [yes(hash), knows] }), null, [bad, released(hash, '4.8-stable', '0.1.9')]);
+  assert.equal(twice.action, 'hold', 'published again as 0.1.9 and withdrawn again: the yes knows only of 0.1.7');
+});
+
+test('NFR-015: a withdrawn small Godot update is not published again, and the next one waits for a yes too', () => {
+  const hash = hashOf();
+  const last = released(hash, '4.8-stable', '0.1.7');
+  const bad = released(hash, '4.8.1-stable', '0.1.8');
+  for (const godot of ['4.8.1-stable', '4.8.2-stable']) {
+    const p = plan(project({ godot, records: [yes(hash)] }), last, [bad]);
+    assert.equal(p.action, 'hold', `4.8.1 was withdrawn, now ${godot}: ${p.reason}`);
+  }
+  assert.equal(plan(project({ godot: '4.8.2-stable', records: [yes(hash), yes(hash, { godot: '4.8.2-stable' })] }), last, [bad]).action, 'release', 'a yes to 4.8.2');
+  assert.equal(plan(project({ godot: '4.8.3-stable', records: [yes(hash), yes(hash, { godot: '4.8.2-stable' })] }), released(hash, '4.8.2-stable', '0.1.9'), [bad]).kind, 'engine_patch', 'small updates go on after the yes to 4.8.2');
+  assert.equal(plan(project({ godot: '4.8.2-stable', records: [yes(hash), yes(hash, { godot: '4.8.1-stable', despite_withdrawn: ['0.1.8'] })] }), released(hash, '4.8.1-stable', '0.1.9'), [bad]).kind, 'engine_patch', 'and after a yes to 4.8.1 that knows of the withdrawal');
+});
+
+test('NFR-015: a withdrawn release does not hold back another game, and no withdrawn release changes nothing', () => {
+  const hash = hashOf();
+  const bad = released('b'.repeat(64), '4.8-stable', '0.1.7');
+  assert.equal(plan(project({ records: [yes(hash)] }), released('c'.repeat(64), '4.8-stable', '0.1.6'), [bad]).action, 'release', 'the repaired game with its own yes');
+  assert.equal(plan(project({ records: [yes(hash)] }), null, []).action, 'release', 'an empty list');
+  assert.equal(plan(project({ records: [yes(hash)] }), released(hash), [bad]).action, 'none', 'nothing new since the last release');
+});
+
+test('NFR-015: a list of withdrawn releases that cannot be understood stops the release job', () => {
+  const root = project({ records: [yes(hashOf())] });
+  for (const text of ['', '{', '{}', '[null]', '[{"version":"0.1.7"}]', '[{"version":"0.1.7","godot":"4.8-stable","game_hash":"x"}]']) {
+    const f = join(scratch, `broken${++folders}.json`);
+    writeFileSync(f, text);
+    const r = run(PLAN, ['--root', root, '--withdrawn', f]);
+    assert.ok(r.status !== 0 && !/"action":"release"/.test(r.stdout), `withdrawn list ${text || '(empty file)'}: exit code ${r.status}, ${r.stdout}`);
+    assert.doesNotMatch(r.stderr, /Unknown option/, 'NOT IMPLEMENTED: plan.mjs has no option --withdrawn');
+  }
+  const gone = run(PLAN, ['--root', root, '--withdrawn', join(scratch, 'missing.json')]);
+  assert.notEqual(gone.status, 0, 'a missing file');
+});
+
+test('NFR-001: whatever is left out of the hash the user said yes to is left out of the exe too', () => {
+  const filter = /^exclude_filter="([^"]*)"/m.exec(read('export_presets.cfg'))?.[1].split(',').map((x) => x.trim()).filter(Boolean) ?? [];
+  // Godot compares the whole path with each pattern; * stands for any text, also with folders in it.
+  const excluded = (path) => filter.some((p) => new RegExp(`^${p.replace(/[.+^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*').replaceAll('?', '.')}$`, 'i').test(path));
+  const base = hashOf();
+  const places = ['src/tools/x.tscn', 'tests/x.gd', 'tests/acceptance/x.json', 'tools/ci/x.gd', 'tools/release/x.json', 'release/x.json', 'build/x.png', 'export/x.png', 'save/x.json',
+    'logs/x.json', 'renovate.json', 'seaded.json', 'i18n/other.translation', 'assets/x.translation', 'x.tres', 'src/x.json'];
+  const loose = places.filter((path) => hashOf({ change: { [path]: '{"new":1}' } }) === base && !excluded(path));
+  // i18n/texts.et.translation is the one exception: every import makes it from i18n/texts.csv, which is in the hash.
+  assert.deepEqual(loose, [], `these could go into the exe without a yes: ${loose.join(', ')}`);
+});
+
 // ---------------------------------------------------------------- the follow-up notice
 
 test('NFR-015: the notice after a small engine update names the release, both Godot versions, the deadline 7 days later and what to do', () => {
@@ -243,6 +315,7 @@ test('NFR-001: CI publishes only when the release rules say so, after tests and 
   assert.doesNotMatch(cond, /\|\||always\(\)|failure\(\)/, 'nothing else may start a release');
   assert.match(cond, /refs\/heads\/main/, 'only main is released');
   assert.doesNotMatch(rules.body, /continue-on-error:\s*true/, 'a failed check of the rules must stop the release');
+  assert.match(rules.body, /--withdrawn/, 'NOT IMPLEMENTED: the rules must be told which releases were withdrawn (NFR-015)');
 });
 
 test('NFR-001: each release carries the facts the next check of the rules needs', () => {
@@ -251,13 +324,20 @@ test('NFR-001: each release carries the facts the next check of the rules needs'
 });
 
 test('NFR-015: together with a small engine update CI opens the follow-up issue, and only then', () => {
-  const job = publishing();
-  const list = steps(job.body);
-  const at = list.findIndex((s) => /gh issue create/.test(s));
-  assert.ok(at >= 0, `NOT IMPLEMENTED: the job ${job.name} opens no issue`);
-  assert.ok(at > list.findIndex((s) => /gh release create/.test(s)), 'the issue comes after the release it is about');
-  assert.match(list[at], /if:.*engine_patch/, 'the issue is only for small engine updates');
-  assert.match(list[at], /tools\/release\/followup\.mjs/, 'its text comes from tools/release/followup.mjs');
+  const publish = publishing();
+  const at = (job) => steps(job.body).findIndex((s) => /gh issue create/.test(s));
+  // In the publishing job after the release, or in a job of its own that needs it and can be run again alone.
+  const job = at(publish) >= 0 ? publish : jobs(publish.text).find((j) => at(j) >= 0);
+  assert.ok(job, 'NOT IMPLEMENTED: no job opens an issue');
+  const step = steps(job.body)[at(job)];
+  if (job.name === publish.name) {
+    assert.ok(at(job) > steps(job.body).findIndex((s) => /gh release create/.test(s)), 'the issue comes after the release it is about');
+    assert.match(step, /if:.*engine_patch/, 'the issue is only for small engine updates');
+  } else {
+    assert.ok(needsOf(job.body).includes(publish.name), `${job.name} must need ${publish.name}`);
+    assert.match(`${/^ {4}if:.*/m.exec(job.body)?.[0] ?? ''}\n${step}`, /if:.*engine_patch/, 'the issue is only for small engine updates');
+  }
+  assert.match(step, /tools\/release\/followup\.mjs/, 'its text comes from tools/release/followup.mjs');
   assert.match(job.body, /^ {6}issues:\s*write/m, 'the job needs the permission issues: write');
 });
 
@@ -285,4 +365,5 @@ test('NFR-015: the runbook tells how to record the yes or no, the 7-day follow-u
   assert.match(rb, /tools\/release\/plan\.mjs/, 'how to ask the rules');
   assert.match(rb, /7[ -]days?|seven days/i, 'the deadline of the follow-up');
   assert.match(rb, /pre-?release/i, 'how the previous release becomes the latest again');
+  assert.match(rb, /despite_withdrawn/, 'NOT IMPLEMENTED: how a withdrawn version may be released again');
 });

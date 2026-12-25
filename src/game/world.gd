@@ -18,7 +18,6 @@ const FollowCamera = preload("res://src/game/follow_camera.gd")
 const Quality = preload("res://src/game/quality.gd")
 const Walker = preload("res://src/game/walker.gd")
 
-const SURFACE := {"stall": "wood", "paddock": "grass", "arena": "sand", "meadow": "grass"}
 const SPOT := Map.SPOT
 const BOUNDS := Map.BOUNDS
 const FARM_YAW := 90.0                       # the walking camera looks north: "up" walks away from it
@@ -189,8 +188,13 @@ func set_quality(level: String) -> void:
 	_shadow_size = Quality.apply(level, get_viewport(), _landscape.sun, _plants)
 
 
-func surface(core) -> String:
-	return SURFACE.get(core.location(), "grass")
+## FR-020 AC-1: the hooves that are seen moving, under a rider or led by hand: {gait, surface}, or {} when the chosen horse
+## stands.
+func hooves() -> Dictionary:
+	var h: Horse = _horses.get(_selected)
+	if h == null or not h.walks():
+		return {}
+	return {"gait": h.gait, "surface": Map.surface_at(Vector2(h.position.x, h.position.z))}
 
 
 # ---------------------------------------------------------------- walking

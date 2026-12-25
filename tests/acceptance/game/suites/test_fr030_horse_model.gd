@@ -18,6 +18,7 @@ func define() -> void:
 	test("FR-030 / AC-7: a feeding horse eats with its head on the ground", "t_ac7_eat")
 	test("FR-030 / AC-7: a groomed horse lowers its head calmly", "t_ac7_content")
 	test("FR-030 / AC-7: a thirsty horse turns its head towards the water", "t_ac7_signal")
+	test("FR-030 / AC-7 and FR-006 / AC-5: a horse that is hungry, thirsty, tired or dirty turns its head, horse and pony", "t_ac7_needs")
 	test("FR-030 / AC-7: a horse with tummy ache lies calmly on folded legs and gets up when well", "t_ac7_lie")
 	test("FR-030 / AC-8: seen from above both hind legs of the lying horse and pony are folded against the body, at most 15 cm outside its side line and with no ground between", "t_ac8")
 
@@ -364,6 +365,27 @@ func t_ac7_signal():
 		await step(0.05)
 		after = minf(after, _look_angle(b, target))
 	expect(after <= 30.0 or after <= before - 15.0, "a thirsty horse does not turn its head to the water: %.0f° away before, %.0f° after" % [before, after])
+	return done()
+
+
+func t_ac7_needs():
+	for type in ["horse", "pony"]:
+		if not await fresh("7-9", type):
+			return done()
+		var b := horse_body()
+		if b == null:
+			return done()
+		for bar in ["food", "water", "energy", "clean"]:
+			refill(core)
+			await steps(7.0, 0.1)      # looks ahead again
+			var ahead := b.bone_transform("Head").basis.y
+			core.debug_set_bar(core.selected_horse(), bar, 10.0)
+			var most := 0.0
+			for i in 160:
+				await step(0.05)
+				most = maxf(most, absf(rad_to_deg(flat(b.bone_transform("Head").basis.y).angle_to(flat(ahead)))))
+			expect(most >= 15.0, "%s, low %s: the head turns by only %.0f°" % [type, bar, most])
+		refill(core)
 	return done()
 
 

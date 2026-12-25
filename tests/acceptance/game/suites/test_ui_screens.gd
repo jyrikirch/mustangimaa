@@ -4,7 +4,6 @@ extends "res://tests/acceptance/game/ui_suite.gd"
 
 const STAR := ICONS + "star.svg"
 const STAR_EMPTY := ICONS + "star_empty.svg"
-const PRAISE := ["praise.1", "praise.2", "praise.3", "praise.4", "praise.5", "praise.6", "praise.7", "praise.8"]
 
 
 func define() -> void:
@@ -12,10 +11,10 @@ func define() -> void:
 	test("FR-001 / AC-2, AC-4 on screen: every player is a button with picture and name; Uus mängija is there up to 3 players, a spoken message for the parent with 4", "t_start")
 	test("FR-024 / AC-2 on screen: a player whose file is broken is shown with a message and the others open", "t_broken")
 	test("FR-002 / AC-1, AC-2, AC-3, AC-6 on screen: name errors are shown, 8 faces for girl and boy, Alustame! starts the game", "t_create")
-	test("FR-002 / AC-4 on screen: each of the five age groups is a button with its own picture", "t_age_pictures")
+	test("FR-002 / AC-4 on screen: each of the five age groups is a button with its own picture, and choosing it sets reading aloud on for 3-6, off for 7+", "t_age_pictures")
 	test("FR-003 / AC-1, AC-3 on screen: every visible text is in capitals, or in the handwriting font", "t_letters")
 	test("FR-004 / AC-2 on screen: for ages 3-6 Kuhu lähme has a picture button for every other place and pressing it is all it takes to get there", "t_where")
-	test("FR-005 / AC-1, AC-2 on screen: both horses get a name with one press, a bad name is explained, the names are on the stall signs", "t_name_horses")
+	test("FR-005 / AC-1 to AC-3 on screen: both horses get a name with one press and any of the six colours, a bad name is explained, the names are on the stall signs", "t_name_horses")
 	test("FR-005 / AC-2 on screen: the chosen horse's name stands beside the bars, in the player's letters, and changes with Vaheta hobust", "t_horse_name")
 	test("FR-006 / AC-1 on screen: five bars with their pictures are in a corner of the screen on the farm", "t_bars_farm")
 	test("FR-006 / AC-1 on screen: five bars with their pictures and the horse's name are in a corner of the screen while riding", "t_bars_ride")
@@ -28,10 +27,10 @@ func define() -> void:
 	test("FR-013 / AC-4 on screen: when the horse does not let the rider on, the reason is shown", "t_refused")
 	test("FR-013 / AC-2 and FR-014 on screen: arrow keys and gamepad ride and jump; without a jump Vajuta hüpet! is shown", "t_ride_keys")
 	test("FR-029 / AC-1, AC-2 and FR-015 / AC-6 on screen: Esc and the gamepad menu button open a menu with pictures; Lõpeta sõit ends without a result", "t_pause")
-	test("FR-015 / AC-1 on screen: the result shows the time, the number of faults and the stars, and the faults are read aloud", "t_result")
+	test("FR-015 / AC-1 on screen: on both courses the result shows the time, the number of faults and the stars, and the faults are read aloud", "t_result")
 	test("FR-016 / AC-1 on screen: the news that Niidurada is open is shown and the course can be started by button", "t_unlock")
 	test("FR-017 / AC-4 on screen: the cabinet shows all nine awards at once with picture and course name and reads them aloud", "t_cabinet")
-	test("FR-018 / AC-1 on screen: a right answer, a clean jump and a finished ride are praised with a happy animation", "t_praise")
+	test("FR-018 / AC-1 on screen: care, a right answer, a clean jump and a finished ride are praised with a happy animation", "t_praise")
 	test("FR-018 / AC-3 on screen: the first explanation of care, gate and riding has a picture and a button to skip it", "t_explain")
 	test("FR-019 / AC-2 on screen: with read-aloud on every button says its name on focus and after 0.5 s under the mouse, with it off none does", "t_read_names")
 	test("FR-019 / AC-3 on screen: the speaker button reads the text aloud with read-aloud on and off", "t_speaker")
@@ -154,6 +153,11 @@ func t_age_pictures():
 		var b := named("age." + a["id"])
 		if expect(b.size() == 1, "there is no button for ages %s" % a["id"]):
 			expect(shows_picture(b[0], a["icon"]), "the button for ages %s has no picture (%s)" % [a["id"], a["icon"]])
+			await click(b[0])
+			var on := _under(core.text("create.read_aloud"), core.text("settings.on"))
+			var off := _under(core.text("create.read_aloud"), core.text("settings.off"))
+			if on != null and off != null:
+				expect_eq([on.button_pressed, off.button_pressed], [SMALL.has(a["id"]), OLDER.has(a["id"])], "ages %s: reading aloud Sees, Väljas" % a["id"])
 	close_game()
 	return done()
 
@@ -169,6 +173,12 @@ func t_name_horses():
 		if f == null:
 			break
 		var offer: String = core.suggested_horse_name(pending[0])
+		for coat in core.coat_colors():
+			await press_button(core.text(coat["name_key"]), "naming")
+			expect_eq(core.horses().filter(func(h): return h["id"] == pending[0])[0]["coat"], coat["id"], "the colour after pressing %s" % core.text(coat["name_key"]))
+		f = field("naming horse %d" % (i + 1))
+		if f == null:
+			break
 		expect_eq(text_of(f), offer, "the name offered")
 		if i == 0:
 			await write_in(f, "Tuisk2")
@@ -462,35 +472,6 @@ func t_food():
 
 # ---------------------------------------------------------------- the gate
 
-func _at_gate(what: String) -> Dictionary:
-	if core.location() != "paddock" and not await with_horse_at("paddock"):
-		return {}
-	core.lead_horse_to("arena")
-	await steps(0.1, 0.05)
-	return core.current_task() if expect_eq(core.screen(), "gate", what) else {}
-
-
-func _answer_button(task: Dictionary, index: int) -> Control:
-	var b := []
-	if index < task["choice_pictures"].size():
-		b = buttons().filter(func(x): return shows_picture(x, task["choice_pictures"][index]))
-	else:
-		b = buttons_named(str(task["choices"][index]))
-	return b[0] if expect(not b.is_empty(), "the answer %s has no button" % [task["choices"][index]]) else null
-
-
-func _is_red(c: Color) -> bool:
-	return c.a > 0.3 and c.r > 0.45 and c.g < 0.55 * c.r and c.b < 0.55 * c.r
-
-
-## Texts and buttons drawn in red (pictures of apples may be red).
-func _red() -> Array:
-	return texts_shown().filter(func(t):
-		var c: Control = t["control"]
-		var box: StyleBox = c.get_theme_stylebox("normal")
-		return _is_red(c.get_theme_color("font_color") * c.modulate) or box is StyleBoxFlat and (_is_red(box.bg_color * c.modulate) or _is_red(box.border_color) and box.border_width_left > 0))
-
-
 func t_gate_small():
 	var id := await guest("Anu", {}, "5-6")
 	var task := await _at_gate("the gate task")
@@ -545,11 +526,6 @@ func t_gate_big():
 		_to_stall()
 	await remove_guest(id)
 	return done()
-
-
-## Pictures on the panel that belong to the task: not a button's.
-func _task_pictures() -> Array:
-	return pictures().filter(func(c): return not (c is BaseButton) and not (c.get_parent() is BaseButton) and c.size.x >= 40.0 and c.size.y >= 40.0)
 
 
 func t_hint_picture():
@@ -683,31 +659,6 @@ func t_pause():
 	return done()
 
 
-## Rides the started Ponirada or Niidurada to its end with the screen running; the first `early` obstacles are jumped
-## too early, which is one fault each.
-func _finish(early: int, watch := Callable()) -> bool:
-	var jumped := -1
-	var w: float = core.jump_window(core.profile()["age_group"])
-	for i in 6000:
-		var st: Dictionary = core.ride_state()
-		if not st["on_course"]:
-			await step(0.02)
-			return true
-		steer(st)
-		var at: int = st["obstacles_cleared"]
-		if jumped != at and float(st["takeoff_in"]) <= (w * 1.4 if at < early else 0.0):
-			core.ride_input("jump")
-			jumped = at
-			if watch.is_valid():
-				await watch.call(at)
-		if i % 25 == 0:
-			await step(0.04)
-		else:
-			tick(0.04)
-	fail("the ride did not end")
-	return false
-
-
 # ---------------------------------------------------------------- the result
 
 ## The number that belongs to a label: on the same text, on the same line to its right, or right under it.
@@ -737,13 +688,17 @@ func _stars(path: String) -> int:
 func t_result():
 	var id := await guest("Anu", {"read_aloud": true}, "5-6")
 	core.select_horse(horse_of_type(core, "pony")["id"])
-	for faults in [2, 0, 1]:
-		if not await start_ride("pony"):
+	for ride in [["pony", 2], ["pony", 0], ["pony", 1], ["meadow", 1]]:
+		var faults: int = ride[1]
+		if core.rider_state()["mounted"] and ride[0] == "meadow":
+			core.dismount()
+		if not await start_ride(ride[0]):
 			return done()
 		if not await _finish(faults):
 			return done()
 		var r: Dictionary = core.last_ride_result()
-		var who := "a ride with %d faults" % faults
+		var who := "%s with %d faults" % ride
+		expect_eq(r["course"], ride[0], "course of the result")
 		expect_eq(r["faults"], faults, "faults of the ride")
 		await see(core.text("result.title"), who)
 		expect(reads(r["time_text"]), "%s: the time %s is not shown, only %s" % [who, r["time_text"], words()])
@@ -856,6 +811,21 @@ func t_praise():
 	var id := await guest("Anu", {}, "5-6")
 	await steps(6.0, 0.1)
 	expect(await _motion() < 12, "something on the screen moves all the time, so praise cannot be told from it")
+	for care in ["brushing", "water", "hay"]:
+		match care:
+			"brushing":
+				core.begin_care("brush")
+				core.skip_explanation()
+				for i in 60:
+					if core.care_stroke(true) >= 1.0:
+						break
+			"water":
+				core.fill_water()
+			_:
+				core.feed("hay")
+		await step(0.02)
+		await _happy(care)
+		await steps(5.0, 0.1)
 	var task := await _at_gate("the gate task")
 	if task.is_empty():
 		return done()
@@ -872,19 +842,6 @@ func t_praise():
 	await _happy("a finished ride")
 	await remove_guest(id)
 	return done()
-
-
-## The picture that belongs to a skip button: in the smallest box around both.
-func _picture_with(b: Control) -> bool:
-	var p := b.get_parent()
-	while p is Control:
-		if p == ui.menu_panel() or p.get_global_rect().size.x >= SCREEN.x * 0.95 and p.get_global_rect().size.y >= SCREEN.y * 0.95:
-			return false
-		for c in p.find_children("*", "Control", true, false):
-			if shown(c) and c != b and own_picture(c) != null and c.size.x >= 64.0 and c.size.y >= 64.0:
-				return true
-		p = p.get_parent()
-	return false
 
 
 func t_explain():
@@ -955,11 +912,13 @@ func t_read_names():
 			mouse_to(Vector2(5, 5))
 			await step(0.02)
 			mouse_to(b[0].get_global_rect().get_center())
-			await tree().create_timer(0.2).timeout
-			var early: bool = core.speaking().has("act.mount")
-			await tree().create_timer(0.6).timeout
-			expect(not early, "the name is read as soon as the mouse passes over the button")
+			# Waits for the voice itself, not for a fixed moment: on a busy PC one frame can last longer than that.
+			var from := Time.get_ticks_msec()
+			while not core.speaking().has("act.mount") and Time.get_ticks_msec() - from < (5000 if on else 1200):
+				await tree().process_frame
+			var waited := (Time.get_ticks_msec() - from) / 1000.0
 			expect(core.speaking().has("act.mount") == on, "read-aloud %s: the mouse rests on the button and its name is %s" % [on, "not read" if on else "read"])
+			expect(not on or waited > 0.4, "the name is read after %.2f s, as soon as the mouse passes over the button; 0.5 s is asked" % waited)
 		await remove_guest(id)
 	return done()
 
@@ -1043,7 +1002,7 @@ func t_parent():
 		return done()
 	for change in [["settings.age_group", "age.7-9", "age_group", "7-9"], ["settings.letter_case", "case.upper", "letter_case", "upper"],
 			["settings.letter_case", "case.lower", "letter_case", "lower"], ["settings.read_aloud", "settings.off", "read_aloud", false],
-			["settings.graphics", "gq.low", "graphics_quality", "low"], ["settings.graphics", "gq.medium", "graphics_quality", "medium"],
+			["settings.graphics", "gq.low", "graphics_quality", "low"], ["settings.graphics", "gq.high", "graphics_quality", "high"], ["settings.graphics", "gq.medium", "graphics_quality", "medium"],
 			["settings.fullscreen", "settings.off", "fullscreen", false], ["settings.fullscreen", "settings.on", "fullscreen", true]]:
 		var b := _under(core.text(change[0]), core.text(change[1]))
 		if b != null:

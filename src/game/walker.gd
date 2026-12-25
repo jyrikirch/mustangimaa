@@ -63,11 +63,14 @@ func way(a: Vector2, b: Vector2) -> Array:
 	steps[-1] = b
 	var out := []
 	var here := a
-	for i in range(1, steps.size()):      # only the corners that are needed
-		if not clear(here, steps[i]):
-			here = steps[i - 1]
-			out.append(here)
-	out.append(b)
+	var at := -1
+	while at < steps.size() - 1:      # only the corners that are needed: as far as can be seen, in long looks and then in short ones
+		at += 1
+		for far in [8, 1]:
+			while at + far < steps.size() and clear(here, steps[at + far]):
+				at += far
+		here = steps[at]
+		out.append(here)
 	return out
 
 
