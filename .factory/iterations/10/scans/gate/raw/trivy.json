@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2acc2-06ac-76b1-b75f-c44af5f68045",
+  "CreatedAt": "2026-12-25T12:32:06.5724387+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-8GLpag/tree",
+  "ArtifactType": "filesystem"
+}

@@ -1,0 +1,294 @@
+extends SceneTree
+var main
+var out := ""
+var n := 0
+const Main = preload("res://src/game/main.tscn")
+
+func L(s) -> void:
+	print("UXLOG ", s)
+
+func wait(sec: float) -> void:
+	await create_timer(sec).timeout
+
+func shot(name: String) -> void:
+	await process_frame
+	await process_frame
+	n += 1
+	root.get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [out, n, name])
+	var c = main.core
+	L("[%s] screen=%s loc=%s speaking=%s focus=%s" % [name, c.screen(), c.location(), str(c.speaking()), focus()])
+
+func focus() -> String:
+	var f = root.gui_get_focus_owner()
+	if f == null: return "none"
+	return "%s '%s' fid=%s" % [f.get_class(), (f.text if "text" in f else ""), str(f.get_meta("fid", ""))]
+
+func key(code, pressed := true) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = pressed
+	Input.parse_input_event(e)
+
+func tap(code) -> void:
+	key(code, true)
+	await wait(0.08)
+	key(code, false)
+
+func find_btn(n_: Node, t: String):
+	for ch in n_.get_children():
+		if ch is BaseButton and ch.is_visible_in_tree() and (ch.text == t or str(ch.get_meta("fid", "")) == t): return ch
+		var r = find_btn(ch, t)
+		if r: return r
+	return null
+
+func all_btns(n_: Node, acc: Array) -> Array:
+	for ch in n_.get_children():
+		if ch is BaseButton and ch.is_visible_in_tree():
+			acc.append(ch)
+		all_btns(ch, acc)
+	return acc
+
+func mouse_to(c: Control) -> void:
+	var p: Vector2 = c.get_global_rect().get_center()
+	var e := InputEventMouseMotion.new()
+	e.position = p
+	e.global_position = p
+	e.relative = Vector2(5, 5)
+	Input.warp_mouse(p)
+	Input.parse_input_event(e)
+	root.push_input(e)
+
+func fresh() -> void:
+	if main:
+		main.queue_free()
+		await process_frame
+	main = Main.instantiate()
+	root.add_child(main)
+	await wait(0.5)
+
+func mk(name, gender, face, age, case_ := "lower") -> void:
+	var c = main.core
+	c.begin_new_profile()
+	var r = c.create_profile({"name": name, "gender": gender, "face": face, "age_group": age, "letter_case": case_})
+	L("create %s -> %s" % [name, str(r)])
+
+func _initialize() -> void:
+	out = OS.get_cmdline_user_args()[0]
+	_run.call_deferred()
+
+func _run() -> void:
+	await fresh()
+	root.size = Vector2i(1280, 720)
+	await shot("first_launch_empty")
+	var c = main.core
+	# --- create 4 profiles
+	mk("Mari", "girl", "face1", "3-4")
+	for h in c.horses(): c.name_horse(h["id"], "Tuisk" if h["type"]=="horse" else "Täpi")
+	await wait(0.3)
+	await shot("farm_small_first")
+	c.pause(); c.pause_select("switch_player")
+	mk("Karl", "boy", "face2", "7-9")
+	c.pause(); c.pause_select("switch_player")
+	mk("Liis", "girl", "face3", "10-12", "upper")
+	c.pause(); c.pause_select("switch_player")
+	await wait(0.3)
+	await shot("start_3_profiles")
+	mk("Jüri", "boy", "face4", "13+")
+	c.pause(); c.pause_select("switch_player")
+	c.request_quit_noop() if c.has_method("request_quit_noop") else null
+	await wait(0.3)
+	await shot("start_4_profiles_same_session")
+	# --- restart with 4 profiles: FR-001 AC-4 hint
+	await fresh()
+	await wait(0.4)
+	c = main.core
+	L("4 profiles: start_screen=%s" % str(c.start_screen()))
+	L("4 profiles: speaking after 0.4s=%s" % str(c.speaking()))
+	await shot("start_4_profiles_restart")
+	var tn := 0
+	var btns = all_btns(main.ui, [])
+	L("buttons on start: " + str(btns.map(func(b): return "%s|%s" % [b.text, b.get_meta("fid", "")])))
+	# --- hover: mouse on first profile button
+	var b0 = btns[btns.size() - 1] if btns.size() > 0 else null
+	for b in btns:
+		if str(b.get_meta("fid", "")).begins_with("profile|"):
+			b0 = b
+			break
+	c.speak_name("common.no") if false else null
+	await wait(9.0)   # let the hint finish
+	L("before hover speaking=%s" % str(c.speaking()))
+	mouse_to(b0)
+	await wait(0.2)
+	L("hover 0.2s speaking=%s" % str(c.speaking()))
+	mouse_to(b0)
+	await wait(0.7)
+	L("hover 0.9s on '%s' speaking=%s" % [b0.text, str(c.speaking())])
+	await shot("hover_profile")
+	# --- Tab/focus
+	await tap(KEY_TAB)
+	await wait(0.3)
+	L("Tab focus=%s speaking=%s" % [focus(), str(c.speaking())])
+	await shot("tab_start")
+	# --- select first profile (Mari, 3-4)
+	var ids = c.start_screen()["profiles"]
+	for p in ids:
+		if p["name"] == "Mari":
+			c.select_profile(p["id"])
+	await wait(0.6)
+	for h in c.horses(): c.name_horse(h["id"], "Tuisk" if h["type"]=="horse" else "Täpi")
+	await wait(0.5)
+	await shot("farm_mari")
+	L("horses=%s" % str(c.horses()))
+	# --- FR-004: movement keys in the farm
+	var cam: Camera3D = main.world.get_viewport().get_camera_3d()
+	var p0 = cam.global_position
+	var img0 = root.get_viewport().get_texture().get_image()
+	for k in [KEY_RIGHT, KEY_UP, KEY_W, KEY_A, KEY_S, KEY_D, KEY_LEFT, KEY_DOWN]:
+		key(k, true)
+		await wait(0.6)
+		key(k, false)
+	await wait(0.4)
+	var p1 = cam.global_position
+	var img1 = root.get_viewport().get_texture().get_image()
+	var same: bool = img0.get_data() == img1.get_data()
+	L("FR-004 AC-1: camera moved=%s (%s -> %s); location=%s; identical frame=%s" % [str(p0 != p1), str(p0), str(p1), c.location(), str(same)])
+	var names := []
+	for ch in main.world.get_children():
+		names.append("%s:%s" % [ch.get_class(), ch.name])
+	L("world children: " + str(names).substr(0, 1500))
+	await shot("after_move_keys")
+	# --- pictorial menu
+	L("where_to_go=%s" % str(c.where_to_go_options()))
+	c.travel_to("meadow")
+	await wait(1.0)
+	await shot("travel_mid")
+	await wait(4.0)
+	await shot("travel_meadow")
+	c.travel_to("paddock")
+	await wait(5.0)
+	await shot("paddock")
+	# --- coat colours
+	var hs = c.horses()
+	for coat in ["chestnut", "black", "white", "grey"]:
+		c.set_coat(c.selected_horse(), coat)
+		await wait(0.3)
+		await shot("coat_" + coat)
+	c.set_coat(c.selected_horse(), "bay")
+	# --- stall care and bars
+	c.travel_to("stall")
+	await wait(5.0)
+	await shot("stall")
+	c.begin_care("brush")
+	await wait(0.3)
+	await shot("care")
+	c.care_stroke(true); c.care_stroke(true); c.care_stroke(true); c.care_stroke(true); c.care_stroke(true)
+	await wait(0.3)
+	await shot("care_after")
+	# --- gate and wrong answers: no red
+	c.travel_to("stall")
+	await wait(0.2)
+	c.lead_horse_to("paddock")
+	await wait(5.0)
+	c.lead_horse_to("arena")
+	await wait(0.6)
+	await shot("gate_task")
+	L("task=%s" % str(c.current_task()))
+	var t = c.current_task()
+	var wrong := 0
+	for i in range(3):
+		var tt = c.current_task()
+		if tt.is_empty(): break
+		var idx := 0
+		for j in range(tt["choices"].size() if tt.has("choices") else 3):
+			if str(tt["choices"][j]) != str(tt["answer"]) and j != tt.get("correct_index", -1):
+				idx = j
+				break
+		var r = c.answer_choice(idx)
+		L("wrong answer %d -> %s" % [i, str(r)])
+		await wait(0.5)
+		await shot("gate_wrong_%d" % i)
+	t = c.current_task()
+	L("task after wrongs=%s" % str(t))
+	# --- hover on gate answer
+	var gb = all_btns(main.ui, [])
+	L("gate buttons: " + str(gb.map(func(b): return "%s|%s" % [b.text, b.get_meta("fid", "")])))
+	if gb.size() > 0:
+		mouse_to(gb[0]); await wait(0.1); mouse_to(gb[0]); await wait(0.8)
+		L("hover gate btn speaking=%s" % str(c.speaking()))
+	# solve
+	var solved := false
+	if not t.is_empty():
+		for i in range(8):
+			var r = c.answer_choice(i)
+			if c.screen() != "gate":
+				solved = true
+				break
+	L("solved=%s screen=%s" % [str(solved), c.screen()])
+	await wait(0.6)
+	await shot("gate_open")
+	# --- mount
+	L("mount=%s" % str(c.mount()))
+	await wait(0.8)
+	await shot("mounted")
+	L("speaking after mount=%s" % str(c.speaking()))
+	c.start_course("pony")
+	await wait(0.6)
+	await shot("ride_start")
+	# ride loop: press jump every 0.5 s for up to 90 s, screenshots at intervals
+	var t0 := Time.get_ticks_msec()
+	var k := 0
+	while Time.get_ticks_msec() - t0 < 100000:
+		var rs = c.ride_state()
+		if not rs["on_course"]:
+			break
+		if rs["takeoff_in"] < 0.12:
+			L("jump tap: focus=%s screen_before=%s" % [focus(), c.screen()])
+			await tap(KEY_SPACE)
+			await wait(0.1)
+			L("  screen_after=%s faults=%s cleared=%s" % [c.screen(), str(c.ride_state()["faults"]), str(c.ride_state()["obstacles_cleared"])])
+			if c.screen() == "pause":
+				L("PAUSED BY SPACE")
+				await shot("paused_by_space")
+				c.pause_select("continue")
+		await wait(0.05)
+		k += 1
+		if k % 60 == 0:
+			await shot("riding_%d" % k)
+			L("ride_state=%s" % str(rs))
+	await wait(0.8)
+	await shot("ride_result")
+	L("last_ride=%s" % str(c.last_ride_result()))
+	# --- pause menu keyboard
+	await tap(KEY_ESCAPE)
+	await wait(0.5)
+	await shot("pause")
+	L("pause focus=%s" % focus())
+	await tap(KEY_ESCAPE)
+	await wait(0.4)
+	# --- parent gate, wrong answer, settings
+	var g = c.open_parent_gate()
+	await wait(0.4)
+	await shot("parent_gate")
+	c.answer_parent_gate("1")
+	await wait(0.4)
+	await shot("parent_gate_wrong")
+	g = c.open_parent_gate()
+	c.answer_parent_gate(str(g["a"] * g["b"]))
+	await wait(0.5)
+	await shot("settings_medium")
+	var vp = root.get_viewport()
+	L("quality=%s scale=%s msaa=%s mode=%s" % [c.settings()["graphics_quality"], vp.scaling_3d_scale, vp.msaa_3d, DisplayServer.window_get_mode()])
+	c.set_setting("graphics_quality", "low")
+	await wait(0.6)
+	L("quality=%s scale=%s msaa=%s" % [c.settings()["graphics_quality"], vp.scaling_3d_scale, vp.msaa_3d])
+	await shot("settings_low")
+	c.set_setting("graphics_quality", "high")
+	await wait(0.6)
+	L("quality=%s scale=%s msaa=%s" % [c.settings()["graphics_quality"], vp.scaling_3d_scale, vp.msaa_3d])
+	await shot("settings_high")
+	var sb = all_btns(main.ui, [])
+	L("settings buttons: " + str(sb.map(func(b): return b.text)).substr(0, 1500))
+	# --- profile with age 13+ gate keyboard navigation
+	L("DONE")
+	quit()
