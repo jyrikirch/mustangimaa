@@ -67,9 +67,15 @@ func message(text: String, seconds := 4.0) -> void:
 	var font := theme.default_font
 	var whole := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TOAST_SIZE).x + 4.0 + 2.0 * TOAST_SIDE
 	var width := minf(whole, room.y - room.x - 80.0)
-	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF if width == whole else TextServer.AUTOWRAP_WORD_SMART
-	_toast.text = text
+	# UX-39: the height of a wrapped text is computed for the width the label has at that moment, so the empty label is made as wide
+	# as it will be before the text comes in.
+	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_toast.text = ""
 	_toast.custom_minimum_size.x = width
+	_toast.reset_size()
+	if width < whole:
+		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_toast.text = text
 	_toast.reset_size()
 	_toast.position = Vector2((room.x + room.y - width) / 2.0, TOAST_TOP)
 	_toast_left = seconds

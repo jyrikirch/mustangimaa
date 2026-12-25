@@ -43,9 +43,21 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
   After both: `--import`, `prepare_models.py --imports`, `--import`.
 - Pictures of the menus: the SVG files in `assets/ui/` are the source, edit them by hand. No black outlines; a pale shape gets an
   edge in a darker tone of its own colour (the tests of FR-036 AC-5 check it).
-- Sounds and music (FR-020): download the recordings named in `assets/ASSETS.csv` (rows `audio/`) under the names the script uses
-  (`bsb-1852.mp3` is number 1852 of bigsoundbank.com), then `node tools/audio/cut_recordings.mjs <folder> [name ...]` (needs VLC),
-  `--import` and the tests. Tests measure tones, joins and gaits; whether a sound is pleasant only a listener can say.
+- Sounds and music (FR-020): download the nine recordings below into one folder under these names, then
+  `node tools/audio/cut_recordings.mjs <folder> [name ...]` (needs VLC), `--import` and the tests. Page address, author and SHA-256
+  of each are in its row of `assets/ASSETS.csv`; the script stops when a file has another hash, because the cut times fit only
+  these files. A new recording needs its new hash there and new cut times. Tests measure tones, joins and gaits; whether a sound
+  is pleasant only a listener can say.
+
+  | File | Recording | Makes |
+  |---|---|---|
+  | `bsb-1852.mp3`, `bsb-1854.mp3`, `bsb-0496.mp3` | bigsoundbank.com, numbers 1852, 1854 and 0496 | `hoof_grass`, `hoof_sand`, `hoof_wood` |
+  | `bsb-1212.mp3`, `bsb-1543.mp3` | bigsoundbank.com, numbers 1212 and 1543 | `neigh`, `snort` |
+  | `bsb-0935.mp3`, `bsb-0986.mp3` | bigsoundbank.com, numbers 0935 and 0986 | `amb_birds`, `amb_stall` |
+  | `muusika-happiness.mp3` | archive.org, "Happiness" (Nancy Hollo) | `music_farm` |
+  | `muusika-valss.mp3` | archive.org, "St Louis Waltz" (Lucas Gonze) | `music_ride` |
+- Print font: `assets/fonts/Nunito.ttf` is the unchanged download; its address and SHA-256 are in `assets/ASSETS.csv`, and
+  `tests/unit/source_hashes.test.mjs` compares them. After an update of the font change the hash in the same pull request.
 
 ## Release
 Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after three jobs
@@ -114,7 +126,8 @@ one command at a time):
 1. Speed (NFR-008, about 3.5 minutes): `godot --path . res://src/tools/bench.tscn -- --out=<folder>/bench.json`, then
    `MUSTANGIMAA_BENCH=<folder>/bench.json node --test tests/acceptance/static/graphics.test.mjs`. "madal" must reach 30
    frames per second on both courses and in the jump, and the start screen must come within 15 s; otherwise no release.
-2. Look (NFR-015, about 2.5 minutes): `godot --path . res://src/tools/pictures.tscn -- --out=<folder>`, then
+2. Look (NFR-015, about 2.5 minutes): `godot --path . res://src/tools/pictures.tscn -- --out=<folder>` (`--only=16` makes
+   one picture; exit code 1 means that a picture or the video could not be made, and the log says which), then
    `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`. The owner looks at the 16 pictures
    and the video and, when a file in `assets/audio/` has changed since the last yes, listens in the game to the sounds and music
    of stable, farm, arena and meadow; without a yes there is no release.

@@ -1296,6 +1296,14 @@ func request_delete_profile(id: String) -> bool:
 	return true
 
 
+## The player the question on the confirm_delete screen is about: {name, avatar}, or {} on the other screens.
+func player_to_delete() -> Dictionary:
+	if _screen != "confirm_delete" or not _profiles.has(_delete_id):
+		return {}
+	var p: Dictionary = _profiles[_delete_id]["profile"]
+	return {"name": p["name"], "avatar": p["avatar"].duplicate()}
+
+
 func confirm_delete() -> bool:
 	if _screen != "confirm_delete" or not _profiles.has(_delete_id):
 		return false

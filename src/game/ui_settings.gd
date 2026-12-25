@@ -19,6 +19,8 @@ static func build(ui, core) -> void:
 	ui._home = close
 	var whole: VBoxContainer = ui._box
 	var halves: Array = ui._two_columns([0.0, 0.0], 48.0)
+	for half: VBoxContainer in halves:      # with one player everything fits without scrolling, also a folder of three lines (UX-43)
+		half.add_theme_constant_override("separation", 8)
 	ui._box = halves[0]
 	if has_player:
 		_player(ui, core, s)
@@ -66,9 +68,12 @@ static func _computer(ui, core, s: Dictionary) -> void:
 		ui.voice(slider, "settings." + key)
 	ui.sub("settings.save_dir")
 	var where: Label = ui.plain(s["save_dir"])
-	where.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY      # a path has no spaces to break at
+	where.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # after a slash; inside a name only when it is longer than the line
 	where.add_theme_font_size_override("font_size", 24)
-	ui.label("settings.rikutud").theme_type_variation = "Note"
+	var note: Label = ui.label("settings.rikutud")
+	note.theme_type_variation = "Note"
+	for l: Label in [where, note]:
+		l.add_theme_constant_override("line_spacing", -3)
 
 
 ## What a choice does: it is set, and the screen is drawn again with it.

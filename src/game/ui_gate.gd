@@ -6,6 +6,7 @@ const Mathprog = preload("res://src/core/math_progress.gd")
 const Pictures = preload("res://src/game/ui_task_pictures.gd")
 const Style = preload("res://src/game/ui_style.gd")
 const SYMBOLS := {"op.plus": "+", "op.minus": "−", "op.times": "×", "op.divided": ":", "word.equals": "=", "word.x": "x"}
+const ASKING := ["task.fraction.", "task.percent_of", "task.units."]      # questions whose text key stops before the number
 const ANSWER := 150.0           # pixels of an answer picture; the dots must be easy to see for a three-year-old
 const CLOCK := 210.0
 
@@ -14,7 +15,7 @@ static func build(ui, core) -> void:
 	var t: Dictionary = core.current_task()
 	var solved: bool = ui._form.has("solution")
 	ui.head(core.text("gate.title"), t["speech"] + (Mathprog.solution_steps(t) if solved else []))
-	var question: Label = ui.plain(_line(core, t["speech"]))
+	var question: Label = ui.plain(sentences(core, t["speech"]))
 	question.theme_type_variation = "Sub"
 	question.add_theme_font_size_override("font_size", 34)
 	_things(ui, t, solved)
@@ -132,6 +133,25 @@ static func _hint_row(ui, line: Array, dots: float, parent: Node) -> void:
 			var l: Label = ui.plain(ui.in_letters(part["text"]), both)
 			l.add_theme_font_size_override("font_size", 24 if part["picture"] != null else 48)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## The question as it is written: every sentence begins with a task.* key and ends with its mark (UX-41). A calculation ends with
+## "= ?", which is read as "Kui palju see on?".
+static func sentences(core, keys: Array) -> String:
+	var parts := []
+	for k: String in keys:
+		if parts.is_empty() or k.begins_with("task."):
+			parts.append([])
+		parts[-1].append(k)
+	var out := []
+	for part: Array in parts:
+		if part == ["task.how_much"]:
+			out.append("?")
+			continue
+		var text := _line(core, part)
+		var asks: bool = ASKING.any(func(a): return part[0].begins_with(a))
+		out.append(text if text[-1] in [".", "?", "!", "="] else text + ("?" if asks else "."))
+	return " ".join(out)
 
 
 ## Speech keys as a written text: signs for the words of a calculation, and digits for numbers. A large number is read in

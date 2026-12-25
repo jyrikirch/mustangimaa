@@ -169,6 +169,13 @@ func _farm_walk(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and core.screen() in ["settings", "confirm_delete"]:      # UX-42: Esc and gamepad B
+		if core.screen() == "settings":
+			core.close_settings()
+		else:
+			core.cancel_delete()      # the safe answer
+		_handled()
+		return
 	if event.is_action_pressed("pause"):
 		if not core.pause() and core.screen() == "pause":
 			core.pause_select("continue")

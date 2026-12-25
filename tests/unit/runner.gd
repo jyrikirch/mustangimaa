@@ -43,7 +43,7 @@ func _run() -> void:
 			_current = "%s.%s" % [f.get_basename(), m["name"]]
 			count += 1
 			print("RUN  ", _current)
-			suite.call(m["name"], self)
+			await suite.call(m["name"], self)      # a test may wait for real frames, for example for the layout of a screen
 			for e in errors.take():
 				check(false, e)
 	OS.remove_logger(errors)

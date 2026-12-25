@@ -18,6 +18,7 @@ const PARTS := {
 var _loops := {}               # file name -> its player, for music and ambience that can be heard now
 var _hooves := AudioStreamPlayer.new()
 var _hoof_now := ""            # file and gait
+var _arrived := false          # the player has been heard of inside the part since the last jump
 
 
 func _ready() -> void:
@@ -43,8 +44,22 @@ func _step(hooves: Dictionary) -> void:
 		_hoof_now = now
 		_hooves.pitch_scale = part["pitch"]
 		_loop(_hooves, "hoof_" + hooves["surface"], part["from"])
-	elif _hooves.get_playback_position() >= part["from"] + part["seconds"]:
-		_hooves.seek(_hooves.get_playback_position() - part["seconds"])
+		_arrived = false
+		return
+	var at := _hooves.get_playback_position()
+	var to := place_in(part, at)
+	if to == at:
+		_arrived = true
+	elif _arrived or at > part["from"]:      # just after a jump the player may still tell its old place, before the part
+		_hooves.seek(to)
+		_arrived = false
+
+
+## Where in the file the sound of a part goes on: at the same place when that is inside the part, otherwise inside it, whole
+## parts away. Before the part means that the file has ended and begun again from its start, with another gait (CODE-37).
+static func place_in(part: Dictionary, at: float) -> float:
+	var into: float = at - part["from"]
+	return at if into >= 0.0 and into < part["seconds"] else part["from"] + fposmod(into, part["seconds"])
 
 
 ## Brings the wanted loop of a bus up to full loudness and all others of that kind down to silence.

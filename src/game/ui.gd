@@ -25,6 +25,7 @@ const START_CARD := 262.0
 const WIDTH := {"profile_create": 1660, "gate": 880, "pause": 560, "parent_gate": 680, "settings": 1700,
 	"confirm_delete": 780, "reminder": 780, "farm": 1080}      # farm: naming a horse
 const GAP := 12
+const TILE_MARGIN := 11.0       # above and below what is on a tile of the side panel
 ## The tone of every action of the stable (FR-036 AC-3).
 const TONE := {"brush": "Sand", "comb": "Rose", "hooves": "Green", "water": "Blue", "feed": "Yellow", "treats": "Lilac"}
 
@@ -481,9 +482,23 @@ func tile(text: String, texture: Texture2D, action: Callable, kind: String, pare
 	if font.get_multiline_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > width - 16.0:      # one very long word
 		name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		name.custom_minimum_size = Vector2(0, 2.0 * font.get_height(24))
-	b.custom_minimum_size.y = both.get_combined_minimum_size().y + (12.0 if _side_panel() else 28.0)
+	b.custom_minimum_size.y = both.get_combined_minimum_size().y + 28.0      # in the side panel _level() decides
 	_finish(b, action, parent, text, say)
 	return b
+
+
+## Gives the names in each row of tiles the same height and every tile the same margin, so that the pictures stand level and
+## equally far from the edge, also when only one of the names needs two lines. The tiles must be in the panel already: only there
+## do the names have their font.
+func _level(tiles: GridContainer) -> void:
+	for i in range(0, tiles.get_child_count(), tiles.columns):
+		var row := tiles.get_children().slice(i, i + tiles.columns)
+		var names := row.map(func(b): return b.get_child(0).get_child(1))
+		var high: float = names.map(func(l): return l.get_combined_minimum_size().y).max()
+		for l: Label in names:
+			l.custom_minimum_size.y = high
+		for b: Button in row:
+			b.custom_minimum_size.y = b.get_child(0).get_combined_minimum_size().y + 2.0 * TILE_MARGIN
 
 
 func _finish(b: Button, action: Callable, parent: Node, fid: String, say) -> void:
@@ -531,6 +546,7 @@ func chips(items: Array, chosen, on_pick: Callable, fid: String, parent: Node = 
 		voice(b, it[2])
 		if select(b, value == chosen).button_pressed:
 			taken = b
+	Focus.link_along(r.get_children())      # Godot itself would go from a chip to a slider close below it
 	return taken
 
 
@@ -632,8 +648,7 @@ func _start() -> void:
 	for p in s["profiles"]:
 		if p["readable"]:
 			var id: String = p["id"]
-			var b := tile(p["name"], load(ICON % ("faces/%s_%s" % [p["avatar"]["gender"], p["avatar"]["face"]])),
-				func(): core.select_profile(id), "Card", r, START_CARD, 130.0)
+			var b := tile(p["name"], _face(p["avatar"]), func(): core.select_profile(id), "Card", r, START_CARD, 130.0)
 			b.set_meta("fid", "profile|" + id)
 		else:
 			_grow(plain(core.text(p["message_key"]), well(r))).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -641,6 +656,10 @@ func _start() -> void:
 		tile(core.text("start.new_player"), load(ICON % "menu/new_player"), func(): core.begin_new_profile(), "Card", r, START_CARD, 130.0, "start.new_player")
 	if s["message_key"] != "":
 		sub(s["message_key"])
+
+
+func _face(avatar: Dictionary) -> Texture2D:
+	return load(ICON % ("faces/%s_%s" % [avatar["gender"], avatar["face"]]))
 
 
 func _create() -> void:
@@ -861,6 +880,7 @@ func _stall_actions(home: bool) -> void:
 		_action("stall.treats", func(): _open_panel("treats"), "food/carrot", TONE["treats"], actions)
 	_action("stall.switch_horse", _switch_horse, "menu/switch_horse", "Button", actions)
 	_action("stall.cabinet", _cabinet, "awards/rosette", "Button", actions)
+	_level(actions)
 
 
 ## A button of the side panel: a picture with its name under it, half a row wide.
@@ -899,6 +919,7 @@ func _food_panel(kind: String) -> void:
 		_action("common.back", _close_panel, "menu/back", "Button", r)
 	else:
 		button("common.back", _close_panel)
+	_level(r)
 
 
 func _switch_horse() -> void:
@@ -1048,6 +1069,10 @@ func _parent_gate() -> void:
 
 func _confirm() -> void:
 	head(core.text("confirm.delete"))
+	var who: Dictionary = core.player_to_delete()      # UX-40: with several players a wrong row must be noticed here
+	var player := line(well())
+	picture(_face(who["avatar"]), player, Vector2.ONE * 96.0)
+	_grow(plain(in_letters(who["name"]), player)).theme_type_variation = "Title"
 	var r := line()
 	button("confirm.no", func(): core.cancel_delete(), "Main", r)
 	button("confirm.yes", func(): core.confirm_delete(), "", r)

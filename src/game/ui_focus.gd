@@ -40,12 +40,17 @@ static func link_rows(box: Node) -> void:
 		else:
 			same[0].append(c)
 	for row: Array in rows:
-		for i in row.size() - 1:
-			row[i].focus_neighbor_right = row[i].get_path_to(row[i + 1])
-			row[i + 1].focus_neighbor_left = row[i + 1].get_path_to(row[i])
+		link_along(row)
 	for i in rows.size() - 1:
 		_link(rows[i], rows[i + 1], "focus_neighbor_bottom")
 		_link(rows[i + 1], rows[i], "focus_neighbor_top")
+
+
+## Left and right go from one control of a row to the next.
+static func link_along(row: Array) -> void:
+	for i in row.size() - 1:
+		row[i].focus_neighbor_right = row[i].get_path_to(row[i + 1])
+		row[i + 1].focus_neighbor_left = row[i + 1].get_path_to(row[i])
 
 
 static func _link(from: Array, to: Array, side: String) -> void:

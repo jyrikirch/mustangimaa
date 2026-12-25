@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Makes the game's sounds (assets/audio/*.ogg) from real recordings (FR-020 AC-5 to AC-7). Nothing is synthesised: the
 // recordings are cut, joined, evened out in loudness and changed in tone, and that is what the "changes:" notes in
-// assets/ASSETS.csv say. Decision A0FA0B46 names the recordings; their page addresses and authors are in ASSETS.csv.
+// assets/ASSETS.csv say. Decision A0FA0B46 names the recordings; their page addresses, authors, file names and
+// SHA-256 are in ASSETS.csv, and a file with another hash is not used.
 //
 // Usage: node tools/audio/cut_recordings.mjs <folder with the downloaded .mp3 files> [name ...]
 // Needs VLC in its default folder (decoding and Ogg Vorbis). Prints what it measured in every finished file.
 // Afterwards: godot --headless --path . --import, then the tests of FR-020.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -71,9 +73,15 @@ function writeWav(file, sound) {
   writeFileSync(file, b);
 }
 
+// The downloads as they were on 2026-12-25: file name -> SHA-256. The cut times fit only these files.
+const SOURCES = new Map([...readFileSync(new URL('../../assets/ASSETS.csv', import.meta.url), 'utf8')
+  .matchAll(/ as (\S+\.mp3) \(sha256 ([0-9a-f]{64})\)/g)].map((m) => [m[1], m[2]]));
+
 const decoded = {};
 function recording(name) {
   if (!decoded[name]) {
+    const found = createHash('sha256').update(readFileSync(join(folder, `${name}.mp3`))).digest('hex');
+    if (found !== SOURCES.get(`${name}.mp3`)) throw new Error(`${name}.mp3 is not the recording named in assets/ASSETS.csv (SHA-256 ${found})`);
     const wav = join(work, `${name}.wav`);
     vlc(join(folder, `${name}.mp3`), `acodec=fl32,channels=2,samplerate=${RATE}`, 'wav', wav);
     decoded[name] = readWav(wav);
