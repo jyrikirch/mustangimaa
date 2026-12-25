@@ -1,0 +1,50 @@
+# ADR-004: Threat model (Ohumudel)
+Date: 2026-12-24 · Author (agent): developer · Status: accepted · Requirement IDs: SEC-001 to SEC-008, NFR-011, NFR-012, SMB-APP-4
+
+## Context
+Version 1 went without a written threat model, a risk the human accepted for that version only (B962569E). Version 2 adds
+18 MB of downloaded 3D models and textures. This is a short STRIDE-style model of the whole game.
+
+**What is worth protecting**
+1. The child's data: first name or nickname, chosen face, age group, progress. It stays on the family PC.
+2. The family PC: the game must never become a way to run foreign code.
+3. The release: parents trust that the exe is what this repository builds.
+
+**Who or what could do harm:** a save folder copied from another PC or USB stick; a changed or badly made model or
+texture file; a compromised build dependency (Godot release, GitHub action, Renovate update); someone with write access
+to the repository or the GitHub release; a child or sibling at the same PC. The game has no network connection, no
+server, no accounts and no payments, so there is no remote attacker at run time.
+
+**Trust boundaries:** save folder and settings file → game · downloaded asset files → repository → Godot importer →
+exe · GitHub Actions, Godot release and scanners → build · GitHub release page → the parent's PC.
+
+## Decision: threats and how they are handled
+
+| # | Part | Threat (STRIDE) | What stops it | What is left |
+|---|---|---|---|---|
+| 1 | Save files (`save/*.json`, `seaded.json`) | Tampering, elevation: a file made to run code when it is loaded | Plain JSON with a schema (`profile_schema.gd`), at most 1 MB, unknown fields dropped. No Godot resource, scene or script is ever loaded from the save folder; the locked SEC-003 test forbids the unsafe calls | Anyone with the folder can change a child's stars. Accepted: it is a game |
+| 2 | Save files | Information disclosure: the child's name | Local files only, no network code (SEC-002 test), no names in the log, the form suggests a nickname | Another user of the PC, or whoever finds the USB stick, can read the names. Accepted, and the guide says where the files are |
+| 3 | Save files | Denial of service: broken or half-written files | Temporary file and rename, `.bak`, unreadable files are set aside as `.rikutud` | none known |
+| 4 | Parent gate | Elevation: a child gets into the settings | Documented as a child lock, not a security control (SEC-005) | Accepted |
+| 5 | Downloaded 3D models and textures (Quaternius, ambientCG) | Tampering, elevation: a crafted glTF, FBX, JPG or PNG that attacks a parser | The files are read only by Godot's importer, on the developer's PC and in CI, never on a player's PC: the exe holds only the converted meshes and pictures. Models carry no scripts; the import script (`tools/import/model_import.gd`) keeps only meshes, bones and ten named animations, and drops the rest. The `test` job imports first, with a read-only token and no secrets | A parser flaw in Godot could be used against the build. The `release` job imports too and can sign and publish (see 9). The files are fixed in git and change only by a reviewed pull request |
+| 6 | Models and textures | Repudiation, legal: a file with another licence or origin gets in | `assets/ASSETS.csv` names page, licence and author of every file; CI fails without an entry, without CC0 for world models, for a model without its licence file, and for unused files | The CC0 statement was read on the pack pages once (2026-12-24). A later change of a page does not change what was granted |
+| 7 | Models and textures | Denial of service: files so large that the game does not start | Only used files are copied (`tools/art/prepare_models.py`), exe size limit in the release job, start time and frame rate measured on the reference PC before each release (NFR-008). After a small Godot update, which goes out by itself, they are measured within 7 days | A slow engine update can be out for up to 7 days, or longer when nobody answers |
+| 8 | Build dependencies | Tampering: a poisoned Godot release or GitHub action | Actions pinned by commit hash, Godot checked against the published SHA-512 list, new versions wait 3 days, no addons and no packages in the game. Only small Godot updates of an approved game are released without the user; larger ones and any other change wait for a yes (`tools/release/plan.mjs`) | The hash list comes from the same place as the archive, and small Godot updates merge and are released by themselves; the user chose that (FAAFEA1A) and looks at each within 7 days (open finding SEC-F-2, medium) |
+| 9 | Building and signing the release | Elevation: code in the release job uses the signing token | The job runs only on `main` after `test` and `scan` passed and `plan` said `release` for the same commit; `plan` has a read-only token; the tools in `src/tools` are not in the exe | One job both builds and signs, and may also open issues (SEC-F-8, low) |
+| 10 | The release page | Spoofing: a false exe is offered | SHA-256 checksum, sigstore build provenance, built only in CI from `main`; the guide shows how to check both | The checksum lies beside the exe, so only the provenance proves the origin (SEC-F-6, low). The exe has no Authenticode signature, so Windows warns; the parent decides |
+| 10a | The user's yes (`release/approvals.json`) | Spoofing, repudiation: a release goes out that the user never approved | The newest record must be a yes from the user with its decision ID, the hash of exactly this game, the hashes of all pictures and the video, and measured speed within the limits; a no stops everything after it; a withdrawn game stays held back until a yes that knows of the withdrawal, even when nobody recorded a no; an engine version that was withdrawn with one game does not come back by itself with a newer one (SEC-F-17); an unreadable file or an unreachable GitHub releases nothing | The script cannot tell who wrote the record. Whoever may merge into `main` could write a false one; the pull request, the branch protection and the decision log are what shows it |
+| 11 | Files next to the exe | Tampering: an `override.cfg` or `.pck` changes the game | Overrides are off in `project.godot`; the data is inside the exe | Whoever can write there can replace the exe itself. Accepted |
+| 12 | Test and picture commands | Elevation: test hooks reachable by players | `debug_*` functions do nothing in a release build; `src/tools` is left out of the exe; the commands run on a throw-away folder | none known |
+
+## Alternatives considered (including "do nothing" and "write it ourselves")
+- Do nothing: allowed only for version 1.
+- Import the models at run time from files beside the exe: rejected, because it would move the parsers for foreign files to
+  the players' PCs (threat 5).
+- Convert the models in a separate sandbox and commit only the result: safer against a flaw in the importer, but the
+  origin could no longer be compared with the pack, and every Godot update would need the conversion by hand.
+
+## Consequences: security & maintenance cost
+- New dependencies (direct/transitive): none.
+- Review this model when a new kind of outside file, a network function or a new release path is added, and at each new
+  requirements version.
+- Open items with an owner in the security follow-ups: SEC-F-2, SEC-F-6, SEC-F-8, SEC-F-9. None is high.

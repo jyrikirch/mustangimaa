@@ -1,0 +1,478 @@
+{
+  "project": "mustangimaa",
+  "stage": "approval",
+  "iteration": 9,
+  "status": "in_progress",
+  "web": false,
+  "created": "2026-12-20T06:02:58Z",
+  "history": [
+    {
+      "stage": "requirements",
+      "iteration": 0,
+      "result": "draft ready for review (web=no)",
+      "ts": "2026-12-20T06:16:00Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 0,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-20T06:20:00Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 0,
+      "result": "waiting: Sign off Mustangimaa version 1",
+      "ts": "2026-12-20T06:22:00Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 0,
+      "result": "signed off v1; run mandate: run to release",
+      "ts": "2026-12-20T06:26:00Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 0,
+      "result": "TESTS_READY: 141 tests locked (6 manual)",
+      "ts": "2026-12-20T07:01:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 1,
+      "result": "waiting: Set up Godot, GitHub and the CI files",
+      "ts": "2026-12-20T07:02:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 1,
+      "result": "setup done; developer started",
+      "ts": "2026-12-20T07:40:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 1,
+      "result": "DEV_COMPLETE: 114/114 game, 26/27 static",
+      "ts": "2026-12-20T08:35:00Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 1,
+      "result": "scan complete (1 blocking finding to triage); 5 reviewers started",
+      "ts": "2026-12-20T08:40:00Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 1,
+      "result": "reviews done: arch fail 1H, security fail 1C, code pass, ux fail 2H, ui n/a",
+      "ts": "2026-12-20T08:52:00Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 1,
+      "result": "ESCALATE; waiting: How to handle the safety gaps",
+      "ts": "2026-12-20T09:05:00Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 1,
+      "result": "human: accept missing threat model as risk, fix the rest. Rework for iteration 2: (1) release waits for test+scan; (2) read-aloud on focus/hover; (3) error text contrast, spoken errors, focus to field; (4) button text contrast 4.5:1; (5) valid UI review + UX manual playtests",
+      "ts": "2026-12-20T09:10:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 2,
+      "result": "DEV_COMPLETE: 114/114 game, 26/27 static",
+      "ts": "2026-12-20T09:35:00Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 2,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-20T09:40:00Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 2,
+      "result": "reviews done: arch fail 1H, security pass, code pass, ux pass, ui skipped",
+      "ts": "2026-12-20T09:55:00Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 2,
+      "result": "REWORK: (1) Renovate updates get CI; (2) real Estonian voice lines + CI check against silent placeholders; (3) UX manual playtests completed; waiting: How to get the Estonian voice",
+      "ts": "2026-12-20T10:10:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 3,
+      "result": "human will run a TartuNLP voice script; developer started on iteration 3",
+      "ts": "2026-12-20T10:20:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 3,
+      "result": "Renovate fix and voice script done; waiting: Run the voice script",
+      "ts": "2026-12-20T10:35:00Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 3,
+      "result": "DEV_COMPLETE: 1254 real voice lines, 114/114 game, 26/27 static",
+      "ts": "2026-12-20T18:18:34Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 3,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-20T18:20:44Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 3,
+      "result": "reviews done: arch pass, security pass, code pass, ux fail 2H (no walking character; jump opens pause), ui skipped",
+      "ts": "2026-12-20T18:31:53Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 3,
+      "result": "ESCALATE; waiting: How to finish the game movement controls",
+      "ts": "2026-12-20T18:40:10Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 3,
+      "result": "human: one more round (iteration 4 only). Rework: (1) jump must not open the pause menu (UX-18/19); (2) walking character with collisions on the farm (UX-17); licence of GitHub main decided later",
+      "ts": "2026-12-21T04:56:02Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 4,
+      "result": "DEV_COMPLETE: walking character with collisions, jump no longer pauses; 114/114 game, 46 unit",
+      "ts": "2026-12-21T05:18:27Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 4,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-21T05:21:50Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 4,
+      "result": "reviews done: arch pass, security pass, code pass, ux pass, ui skipped",
+      "ts": "2026-12-21T05:34:35Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 4,
+      "result": "PASS; committed cd67629 and pushed iteration-4; waiting: Before the first merge",
+      "ts": "2026-12-21T05:44:19Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "branch protection on main set (test, scan); 75 min CI accepted; waiting: Fix the licence commit on GitHub main",
+      "ts": "2026-12-21T05:51:27Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "human keeps GPL-3.0; main joined into iteration-4; pull request 1 opened; waiting for CI",
+      "ts": "2026-12-24T07:19:40Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "CI on pull request 1: scan pass, test fail (unzip missing on the Windows runner in install-godot.sh, tests never started); waiting: Extra round for CI, and the voice licence",
+      "ts": "2026-12-24T07:21:26Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 4,
+      "result": "human: allow iteration 5; accept CC BY-NC-SA 4.0 for the voices. Rework: (1) CI install script must not need unzip; (2) correct the voice licence records",
+      "ts": "2026-12-24T07:26:25Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 5,
+      "result": "DEV_COMPLETE: CI install script works without unzip, voice licence records corrected, NFR-011 test narrowed for voices by human decision; 114/114 game, 26/27 static",
+      "ts": "2026-12-24T07:39:54Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "scan complete (1 known finding); UI review skipped (no web); 4 reviewers started",
+      "ts": "2026-12-24T07:42:17Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "reviews done: arch pass, security pass, code pass, ux pass, ui skipped",
+      "ts": "2026-12-24T07:47:34Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 5,
+      "result": "PASS; opening a pull request and waiting for CI",
+      "ts": "2026-12-24T07:53:40Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "CI on pull request 2: scan pass, 114 game and 46 unit tests pass on GitHub, static tests step fails (Node 24 does not take a folder after --test); small CI fix in the same round",
+      "ts": "2026-12-24T07:55:46Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 5,
+      "result": "DEV_COMPLETE (second CI fix): static tests step names the files, works on Node 24, cannot pass with zero tests",
+      "ts": "2026-12-24T08:04:19Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 5,
+      "result": "repeated reviews done: arch pass, security pass, code pass, ux pass, ui skipped; human accepts manual NFR-008 measurement for version 1",
+      "ts": "2026-12-24T08:30:18Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 5,
+      "result": "repeated gate PASS; pushing the CI fix to pull request 2",
+      "ts": "2026-12-24T08:36:53Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "CI green on pull request 2; waiting: Your manual release checks",
+      "ts": "2026-12-24T08:38:36Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 5,
+      "result": "human stopped the release: graphics not good enough; a sample scene with free models is being made outside the project; waiting: Approve the new look",
+      "ts": "2026-12-24T09:10:52Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 5,
+      "result": "human approved the new look; reopening requirements for the graphics",
+      "ts": "2026-12-24T09:48:59Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 5,
+      "result": "version 2 drafted: new graphics",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 5,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 5,
+      "result": "waiting: Sign off version 2",
+      "ts": "2026-12-24T09:56:15Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 5,
+      "result": "version 2 signed off",
+      "ts": "2026-12-24T09:59:29Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 5,
+      "result": "192 tests ready; 50 new ones fail as expected",
+      "ts": "2026-12-24T10:38:10Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 6,
+      "result": "DEV_COMPLETE: 192/192 acceptance tests; security scan complete",
+      "ts": "2026-12-24T12:12:36Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 6,
+      "result": "architecture, security, code and ux pass: 0 critical, 0 high; ui skipped",
+      "ts": "2026-12-24T12:21:21Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 6,
+      "result": "ESCALATE: three signed-off must criteria not met on screen, three view bugs. Waiting for: one more round of small fixes; automatic game engine updates",
+      "ts": "2026-12-24T12:29:26Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 6,
+      "result": "human: one more round, three look fixes, small engine updates automatic; requirements reopened for version 3",
+      "ts": "2026-12-24T12:59:02Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 6,
+      "result": "version 3 ready for review",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 6,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 6,
+      "result": "waiting for: sign-off of version 3",
+      "ts": "2026-12-24T13:03:09Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 6,
+      "result": "version 3 signed off; run mandate: run to release after the human accepts the look",
+      "ts": "2026-12-24T13:05:01Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 6,
+      "result": "238 tests ready; 28 new ones fail as expected; 8 more must criteria found unmet on screen",
+      "ts": "2026-12-24T13:33:19Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 7,
+      "result": "DEV_COMPLETE: 238/238 acceptance tests; security scan complete",
+      "ts": "2026-12-24T14:28:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 7,
+      "result": "architecture, security, code and ux pass: 0 critical, 0 high; ui skipped",
+      "ts": "2026-12-24T14:52:13Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 7,
+      "result": "ESCALATE: picture hints, skipping explanations without a mouse and the reins in the jump are only partly met. Waiting for: one more small round",
+      "ts": "2026-12-24T15:02:50Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 7,
+      "result": "human: continue until done, up to iteration 10, small fixes only; look suits",
+      "ts": "2026-12-24T20:18:50Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "272 tests ready; 24 fail as expected. Waiting for: approval of the changed locked tests; when a horse is nervous",
+      "ts": "2026-12-24T21:15:49Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "human: locked test changes approved; nervous = refusing an obstacle; requirements reopened for version 4",
+      "ts": "2026-12-25T04:32:14Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 8,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-25T04:32:14Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 8,
+      "result": "version 4 signed off (one sentence, FR-020 AC-3)",
+      "ts": "2026-12-25T04:34:05Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 8,
+      "result": "274 tests ready for version 4; 25 fail as expected",
+      "ts": "2026-12-25T04:41:11Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 8,
+      "result": "DEV_COMPLETE: 274/274 acceptance tests, 86 unit tests; lock 35 of 35 checked. CI is run on a draft pull request before the reviews",
+      "ts": "2026-12-25T05:56:09Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 8,
+      "result": "GitHub CI green on f72f954 (draft pull request 3): 221 game, 50 static passed and 3 skipped, 86 unit; scan passed",
+      "ts": "2026-12-25T06:03:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 8,
+      "result": "SCAN COMPLETE (1 finding); four reviewers started, UI review skipped",
+      "ts": "2026-12-25T06:03:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 8,
+      "result": "architecture, security, code and ux: pass, 0 critical, 0 high; ui skipped (no web interface)",
+      "ts": "2026-12-25T06:16:08Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 8,
+      "result": "PASS (decision 2DB9BC91). Waiting for: the human tries the game and accepts pictures, video and speed",
+      "ts": "2026-12-25T06:27:24Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 8,
+      "result": "human: not accepted; squeaking sound to be removed, interface to be made more modern. Waiting for: choice of interface style",
+      "ts": "2026-12-25T06:35:41Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 9,
+      "result": "human chose interface sample 1 (light, airy). Requirements reopened for version 5: interface look, real recorded sounds",
+      "ts": "2026-12-25T06:38:33Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 9,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-25T06:44:34Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 9,
+      "result": "version 5 ready. Waiting for: sign-off of version 5; approval of the changes to locked tests",
+      "ts": "2026-12-25T06:44:34Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 9,
+      "result": "version 5 signed off; run mandate to release; four locked test changes approved",
+      "ts": "2026-12-25T06:46:10Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 9,
+      "result": "295 tests ready for version 5; 20 fail as expected; lock 42 files checked; only the four approved existing tests changed",
+      "ts": "2026-12-25T07:26:18Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 9,
+      "result": "DEV_COMPLETE: 295/295; draft PR and CI before the reviews",
+      "ts": "2026-12-25T08:58:41Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 9,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on 2081009",
+      "ts": "2026-12-25T09:16:36Z"
+    }
+  ]
+}
