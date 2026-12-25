@@ -9,12 +9,12 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
 1. `godot --headless --path . --import` (once after a checkout; creates `.godot/` and `i18n/texts.et.translation`, and
    prepares the 3D models with `tools/import/model_import.gd`).
 2. Lint: `godot --headless --path . -s res://tools/ci/check_scripts.gd`. Unit tests:
-   `godot --headless --path . -s res://tests/unit/runner.gd` (all unit tests are GDScript; they run on the first
-   frame, so the scene tests `test_farm_walk.gd` and `test_input_focus.gd` can build the world and the UI and send
-   real key and gamepad events through the viewport).
+   `godot --headless --path . -s res://tests/unit/runner.gd` (they run on the first frame, so the scene tests
+   `test_farm_walk.gd` and `test_input_focus.gd` can build the world and the UI and send real key and gamepad events
+   through the viewport) and `node --test tests/unit/*.test.mjs` (release rules).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
-   a folder; the summary must show 53 tests).
+   a folder; the summary must show 56 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
@@ -41,8 +41,11 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
 - Own textures: `godot --headless --path . -s res://tools/art/make_textures.gd`. Pictures of the far trees (needs a
   screen; again after a change to a tree, its material or the light): `godot --path . res://tools/art/make_far_trees.tscn`.
   After both: `--import`, `prepare_models.py --imports`, `--import`.
-- Icons: `python tools/art/make_icons.py`. Sounds and music: `python tools/audio/make_sounds.py` (needs VLC for
-  the Ogg Vorbis encoding, see the script header).
+- Pictures of the menus: the SVG files in `assets/ui/` are the source, edit them by hand. No black outlines; a pale shape gets an
+  edge in a darker tone of its own colour (the tests of FR-036 AC-5 check it).
+- Sounds and music (FR-020): download the recordings named in `assets/ASSETS.csv` (rows `audio/`) under the names the script uses
+  (`bsb-1852.mp3` is number 1852 of bigsoundbank.com), then `node tools/audio/cut_recordings.mjs <folder> [name ...]` (needs VLC),
+  `--import` and the tests. Tests measure tones, joins and gaits; whether a sound is pleasant only a listener can say.
 
 ## Release
 Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after three jobs
@@ -65,7 +68,7 @@ and its reason to the summary page of the run.
 | `release`, `approved` | the newest record in `release/approvals.json` is the user's yes to exactly this game and Godot version | the release goes out |
 | `release`, `engine_patch` | only the last part of the Godot version is higher than in the last release (4.8 -> 4.8.1), and the game is the one the user said yes to | the release goes out by itself, and CI opens the follow-up issue |
 | `none` | the game and Godot are those of the last release; only tools, tests, workflows or documents changed | nothing; the change goes along with the next release |
-| `hold` | everything else, also a no, an incomplete yes, the very first release without its own yes, and a game that was withdrawn (marked as pre-release) until a newer yes | nothing until the user has said yes |
+| `hold` | everything else, also a no, an incomplete yes, the very first release without its own yes, a game that was withdrawn (marked as pre-release) until a newer yes, and a small Godot update after a version that was withdrawn with any game, until a yes to that version or a higher one | nothing until the user has said yes |
 
 `game_hash` covers every file the game is made of (code, assets, texts, project, import and export settings), but not
 `src/tools/` (benchmark and picture commands). Whatever it leaves out is left out of the exe too (`exclude_filter` in
@@ -83,7 +86,7 @@ pre-release has no `release.json`: fix that and run the job again.
     "pictures": {"pilt-01.png": "<sha256>", "pilt-02.png": "<sha256>", "video.avi": "<sha256>"},
     "bench": {"pony_course": 0, "jump": 0, "meadow_course": 0, "start_screen_seconds": 0}}
    ```
-   `pictures` needs all 13 pictures and the video (`sha256sum *.png video.avi`), `bench` the average frames per second on
+   `pictures` needs all 16 pictures and the video (`sha256sum *.png video.avi`), `bench` the average frames per second on
    "madal" and the time to the start screen from `bench.json`. For a no, `"decision": "no"` with the same first six fields is
    enough. A yes to a game and Godot version that was withdrawn before also needs all its withdrawn versions, for example
    `"despite_withdrawn": ["0.1.8"]`; without them nothing is released. A yes to a higher Godot version does not need it.
@@ -112,8 +115,9 @@ one command at a time):
    `MUSTANGIMAA_BENCH=<folder>/bench.json node --test tests/acceptance/static/graphics.test.mjs`. "madal" must reach 30
    frames per second on both courses and in the jump, and the start screen must come within 15 s; otherwise no release.
 2. Look (NFR-015, about 2.5 minutes): `godot --path . res://src/tools/pictures.tscn -- --out=<folder>`, then
-   `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`. The owner looks at the 13 pictures
-   and the video; without a yes there is no release.
+   `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`. The owner looks at the 16 pictures
+   and the video and, when a file in `assets/audio/` has changed since the last yes, listens in the game to the sounds and music
+   of stable, farm, arena and meadow; without a yes there is no release.
 3. Trees and grass where the game says they are: `godot --path . --disable-vsync
    -s res://tests/acceptance/game/runner.gd -- "--filter=FR-032 / AC-1"`.
 

@@ -31,7 +31,9 @@ service, so there is no image to build or deploy.
 - Withdrawn releases (amended in iteration 8, ARCH-34 / SEC-F-14): `plan` also fetches `release.json` of every pre-release and
   passes them as `--withdrawn`. A game that was withdrawn is held back, also its small Godot updates, until a newer yes: one to
   a higher Godot version, or one that names the withdrawn versions in `despite_withdrawn`. So forgetting to record a no cannot
-  publish it again. If a pre-release has no `release.json`, the job fails.
+  publish it again. If a pre-release has no `release.json`, the job fails. Amended in iteration 9 (SEC-F-17): a small Godot update
+  goes out by itself only when no release with an engine version above the one in the yes, up to the new one, was ever withdrawn,
+  whatever game it held (`tests/unit/release_rules.test.mjs`).
 - The game hash leaves out the benchmark and picture commands (`src/tools/`), which are not in the exe. Every file it leaves out
   is also in `exclude_filter`, so nothing can reach the exe without being covered by the yes. The one exception is
   `i18n/texts.et.translation`, which every import makes from `i18n/texts.csv` (that file is in the hash).

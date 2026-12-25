@@ -1,6 +1,9 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 4 · Sign-off decision ID: B284E468-307D-4347-B3D0-3AB83BFC29D9
+Status: SIGNED_OFF · Version: 5 · Sign-off decision ID: FDFAD5F6-87BA-4096-9F50-EFCFC36E409A
 Web interface: no
+
+Muudatus nõuete versioonis 5: kasutajaliides saab kinnitatud näidise 1 („õhuline“) välimuse ja sünteesitud helid asendatakse päris salvestistega (otsused 6D28A27E, 22C737C4 ja A167B358). Uued on FR-036, FR-020 AC-5 kuni AC-7 ja FR-026 AC-6; täpsustatud on NFR-015 (kolm menüüpilti juures, helide kuulamine). Mängu reeglid, tekstid, ettelugemise hääled ja salvestused ei muutu.
+Kinnitatud liidese näidis: `.factory/requirements/naidis/liides.png`; selle värvid, ümarused ja mõõdud on failis `naidis/liides.html` (klass „a“; klassid „b“ ja „c“ on tagasi lükatud näidised).
 
 Muudatus nõuete versioonis 4: FR-020 AC-3 ütleb nüüd, millal hobune on närviline: siis, kui ta keeldub tõkke ees (otsus B0A096A6). Muu ei muutu.
 
@@ -222,6 +225,9 @@ Mängus on päris salvestatud helid ja akustiline taustamuusika.
 - AC-2: **Given** mängija on tallis, talus või väljakul **When** koht vahetub **Then** taustamuusika ja keskkonnahelid (tallihelid, linnulaul) vahetuvad sujuvalt selle koha omaks.
 - AC-3: **Given** hobune on valitud **When** ta on rahulolev, närviline (hobune on närviline siis, kui ta keeldub tõkke ees, vt FR-014 AC-3) või annab märku **Then** kõlab hirnumine või turtsumine.
 - AC-4: **Given** seaded **When** lapsevanem muudab muusika, helide või hääle valjust (0–100) **Then** muutus kehtib kohe ja salvestub.
+- AC-5: **Given** mängu helid (kabjad murul, liival ja puidul, hirnumine, turtsumine, linnulaul, tallihelid) ja muusikapalad **When** kontrollitakse varude nimekirja `assets/ASSETS.csv` **Then** igal failil on oma rida (mitte ühine rida kogu kausta kohta), kus on salvestise lehe aadress (https), autor, litsents (NFR-011) ja märge, mida on muudetud; autor ei ole projekt ise ja ükski fail ei ole tehtud helisünteesiga (`tools/audio/make_sounds.py` ega muu sarnasega). Salvestist võib lõigata, puhastada, teiste salvestistega kokku panna ning selle valjust ja kõlavärvi muuta. See ei käi ettelugemise häälte (`assets/voice/`) ega vaikse abifaili `vaikus.ogg` kohta.
+- AC-6: **Given** linnulaulu ja tallihelide fail **When** faili mõõdetakse **Then** see on vähemalt 30 sekundit pikk ja üheski kolmandikoktaavi ribas üle 2 kHz ei ole üle 35 % faili kogu helienergiast (ei ole läbilõikavat üksikut tooni).
+- AC-7: **Given** taustamuusika, linnulaulu või tallihelide fail, mida korratakse **When** fail lõpeb ja algab uuesti **Then** ühenduskohta ei ole kuulda: hüpe viimaselt helivalimilt esimesele ei ole suurem kui suurim naabervalimite vahe faili esimese ja viimase sekundi sees, ning ühenduskoha ümber (100 ms) ei ole heli üle 20 dB vaiksem kui faili keskmine. Muusikapala on vähemalt 60 sekundit pikk.
 
 ### FR-021 Automaatne salvestamine
 Priority: must · Persona: Väike laps, Lapsevanem · Area: Salvestamine ja teise arvutisse viimine
@@ -261,6 +267,7 @@ Priority: must · Persona: Lapsevanem · Area: Lapsevanema seaded
 - AC-3: **Given** seaded on avatud **When** lapsevanem valib graafikakvaliteedi (madal, keskmine, kõrge) või täisekraani/akna **Then** muudatus kehtib ilma mängu taaskäivitamiseta ja salvestub arvuti seadetena (mitte profiili juures); tasemete erinevused on kirjas nõudes FR-034.
 - AC-4: **Given** seaded on avatud **When** lapsevanem kustutab profiili ja kinnitab kustutamise teisel ekraanil **Then** profiili fail ja selle varufail kustutatakse ning profiil kaob algusekraanilt.
 - AC-5: **Given** mäng käivitatakse esimest korda selles arvutis **When** graafikakvaliteeti pole valitud **Then** kasutatakse „keskmist“.
+- AC-6: **Given** lapsevanema värav lahendati klaviatuuri või mängupuldiga **When** seaded avanevad ja sama kinnitusklahvi (Enter või mängupuldi A) vajutatakse kohe veel üks kord **Then** profiil ja arvuti seaded ei muutu: fookus on avamisel valikul, mis juba kehtib, või nupul „Sulge“. Juba kehtiva vanuserühma uuesti valimine ei muuda arvutusastet.
 
 ### FR-027 Mänguaja meeldetuletus
 Priority: should · Persona: Lapsevanem · Area: Lapsevanema seaded
@@ -335,6 +342,21 @@ Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimu
 - AC-3: **Given** ekraan on 1920 × 1080 **When** uue mängija loomise ekraan on avatud **Then** nupp „Alustame!“ on kerimata täielikult näha.
 - AC-4: **Given** tekst kuvatakse otse 3D-vaate peal (nt kiitus) **When** selle taga on taevas, pilved, muru või liiv **Then** tekstil on taust või piirjoon, mille suhtes on kontrast vähemalt 4,5:1.
 
+### FR-036 Õhuline kasutajaliides
+Priority: must · Persona: Väike laps, Koolilaps, Noor, Lapsevanem · Area: Välimus ja 3D-maailm
+Kõik menüüd, paneelid ja nupud on kinnitatud näidise 1 stiilis. Siduvad on näidise värvid, ümarused, varjud ja kirjatüüp. Näidise sõnad, nuppude valik, paigutus ja ribade pildid ei ole siduvad: need jäävad nii, nagu teised nõuded ütlevad. Näidisel on aediku uks ja seaded ühel kaardil, mängus on need kaks eraldi ekraani.
+
+Ekraanid: algusekraan, uue mängija loomine, hobuse nimetamine, talu menüüpaneel koos toidu, maiuste ja auhinnakapiga, hoolitsemine, aediku uks, ratsutamine, tulemus, pausimenüü, lapsevanema värav, seaded, kustutamise kinnitus ja meeldetuletus. „Näidise värv“ tähendab erinevust kuni ΔE CIE76 5.
+
+- AC-1: **Given** iga loetletud ekraan **When** selle paneele kontrollitakse **Then** iga paneel on valge kaart: läbipaistmatus vähemalt 90 %, nurga raadius 28–40 pikslit, pehme vari (ulatus vähemalt 16 pikslit, tugevus kuni 35 %) ja ilma tumeda raamita.
+- AC-2: **Given** iga loetletud ekraan **When** selle nuppe kontrollitakse **Then** nurga raadius on vähemalt 20 pikslit, tumedat raami ei ole ja nupu taust on üks neist: helehallikassinine (näidise #EEF3F7) väikestel abinuppudel (seaded, paus, kõlar), valimata valikutel ja kõrvalnuppudel (nt „Tagasi“); heledad pastelltoonid (HSL heledus vähemalt 85 %) tumeda tekstiga (näidise #22313F) tegevusnuppudel; valge pehme varjuga kaart pildi- ja vastusevalikutel; sinakasroheline põhivärv (näidise #0B7A6F) valge tekstiga ekraani põhitegevusel. Ühel ekraanil on kuni üks põhitegevus; uue mängija loomisel on see „Alustame!“, pausimenüüs „Jätka“.
+- AC-3: **Given** hobune on tallis **When** menüüpaneel on avatud **Then** harjamise, kammimise, kapjade puhastamise, jootmise, toidu ja maiuste nupul on igaühel oma pastelltoon (iga kahe vahe ΔE CIE76 vähemalt 5) ning sama tegevus on alati sama värvi.
+- AC-4: **Given** ekraanil on valikuid **When** üks neist on valitud **Then** valitu on tähistatud põhivärviga (vähemalt 4-piksline raam või põhivärvi taust valge tekstiga) ja eristub valimata valikust ka mustvalgel pildil (raami paksus, linnuke või heleduse kontrast vähemalt 3:1); kui valitud nupul on ka fookus, on fookuse rõngas valiku tähistusest eraldi näha.
+- AC-5: **Given** kasutajaliidese pildid (nupud, ribad, näod, toidud, kohad, auhinnad, ülesannete esemed ja kujundid) **When** neid kontrollitakse **Then** ühelgi ei ole musta ega peaaegu musta piirjoont (HSV heledus alla 30 %); ikooni kuju või selle sama tooni tumedam serv on tausta suhtes kontrastiga vähemalt 3:1.
+- AC-6: **Given** hobuse viis riba **When** need on ekraanil **Then** igaühel on oma värv näidise järgi: kõht täis kollane, janu sinine, energia oranž, puhtus pruun, tuju roosa (iga kahe vahe ΔE CIE76 vähemalt 15); riba tühi osa on heleda rööpana näha kogu pikkuses (vahe kaardi värvist ΔE CIE76 vähemalt 5) ning täite või selle sama tooni tumedama serva kontrast tühja osaga on vähemalt 3:1. Ribade pildid jäävad samaks (FR-006 AC-1).
+- AC-7: **Given** profiili tähetüüp on suured või väikesed trükitähed **When** kuvatakse mis tahes tekst **Then** font on Nunito (SIL OFL, paksus vähemalt 700) ja selles on olemas kõik märgid, mida mängu tekstid ja ülesanded kasutavad, sh õ, ä, ö, ü, š, ž, numbrid ja tehtemärgid. Kirjatähtede font jääb samaks.
+- AC-8: **Given** iga loetletud ekraan ja iga tähetüüp **When** nupp on tavaolekus, hiire all, vajutatud, valitud või fookuses **Then** kehtivad endiselt teksti kontrast 4,5:1, tekst vähemalt 24 pikslit, nupp vähemalt 48 × 48 pikslit ja nähtav fookuse rõngas (NFR-003) ning menüüpaneeli suurus (FR-035); ühelgi ekraanil ei ole eelmise kujunduse rohelisi nuppe ega beeže paneele.
+
 ## 5. Mittefunktsionaalsed nõuded (Non-functional requirements)
 - NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske kokku kuni 25 minutiga ilma käsitsi sammudeta (kasutaja otsus 5AA218FF). Ainus käsitsi samm on kasutaja jah-sõna, kui seda on vaja (allpool); selle ootamist 25 minuti sisse ei arvata. Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
   - **Väike mootoriuuendus** on muudatus, kus Godoti stabiilse versiooni numbris muutub ainult viimane osa (nt 4.5 → 4.5.1 või 4.5.1 → 4.5.2) ja kõik muu, millest mäng tehakse (kood, varud, projekti-, impordi- ja ekspordiseaded), on sama mis viimases väljalaskes, mille kohta kehtib kasutaja jah-sõna. Kõik muud Godoti uuendused on suuremad.
@@ -369,8 +391,10 @@ Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimu
   - Pilt 1: talu üldvaade (näidise „talu“). Pilt 2: tall, poni ja hobune boksikohtadel, menüüpaneel avatud. Pilt 3: hobune lähedalt (näidise „portree“). Pilt 4: kuus karvavärvi kõrvuti (näidise „karvad“).
   - Pilt 5: tegelaskuju ja hobune aedikus värava juures. Pilt 6: hobuse harjamine. Pilt 7: kõhuvaluga hobune puhkamas. Pilt 8: ratsanik küljelt lähedalt, näha iste, sadul, kiiver ja ohjad.
   - Pilt 9: Ponirada sadulast (näidise „sadul“). Pilt 10: hüpe küljelt (näidise „hype“). Pilt 11: latt kukub maha. Pilt 12: Niidurada sadulast pöörde juures. Pilt 13: pildi 9 vaade kolmel kvaliteeditasemel kõrvuti.
+  - Kasutajaliidese pildid (paneel on näha ka piltidel 2 ja 6): Pilt 14: uue mängija loomine, kõik valikud tehtud. Pilt 15: aediku ukse ülesanne piltidega vanuserühmale 5–6 (näidise „liides“). Pilt 16: lapsevanema seaded. Piltidel on väljamõeldud nimed.
+  - Helid: samal ajal kuulab kasutaja mängus läbi talli, talu, väljaku ja niidu helid ja muusika ning ütleb, kas midagi häirib. Kui helifailid ei ole pärast viimast jah-sõna muutunud, ei ole seda vaja korrata.
   - Video (kuni 1 minut): samm, traav, galopp, puhas hüpe ja mahaaetud latt, küljelt ja sadulast.
-  - Automaatselt kontrollitakse, et nõutud asjad on olemas ja õiges kohas (FR-030 kuni FR-035). Ainult kasutaja hindab: kas üldmulje on loomulähedane ja näidise tasemel; kas hobune, lakk ja saba on lähedalt piisavalt head; kas ratsaniku iste ja sadul näevad loomulikud välja; kas traav, galopp ja hüpe liiguvad usutavalt ega libise; kas lamav hobune mõjub rahulikult; kas valgus ja värvid sobivad.
+  - Automaatselt kontrollitakse, et nõutud asjad on olemas ja õiges kohas (FR-030 kuni FR-036). Ainult kasutaja hindab: kas üldmulje on loomulähedane ja näidise tasemel; kas menüüd on moodsad ja õhulised nagu näidisel; kas hobune, lakk ja saba on lähedalt piisavalt head; kas ratsaniku iste ja sadul näevad loomulikud välja; kas traav, galopp ja hüpe liiguvad usutavalt ega libise; kas lamav hobune mõjub rahulikult; kas valgus ja värvid sobivad.
   - Kasutaja vastus salvestatakse otsusena koos piltide räsidega. Kui ta mõne pildi tagasi lükkab, parandatakse see ja talle näidatakse komplekti uuesti.
 
 ## 6. Turve ja privaatsus (Security & privacy)
@@ -404,6 +428,17 @@ Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
 Lahtisi küsimusi ei ole. Kõik otsused on tehtud soovitatud vaikimisi valikuga ja on kirjas allpool; neid saab ülevaatusel muuta.
 
 ## 9. Sinu eest otsustatud (Decided for you)
+Uue kasutajaliidese ja helide kohta (nõuete versioon 5):
+- Näidis määrab välimuse, mitte sisu: nuppude nimed, valik ja paigutus jäävad samaks. Miks: tekstid on juba ette loetud ja läbi katsetatud. Alternatiiv: teha ka menüüde sisu näidise järgi ümber.
+- Janu ribal jääb pildiks veeämber ja tuju ribal naerunägu, kuigi näidisel on tilk ja süda. Miks: need pildid on varem kinnitatud. Alternatiiv: vahetada ka pildid.
+- Heledatel piltidel ja ribadel (kollane, oranž, sinine) võib olla sama tooni tumedam serv. Miks: näidise kollane ja oranž on valgel nii heledad, et nõrgema nägemisega mängija ei näe, kui täis riba on. Alternatiiv: täpselt näidise värvid, halvema nähtavusega.
+- Trükitähtede font on Nunito, sama mis näidisel; käekirjafont ei muutu. Alternatiiv: jätta praegune font.
+- Enne väljalaset vaatad 16 pilti senise 13 asemel: juurde tulevad uue mängija loomine, aediku ukse ülesanne ja seaded. Miks: muidu kinnitaksid versiooni enamikku menüüsid nägemata. Alternatiiv: jääda 13 pildi juurde.
+- Kõik mängu helid ja muusika vahetatakse päris salvestiste vastu, mitte ainult piiksuv linnulaul. Miks: nõue lubas päris helisid algusest peale. Alternatiiv: vahetada ainult linnulaul.
+- Taustahelid on vähemalt 30 sekundit ja muusika vähemalt 60 sekundit pikk, ilma kuuldava ühenduskohata; kõrgete üksikute toonide osa on piiratud. Miks: praegune linnulaul kordub iga 8 sekundi järel. Alternatiiv: hinnata ainult kuulates.
+- Kuulad helid enne väljalaset mängus ise üle. Miks: masin ei oska öelda, kas heli on meeldiv. Alternatiiv: ainult automaatne mõõtmine.
+- Seaded avanevad nii, et üks liigne Enter ei muuda lapse vanuserühma. Alternatiiv: küsida vanuserühma muutmisel lisakinnitust.
+
 Mootoriuuenduste ja välimuse paranduste kohta (nõuete versioon 3):
 - Väike mootoriuuendus on see, kus muutub ainult versiooninumbri viimane osa (nt 4.5.1 → 4.5.2) ja mängus endas ei muutu midagi muud. Miks: sellised versioonid sisaldavad peamiselt veaparandusi. Alternatiiv: lubada automaatselt ka suuremad uuendused, mis võivad pilti muuta.
 - „Varsti pärast“ tähendab 7 päeva: mootoriuuenduse ilmumisel tekib GitHubi automaatselt teade ja selle aja jooksul vaatad pilte, videot ja kiirust. Alternatiiv: lühem või pikem tähtaeg.
@@ -423,7 +458,7 @@ Uue graafika kohta (nõuete versioon 2):
 - Kõik kvaliteeditasemed näitavad sama maailma; „madal“ on ainult vähem terav, vähema rohu ja lihtsamate varjudega. Alternatiiv: jätta „madalal“ puud või varjud ära, mis on kiirem, aga koledam.
 - Kiirust mõõdab automaatne võrdlusstseen, kus on ka hüpe. Kiiruse nõue ise jääb samaks: vähemalt 30 kaadrit sekundis tasemel „madal“. Alternatiiv: mõõta jälle käsitsi.
 - Viitearvuti on sinu arvuti. Miks: see on kohe käepärast ja näidis mõõdeti samas arvutis; selle protsessor ja graafikakaart on teised kui nõudes nimetatud miinimumarvutil, seega ei tõesta tulemus täpselt miinimumarvuti kiirust. Alternatiiv: leida mõõtmiseks Intel Iris Xe graafikaga arvuti.
-- Enne väljalaset (väikese mootoriuuenduse puhul pärast seda) vaatad 13 pilti ja kuni ühe minuti pikkust videot ning ütled, kas välimus sobib. Miks: ilu ja loomulikku liikumist ei saa automaatselt kontrollida. Alternatiiv: ainult automaatsed kontrollid.
+- Enne väljalaset (väikese mootoriuuenduse puhul pärast seda) vaatad 13 pilti (versioonist 5 alates 16) ja kuni ühe minuti pikkust videot ning ütled, kas välimus sobib. Miks: ilu ja loomulikku liikumist ei saa automaatselt kontrollida. Alternatiiv: ainult automaatsed kontrollid.
 - Menüüpaneel tehakse kitsamaks (kuni veerand ekraanist) ja kõik nupud mahuvad kerimata ära. Miks: muidu jääb uus maailm paneeli taha. Alternatiiv: jätta paneel praeguseks.
 - Enne väljalaset kirjutatakse lühike ohtude ülevaade. Miks: sinu nõusolek ilma selleta minna kehtis ainult versioonile 1. Alternatiiv: võtta sama risk uuesti.
 

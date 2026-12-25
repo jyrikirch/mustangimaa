@@ -71,7 +71,7 @@ func test_parse_typed(t) -> void:
 	t.check(P.parse_typed("3.0", {"kind": "arith"}) == 3, "a whole decimal becomes an integer")
 	t.check(P.parse_typed("kaks", {"kind": "arith"}) == null, "words are not an answer")
 	t.check(P.parse_typed("7:45", {"kind": "clock"}) == {"h": 7, "m": 45}, "a clock time")
-	t.check(P.parse_typed("745", {"kind": "clock"}) == null, "a clock time needs a separator")
+	t.check(P.parse_typed("745", {"kind": "clock"}) == {"h": 7, "m": 45}, "also without the colon (UX-36)")
 
 
 func test_percent(t) -> void:

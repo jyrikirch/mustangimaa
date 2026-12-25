@@ -4,7 +4,7 @@ extends RefCounted
 ## (the export preset includes the CSV); Godot's TranslationServer gets the same file for later languages.
 
 const TEXTS_CSV := "res://i18n/texts.csv"
-const PRINT_FONT := "res://assets/fonts/OpenSans-SemiBold.woff2"
+const PRINT_FONT := "res://assets/fonts/NunitoExtraBold.tres"      # Nunito.ttf in weight 800 (FR-036 AC-7)
 const CURSIVE_FONT := "res://assets/fonts/Kirjatahed.ttf"
 
 static var _cache: Dictionary = {}

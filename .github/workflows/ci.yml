@@ -40,7 +40,10 @@ jobs:
       - name: Lint (GDScript parse check of every script)
         run: godot --headless --path . -s res://tools/ci/check_scripts.gd
       - name: Unit tests
-        run: godot --headless --path . -s res://tests/unit/runner.gd
+        run: |
+          shopt -s failglob
+          godot --headless --path . -s res://tests/unit/runner.gd
+          node --test tests/unit/*.test.mjs
       # Also runs the benchmark and the picture command short and headless (NFR-008, NFR-015). The runner has no
       # graphics card, so frame rates and pictures are made on the reference PC before a release (RUNBOOK.md).
       - name: Acceptance tests (game logic and 3D view, headless)

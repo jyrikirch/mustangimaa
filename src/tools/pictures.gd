@@ -1,5 +1,5 @@
 extends Node
-## NFR-015: makes the 13 pictures and the video the user judges the look by, always the same way.
+## NFR-015: makes the 16 pictures and the video the user judges the look by, always the same way.
 ## godot --path . res://src/tools/pictures.tscn -- --out=<folder> [--plan] [--only=<number>] [--no-video]
 ## --plan writes only plan.json and needs no screen. The video is made by a second process with Godot's movie writer.
 
@@ -20,7 +20,12 @@ const PICTURES := [
 	["jump_side", "medium", "hype", Vector3(42.1, 1.5, 9.6), Vector3(39.6, 1.35, 4.0), 50.0],
 	["rail_falls", "medium", "", Vector3(43.1, 1.6, 9.2), Vector3(40.1, 0.95, 4.0), 50.0],
 	["meadow_course_turn", "medium", "", Vector3(4.2, 2.85, -102.0), Vector3(12.9, 1.15, -101.6), 60.0],
-	["quality_compare", "low+medium+high", "", Vector3(17.8, 2.85, 4.0), Vector3(26.5, 1.15, 4.0), 60.0]]
+	["quality_compare", "low+medium+high", "", Vector3(17.8, 2.85, 4.0), Vector3(26.5, 1.15, 4.0), 60.0],
+	["new_player", "medium", "", Vector3(-0.6, 2.05, 5.7), Vector3(0.2, 1.9, -6.0), 58.0],
+	["gate_task", "medium", "liides", Vector3(-3.4, 1.7, 3.2), Vector3(0.6, 1.3, -1.4), 55.0],
+	["settings", "medium", "", Vector3(-18.0, 1.95, 9.8), Vector3(-18.0, 1.25, 2.8), 60.0]]
+## The pictures on which the menus are seen; the others show only the world.
+const WITH_MENUS := ["stall_panel", "brushing", "new_player", "gate_task", "settings"]
 
 ## The video: what is shown, from where, and from which metre of the pony course to which.
 const FILM := [["walk", "side", 1.0, 7.0], ["walk", "saddle", 7.0, 10.0], ["trot", "side", 0.5, 10.0],
@@ -84,7 +89,7 @@ func _take_pictures() -> void:
 		if only != "" and not only.split(",").has(str(i + 1)):
 			continue
 		var p: Array = PICTURES[i]
-		_stage.menus(p[0] in ["stall_panel", "brushing"])
+		_stage.menus(p[0] in WITH_MENUS)
 		await call("_set_" + p[0])
 		_stage.look(p[3], p[4], p[5])
 		var img: Image
@@ -124,7 +129,12 @@ func _set_farm() -> void:
 func _set_stall_panel() -> void:
 	_stage.go("stall")
 	_stage.run(2.0)
-	for i in 3:      # the menu needs a few frames for its layout
+	await _menu_ready()
+
+
+## A menu needs a few frames for its layout.
+func _menu_ready() -> void:
+	for i in 6:
 		_stage.step(0.05)
 		await get_tree().process_frame
 
@@ -226,6 +236,56 @@ func _set_quality_compare() -> void:
 	_stage.core.dismount()
 	_stage.ride("pony")
 	_stage.ride_to("pony", 8.0, "canter")
+
+
+## The menus (FR-036): the form with every choice made, a task in pictures and the parent's settings. All names are made up.
+func _set_new_player() -> void:
+	_stage.finish(0.05)
+	_stage.core.dismount()
+	_stage.core.skip_explanation()
+	_to_start()
+	_stage.core.begin_new_profile()
+	_stage.step(0.05)
+	_stage.ui._form = {"for": "create", "name": "Liisa", "gender": "girl", "face": "face3", "age": "5-6", "case": "lower", "read": true}
+	_stage.ui._rebuild(true)
+	await _menu_ready()
+
+
+func _set_gate_task() -> void:
+	_stage.core.cancel_new_profile()
+	_stage.step(0.05)
+	_stage.player("5-6", "face3", {"horse": "bay", "pony": "dun"}, "Liisa")
+	_stage.go("paddock")
+	_stage.core.lead_horse_to("arena")
+	_stage.core.skip_explanation()
+	# The task of the approved sample: a few apples to count (stage 4 of this age group).
+	for i in 500:
+		var t: Dictionary = _stage.core.generate_task("5-6", 4)
+		if t["item"] == "apple" and t["answer"] in [4, 5]:
+			_stage.core._gate["task"] = t
+			break
+	await _menu_ready()
+
+
+func _set_settings() -> void:
+	var t: Dictionary = _stage.core.current_task()
+	_stage.core.answer_choice(t["choices"].find(t["answer"]))
+	_stage.run(8.0)
+	_stage.go("stall")
+	_stage.run(6.0)
+	var g: Dictionary = _stage.core.open_parent_gate()
+	_stage.core.answer_parent_gate(str(int(g["a"]) * int(g["b"])))
+	for p in _stage.core.math_overview():      # only this player is left, so everything is seen without scrolling
+		if p["profile_id"] != _stage.core.profile()["id"]:
+			_stage.core.request_delete_profile(p["profile_id"])
+			_stage.core.confirm_delete()
+	await _menu_ready()
+
+
+func _to_start() -> void:
+	_stage.core.pause()
+	_stage.core.pause_select("switch_player")
+	_stage.step(0.05)
 
 
 # ---------------------------------------------------------------- the video

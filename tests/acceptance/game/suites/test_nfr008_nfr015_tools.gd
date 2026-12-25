@@ -9,14 +9,15 @@ const LEVELS := ["low", "medium", "high"]
 const PICTURES := [["farm", "medium", "talu"], ["stall_panel", "medium", ""], ["horse_close", "medium", "portree"],
 	["coats", "medium", "karvad"], ["paddock_gate", "medium", ""], ["brushing", "medium", ""], ["lying_horse", "medium", ""],
 	["rider_side", "medium", ""], ["pony_course_saddle", "medium", "sadul"], ["jump_side", "medium", "hype"],
-	["rail_falls", "medium", ""], ["meadow_course_turn", "medium", ""], ["quality_compare", "low+medium+high", ""]]
+	["rail_falls", "medium", ""], ["meadow_course_turn", "medium", ""], ["quality_compare", "low+medium+high", ""],
+	["new_player", "medium", ""], ["gate_task", "medium", "liides"], ["settings", "medium", ""]]
 const VIDEO := ["walk", "trot", "canter", "clean_jump", "rail_falls"]
 
 
 func define() -> void:
 	test("NFR-008: one command runs the benchmark through all five views on every quality level and writes the numbers", "t_bench", false)
 	test("NFR-008 / NFR-006: the benchmark and the picture command change no saves or settings and write no player names", "t_untouched", false)
-	test("NFR-015: one command makes the fixed set of 13 pictures and a video of up to a minute", "t_pictures", false)
+	test("NFR-015: one command makes the fixed set of 16 pictures and a video of up to a minute", "t_pictures", false)
 
 
 func _json(tool: String):
@@ -93,9 +94,9 @@ func t_pictures():
 	if d == null:
 		return done()
 	var list: Array = d.get("pictures", []) if d.get("pictures") is Array else []
-	if expect_eq(list.size(), 13, "pictures in the set"):
+	if expect_eq(list.size(), 16, "pictures in the set"):
 		var places := {}
-		for i in 13:
+		for i in 16:
 			var p: Dictionary = list[i]
 			var want: Array = PICTURES[i]
 			expect_eq(p.get("file"), "pilt-%02d.png" % (i + 1), "picture %d: file" % (i + 1))

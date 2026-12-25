@@ -28,7 +28,7 @@ Mängu enda kood, pildid ja helid on samad, millele oled varem jah öelnud. Uus 
 1. Võta projekti uusim \`main\` ja paigalda Godot ${v.to}. Kui vahepeal on ilmunud veel uuem väike uuendus, kontrolli kõige uuemat.
 2. Tee pildid ja video: \`godot --path . res://src/tools/pictures.tscn -- --out=<kaust>\`
 3. Mõõda kiirus (arvuti lukustamata, muud programmid kinni): \`godot --path . res://src/tools/bench.tscn -- --out=<kaust>/bench.json\`
-4. Vaata 13 pilti ja videot ning ütle, kas välimus sobib. Tasemel „madal“ peab Ponirajal, hüppel ja Niidurajal olema vähemalt 30 kaadrit sekundis ja algusekraan peab tulema kuni 15 sekundiga.
+4. Vaata 16 pilti ja videot ning ütle, kas välimus sobib. Tasemel „madal“ peab Ponirajal, hüppel ja Niidurajal olema vähemalt 30 kaadrit sekundis ja algusekraan peab tulema kuni 15 sekundiga.
 5. Vastus, jah või ei, kirjutatakse faili \`release/approvals.json\` nii, nagu on kirjas failis \`RUNBOOK.md\` („The user's yes or no“). Siis saab selle teate sulgeda.
 
 ## Kui midagi ei sobi

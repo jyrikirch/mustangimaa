@@ -125,7 +125,8 @@ static func _say(n) -> Array:
 static func parse_typed(text: String, t: Dictionary):
 	var s := text.strip_edges().replace(",", ".")
 	if t.get("kind") == "clock":
-		var re := RegEx.create_from_string("^(\\d{1,2})[:.](\\d{2})$")
+		# "345" is 3:45 too: the child has read the clock and written digits (UX-36).
+		var re := RegEx.create_from_string("^(\\d{1,2})[:. ]?(\\d{2})$")
 		var m := re.search(s)
 		return null if m == null else {"h": int(m.get_string(1)), "m": int(m.get_string(2))}
 	if t.get("kind") == "shape" or s.length() > 12:

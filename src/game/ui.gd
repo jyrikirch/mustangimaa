@@ -2,9 +2,11 @@ extends CanvasLayer
 ## Screens and menus. Every screen is rebuilt from the facade when the facade's screen changes; every text comes
 ## from the text keys (NFR-010) through core.text(). Buttons are focusable, so keyboard and gamepad work (NFR-003).
 ## With read-aloud on, every control says its name on keyboard/gamepad focus and after 0.5 s of mouse hover
-## (FR-019 AC-2, see voice()).
+## (FR-019 AC-2, see voice()). The look is in ui_style.gd (FR-036), the way of the focus in ui_focus.gd.
 
 const Catalog = preload("res://src/core/catalog.gd")
+const Style = preload("res://src/game/ui_style.gd")
+const Focus = preload("res://src/game/ui_focus.gd")
 const SettingsUi = preload("res://src/game/ui_settings.gd")
 const GateUi = preload("res://src/game/ui_gate.gd")
 const Overlay = preload("res://src/game/ui_overlay.gd")
@@ -12,28 +14,19 @@ const ICON := "res://assets/ui/%s.svg"
 const HOVER_SECONDS := 0.5
 const RESULT_FOCUS_DELAY := 0.8
 
-# NFR-003 colours. Contrast ratios (WCAG, computed for the dev report): white button text on NORMAL 6.8:1, on HOVER
-# 5.4:1, on PRESSED 9.4:1; TEXT on the panel 11.0:1 and ERROR on the panel 6.9:1 (worst case: the 92 % panel over
-# black); the focus RING on the panel 11.1:1; the SELECTED border on PRESSED 6.5:1.
-const PANEL := Color(0.98, 0.95, 0.88, 0.92)
-const NORMAL := Color(0.22, 0.40, 0.18)
-const HOVER := Color(0.27, 0.46, 0.22)
-const PRESSED := Color(0.16, 0.31, 0.13)
-const TEXT := Color(0.2, 0.15, 0.1)
-const ERROR := Color(0.08, 0.27, 0.55)
-const RING := Color(0.10, 0.12, 0.40)
-const SELECTED := Color(1.0, 0.82, 0.25)
-
-## FR-035: the panel beside the 3D view takes at most a quarter of the screen (480 of 1920) and shows everything at
-## once: pictures over their names, two in a row.
-const SIDE_WIDTH := 448          # inside; with the panel's margins and room for a scroll bar it is 478 at most
-const SIDE_MARGIN := 11
-const SIDE_LEFT := 10
-const SIDE_END := 480            # the messages stand to the right of it
-const TILE := 214
-const PLACE := Vector2(139, 92) # a picture of "Kuhu lähme?", three in a row
-const RING_ROOM := 5
-const CREATE_WIDTH := 1570      # the new-player form has two columns, so its last button is always in view
+## FR-035: the panel beside the 3D view takes at most a quarter of the screen (480 of 1920) and shows everything at once.
+const SIDE_AT := 16.0
+const SIDE_WIDTH := 428.0       # inside; with the panel's margins of 18 it is 464 wide and ends at 480
+const SIDE_END := 480.0         # the messages stand to the right of it
+## The other panels stand in the middle, under the room for a message, so no message covers a heading.
+const MESSAGE_ROOM := 104.0
+const BOTTOM_ROOM := 28.0
+const START_CARD := 262.0
+const WIDTH := {"profile_create": 1660, "gate": 880, "pause": 560, "parent_gate": 680, "settings": 1700,
+	"confirm_delete": 780, "reminder": 780, "farm": 1080}      # farm: naming a horse
+const GAP := 12
+## The tone of every action of the stable (FR-036 AC-3).
+const TONE := {"brush": "Sand", "comb": "Rose", "hooves": "Green", "water": "Blue", "feed": "Yellow", "treats": "Lilac"}
 
 var core
 var _root: Control
@@ -45,6 +38,7 @@ var _fitted_in := Vector2.ZERO      # the size of the screen then
 var _box: VBoxContainer
 var _overlay: Overlay
 var _shown := ""
+var _player := ""            # whose letters the messages are in
 var _form := {}
 var _bars := {}
 var _bar_pictures := {}
@@ -53,6 +47,7 @@ var _care_info: Label
 var _blink := 0.0
 var _quiet := false          # true while the UI itself moves the focus: no name is read then
 var _focus_next: Control     # the control that gets the focus after a rebuild (e.g. the field with an error)
+var _home: Control           # the control that has the focus when the screen opens; null: the first one of the menu
 var _rebuilt_at := 0
 var _mouse_moved_at := 0
 var _delay_focus: Control    # gets the focus after _delay_left seconds (the ride result, UX-19)
@@ -83,7 +78,7 @@ func setup(c) -> void:
 	_overlay = Overlay.new()
 	add_child(_overlay)
 	_overlay.setup(self)
-	_apply_font()      # a message may come before the first screen
+	_apply_style()      # a message may come before the first screen
 
 
 ## Rebuilds the screen when it changed; refreshes live values every frame.
@@ -92,6 +87,11 @@ func refresh(delta: float, force := false) -> void:
 	if key != _shown or force:
 		var same_screen := key.get_slice("/", 0) == _shown.get_slice("/", 0)
 		_shown = key
+		# A message belongs to the screen it came on, and its letters to the player (UX-13).
+		var player := str(core.profile().get("id", ""))
+		if player != _player or not same_screen:
+			_overlay.leave()
+		_player = player
 		_rebuild(same_screen)
 	_live(delta)
 	_fit()
@@ -99,15 +99,19 @@ func refresh(delta: float, force := false) -> void:
 
 
 func toast(key: String) -> void:
-	_overlay.message(core.text(key))
+	if _form.get("error", "") != key:      # that one stands under its field already
+		_overlay.message(core.text(key))
 
 
 func toast_text(s: String) -> void:
 	_overlay.message(s, 5.0)
 
 
-## FR-018 AC-1: a praise in words, with stars flying up.
+## FR-018 AC-1: a praise in words, with stars flying up. A task that is already open is not solved yet, so the praise for what came
+## before is only heard there.
 func praise(key: String) -> void:
+	if core.screen() == "gate":
+		return
 	toast(key)
 	_overlay.cheer()
 
@@ -156,32 +160,17 @@ func _rebuild(same_screen := false, then := "") -> void:
 	_ride_info = null
 	_care_info = null
 	_focus_next = null
+	_home = null
 	_menu_from = 0
-	_apply_font()
-	_panel =PanelContainer.new()
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _side_panel() else Control.PRESET_CENTER)
-	_root.add_child(_panel)
-	_scroll = ScrollContainer.new()
-	var width := SIDE_WIDTH if _side_panel() else (CREATE_WIDTH if core.screen() == "profile_create" else 900)
-	_scroll.custom_minimum_size = Vector2(width, 0)
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.follow_focus = true   # a focused control (e.g. a field with an error) scrolls into view
-	_panel.add_child(_scroll)
-	_pad = MarginContainer.new()      # room for the focus ring, which the scroll area would cut off
-	for side in ["left", "top", "right", "bottom"]:
-		_pad.add_theme_constant_override("margin_" + side, RING_ROOM)
-	_scroll.add_child(_pad)
-	_box = VBoxContainer.new()
-	_box.custom_minimum_size.x = width - 2 * RING_ROOM
-	_box.add_theme_constant_override("separation", 8 if _side_panel() else 12)
-	_pad.add_child(_box)
+	_apply_style()
+	_make_panel()
 	match core.screen():
 		"start": _start()
 		"profile_create": _create()
 		"farm": _farm()
 		"gate": GateUi.build(self, core)
 		"ride": _ride()
-		"pause": _menu("pause.title", core.pause_menu(), func(id): core.pause_select(id), "pause.")
+		"pause": _pause()
 		"parent_gate": _parent_gate()
 		"settings": SettingsUi.build(self, core)
 		"confirm_delete": _confirm()
@@ -196,13 +185,51 @@ func _rebuild(same_screen := false, then := "") -> void:
 		pass   # a jump/brush press (Space, gamepad A = ui_accept) must not land on a button
 	elif _walk_view():
 		# FR-004 AC-1: the farm starts in walking mode; only a player already in the menu stays in it.
-		if keep != "" and not _focus_fid(_box, keep):
+		if keep != "" and not Focus.named(_box, keep):
 			_focus_menu()
-	elif keep == "" or not _focus_fid(_box, keep):
+	elif keep == "" or not Focus.named(_box, keep):
 		_focus_menu()
 	_quiet = false
 	if _side_panel() and _root.is_inside_tree() and not get_tree().process_frame.is_connected(_link_rows):
 		get_tree().process_frame.connect(_link_rows, CONNECT_ONE_SHOT)      # once the controls have their places
+
+
+func _make_panel() -> void:
+	_panel = PanelContainer.new()
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _side_panel() else Control.PRESET_CENTER)
+	_root.add_child(_panel)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(_panel_width(), 0)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true   # a focused control (e.g. a field with an error) scrolls into view
+	_panel.add_child(_scroll)
+	_pad = MarginContainer.new()      # room for the focus ring and the shadows, which the scroll area would cut off
+	for side in ["left", "top", "right", "bottom"]:
+		_pad.add_theme_constant_override("margin_" + side, 20 if side == "bottom" and not _side_panel() else Style.RING_ROOM)
+	_scroll.add_child(_pad)
+	_box = VBoxContainer.new()
+	_box.custom_minimum_size.x = inner_width()
+	_box.add_theme_constant_override("separation", 10 if _side_panel() else 16)
+	_pad.add_child(_box)
+
+
+func _panel_width() -> float:
+	if _side_panel():
+		return SIDE_WIDTH
+	if core.screen() == "start":      # as wide as its cards: up to four players, or three and "Uus mängija"
+		var s: Dictionary = core.start_screen()
+		return maxi(2, s["profiles"].size() + int(s["new_player_button"])) * (START_CARD + GAP) - GAP + 2.0 * Style.RING_ROOM
+	return WIDTH[core.screen()]
+
+
+## How wide a row of the panel is.
+func inner_width() -> float:
+	return _panel_width() - 2.0 * Style.RING_ROOM
+
+
+## The room above a panel in the middle. No message comes while the settings are open, and they need the height.
+func _top_room() -> float:
+	return BOTTOM_ROOM if core.screen() == "settings" else MESSAGE_ROOM
 
 
 ## Makes the panel as high as its contents. Rows and wrapped names know their height only after the first layout pass,
@@ -217,14 +244,17 @@ func _fit() -> void:
 		return
 	_fitted_in = _root.size
 	_fitted = want
-	var most := _root.size.y - (2.0 * SIDE_MARGIN + 16.0 if _side_panel() else 80.0)
-	_scroll.custom_minimum_size.y = minf(want.y, most)
+	var margins := _panel.get_theme_stylebox("panel").get_minimum_size().y
+	var room := _root.size.y - (2.0 * SIDE_AT if _side_panel() else _top_room() + BOTTOM_ROOM)
+	_scroll.custom_minimum_size.y = minf(want.y, room - margins)
 	_panel.reset_size()
-	_panel.position = Vector2(SIDE_LEFT, SIDE_LEFT) if _side_panel() else (_root.size - _panel.size) / 2
+	_panel.position = Vector2(SIDE_AT, SIDE_AT) if _side_panel() else Vector2((_root.size.x - _panel.size.x) / 2.0,
+		maxf(_top_room(), (_root.size.y - _panel.size.y) / 2.0))
 
 
+## The narrow panel at the left edge, beside the 3D view. Naming a horse is a form of its own in the middle.
 func _side_panel() -> bool:
-	return core.screen() in ["farm", "ride"]
+	return core.screen() == "ride" or core.screen() == "farm" and core.horses_needing_name().is_empty()
 
 
 ## Where the part of the screen beside the menu starts.
@@ -232,49 +262,8 @@ func side_room() -> float:
 	return SIDE_END if _side_panel() else 0.0
 
 
-func _apply_font() -> void:
-	var p: Dictionary = core.profile()
-	var theme := Theme.new()
-	theme.default_font = load(core.font_path(p.get("letter_case", "lower")))
-	theme.default_font_size = 34
-	theme.set_constant("icon_max_width", "Button", 40 if _side_panel() else 72)
-	var panel := StyleBoxFlat.new()
-	panel.bg_color = PANEL
-	panel.set_corner_radius_all(24)
-	panel.set_content_margin_all(SIDE_MARGIN if _side_panel() else 24)
-	theme.set_stylebox("panel", "PanelContainer", panel)
-	for state in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
-		var b := StyleBoxFlat.new()
-		b.bg_color = {"normal": NORMAL, "hover": HOVER, "pressed": PRESSED, "hover_pressed": PRESSED,
-			"focus": Color(0, 0, 0, 0)}[state]
-		b.set_corner_radius_all(16)
-		b.set_content_margin_all(5 if _side_panel() else 12)
-		if state in ["pressed", "hover_pressed"]:
-			# The selected choice (toggle buttons) has a thick light border, not only a darker colour (UX-3).
-			b.set_border_width_all(6)
-			b.border_color = SELECTED
-		if state == "focus":
-			# A dark ring outside the button, on the light panel (NFR-003: the focus is clearly visible).
-			b.draw_center = false
-			b.set_border_width_all(5)
-			b.set_expand_margin_all(5)
-			b.border_color = RING
-		theme.set_stylebox(state, "Button", b)
-	for state in ["normal", "focus"]:
-		# Text fields: dark text on white (contrast 13:1), the same dark ring as buttons when focused.
-		var e := StyleBoxFlat.new()
-		e.bg_color = Color.WHITE
-		e.set_corner_radius_all(12)
-		e.set_content_margin_all(12)
-		e.set_border_width_all(3 if state == "normal" else 5)
-		e.border_color = TEXT if state == "normal" else RING
-		theme.set_stylebox(state, "LineEdit", e)
-	theme.set_color("font_color", "LineEdit", TEXT)
-	theme.set_color("font_placeholder_color", "LineEdit", Color(TEXT, 0.75))      # 5.4:1 on white
-	theme.set_color("caret_color", "LineEdit", TEXT)
-	theme.set_color("font_color", "Label", TEXT)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		theme.set_color(c, "Button", Color.WHITE)
+func _apply_style() -> void:
+	var theme := Style.theme(load(core.font_path(core.profile().get("letter_case", "lower"))), _side_panel())
 	_root.theme = theme
 	_overlay.theme = theme
 
@@ -307,74 +296,86 @@ func leave_menu() -> void:
 
 ## The first control of the menu itself; the parent's button and the pause button above it only when there is nothing else.
 func _focus_menu() -> void:
-	for c in _box.get_children().slice(_menu_from):
-		if _can_focus(c):
-			c.grab_focus()
-			return
-		if _focus_first(c):
-			return
-	_focus_first(_box)
-
-
-static func _can_focus(c: Node) -> bool:
-	return (c is BaseButton or c is LineEdit) and c.focus_mode != Control.FOCUS_NONE
-
-
-## NFR-003: up and down go from row to row of the side panel, to the nearest control, left and right along the row. Without
-## this Godot jumps past some buttons, and they could not be reached with a gamepad.
-func _link_rows() -> void:
-	if not is_instance_valid(_box) or not _side_panel():
+	if _home != null:
+		_home.grab_focus()
 		return
-	var rows := []
-	for c: Control in _box.find_children("*", "Control", true, false).filter(func(x): return _can_focus(x) and x.is_visible_in_tree()):
-		var r := c.get_global_rect()
-		var row_: Array = rows.filter(func(q): return absf(q[0].get_global_rect().get_center().y - r.get_center().y) < r.size.y / 2.0).slice(0, 1)
-		if row_.is_empty():
-			rows.append([c])
-		else:
-			row_[0].append(c)
-	for row_: Array in rows:
-		for i in row_.size() - 1:
-			row_[i].focus_neighbor_right = row_[i].get_path_to(row_[i + 1])
-			row_[i + 1].focus_neighbor_left = row_[i + 1].get_path_to(row_[i])
-	for i in rows.size() - 1:
-		for pair in [[rows[i], rows[i + 1], "focus_neighbor_bottom"], [rows[i + 1], rows[i], "focus_neighbor_top"]]:
-			for c: Control in pair[0]:
-				var x := c.get_global_rect().get_center().x
-				var nearest: Control = pair[1].reduce(func(a, b):
-					return b if absf(b.get_global_rect().get_center().x - x) < absf(a.get_global_rect().get_center().x - x) else a)
-				c.set(pair[2], c.get_path_to(nearest))
-
-
-func _focus_first(n: Node) -> bool:
-	for c in n.get_children():
-		if _can_focus(c):
+	for c in _box.get_children().slice(_menu_from):
+		if Focus.can_focus(c):
 			c.grab_focus()
-			return true
-		if _focus_first(c):
-			return true
-	return false
+			return
+		if Focus.first(c):
+			return
+	Focus.first(_box)
 
 
-func _focus_fid(n: Node, fid: String) -> bool:
-	for c in n.get_children():
-		if c is Control and str(c.get_meta("fid", "")) == fid and c.focus_mode != Control.FOCUS_NONE:
-			c.grab_focus()
-			return true
-		if _focus_fid(c, fid):
-			return true
-	return false
+func _link_rows() -> void:
+	if is_instance_valid(_box) and _side_panel():
+		Focus.link_rows(_box)
 
 
 # ------------------------------------------------------------------ building blocks
 
-func title(key: String) -> void:
-	var l := label(key)
-	l.add_theme_font_size_override("font_size", 48)
+## The heading of a screen, with the speaker button at the right end of its line.
+func head(text: String, speech := []) -> HBoxContainer:
+	var r := line()
+	var l := _grow(plain(text, r))
+	l.theme_type_variation = "Title"
+	if not speech.is_empty():
+		speaker(speech, r)
+	return r
+
+
+## A row; its controls keep their own width unless they grow.
+func line(parent: Node = null) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", GAP)
+	(parent if parent != null else _box).add_child(r)
+	return r
+
+
+## A row that begins a new line when it is full (things to count, dots of a hint). count things of one size in this width: then its
+## height is known at once and not only after two layout passes.
+func flow(parent: Node = null, gap := GAP, count := 0, each := Vector2.ZERO, width := INF) -> HFlowContainer:
+	var r := HFlowContainer.new()
+	var in_line := maxi(1, floori((width + gap) / (each.x + gap))) if count > 0 else 1
+	r.custom_minimum_size.y = maxi(1, ceili(float(count) / in_line)) * (each.y + gap) - gap if each.y > 0.0 else 0.0
+	r.alignment = FlowContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("h_separation", gap)
+	r.add_theme_constant_override("v_separation", gap)
+	(parent if parent != null else _box).add_child(r)
+	return r
+
+
+func grid(columns: int, parent: Node = null) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = columns
+	g.add_theme_constant_override("h_separation", GAP)
+	g.add_theme_constant_override("v_separation", GAP)
+	(parent if parent != null else _box).add_child(g)
+	return g
+
+
+## A pale field for things that belong together; returns the column inside.
+func well(parent: Node = null, margin := 18.0) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Style.well(margin))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	(parent if parent != null else _box).add_child(p)
+	var v := VBoxContainer.new()
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	p.add_child(v)
+	return v
 
 
 func label(key: String, params := {}) -> Label:
 	return plain(core.text(key, params))
+
+
+## The name of a question or a group, in the softer colour.
+func sub(key: String) -> Label:
+	var l := label(key)
+	l.theme_type_variation = "Sub"
+	return l
 
 
 ## A text that is not only a text key (names, numbers with units) in the player's letters (FR-003).
@@ -392,98 +393,157 @@ func plain(s: String, parent: Node = null) -> Label:
 	return l
 
 
-## A button. key: its visible text and spoken name. icon: a picture; with a key too, the button is a tile with the
-## picture above its name. name_key: the spoken name when the button shows no text key (pictures, numbers, names).
-func button(key: String, action: Callable, icon := "", parent: Node = null, name_key := "") -> Button:
-	if icon != "" and key != "" and _side_panel():
-		return _tile(key, action, icon, parent)
+## Lets a label take the free width of its row and break its text there.
+func _grow(l: Label) -> Label:
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## A button with a text, as wide as its row allows. kind: a type of ui_style.gd. icon: a picture before the text.
+func button(key: String, action: Callable, kind := "", parent: Node = null, icon := "") -> Button:
 	var b := Button.new()
+	b.theme_type_variation = kind
 	b.text = core.text(key) if key != "" else ""
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = 60.0 if _side_panel() else 72.0
 	if icon != "":
 		b.icon = load(ICON % icon)
-		b.expand_icon = false
-	if icon != "" and key != "":
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_font_size_override("font_size", 24)   # NFR-003 minimum text height
-		b.custom_minimum_size = Vector2(150, 0)
-	elif _side_panel():
-		b.custom_minimum_size = Vector2(56, 56)
-		b.add_theme_font_size_override("font_size", 26)
-	else:
-		b.custom_minimum_size = Vector2(96, 96) if key == "" else Vector2(0, 72)
-	b.pressed.connect(action)
-	(parent if parent != null else _box).add_child(b)
-	b.set_meta("fid", "%s|%s|%s" % [key, icon, name_key])
-	if key == "" and name_key != "":
-		b.tooltip_text = core.text(name_key)      # a button with only a picture tells its name under the mouse
-	voice(b, name_key if name_key != "" else key)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.add_theme_constant_override("icon_max_width", 42)
+		b.add_theme_constant_override("h_separation", 16)
+	_finish(b, action, parent, "%s|%s" % [key, icon], key)
+	if icon != "":
+		_indent(b, 18.0 if _side_panel() else 34.0)
 	return b
 
 
-## A button of the side panel: a picture with its name under it, half a row wide and only as high as it needs.
-func _tile(key: String, action: Callable, icon: String, parent: Node) -> Button:
+## Moves the picture and the text of a wide button away from its round left end.
+func _indent(b: Button, left: float) -> void:
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		var s: StyleBoxFlat = b.get_theme_stylebox(state).duplicate()
+		s.content_margin_left = left
+		b.add_theme_stylebox_override(state, s)
+
+
+## A small button with only a picture; its name is spoken and stands under the mouse.
+func icon_button(icon: String, name_key: String, action: Callable, parent: Node) -> Button:
 	var b := Button.new()
-	b.tooltip_text = core.text(key)
-	var name := Label.new()
-	name.text = _in_lines(core.text(key), TILE - 8.0, 24)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name.add_theme_font_size_override("font_size", 24)      # NFR-003 minimum text height
-	name.add_theme_color_override("font_color", Color.WHITE)
-	name.add_theme_constant_override("line_spacing", -4)
-	var picture := TextureRect.new()
-	picture.texture = load(ICON % icon)
-	picture.custom_minimum_size = Vector2(44, 44)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	b.icon = load(ICON % icon)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2.ONE * (56.0 if _side_panel() else 68.0)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_constant_override("icon_max_width", 34 if _side_panel() else 40)
+	b.tooltip_text = core.text(name_key)
+	_finish(b, action, parent, "%s|%s" % [name_key, icon], name_key)
+	return b
+
+
+## A card with only a picture (faces, answers, places of the small ones). say: its spoken name, a text key or several.
+func picture_button(texture: Texture2D, say, action: Callable, parent: Node, shown_size: float, kind := "Card") -> Button:
+	var b := Button.new()
+	b.theme_type_variation = kind
+	b.icon = texture
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = shown_size + 20.0
+	b.add_theme_constant_override("icon_max_width", int(shown_size))
+	if say is String:
+		b.tooltip_text = core.text(say)
+	_finish(b, action, parent, "%s|%s" % [say, texture.resource_path], say)
+	return b
+
+
+## A button with a picture over its name. width: of the button, known beforehand so that the name can be broken into lines;
+## two_lines: also a short one, so that the pictures of a row stand level.
+func tile(text: String, texture: Texture2D, action: Callable, kind: String, parent: Node, width: float, picture_size := 40.0, say = "", two_lines := false) -> Button:
+	var b := Button.new()
+	b.theme_type_variation = kind
+	b.tooltip_text = text
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var both := VBoxContainer.new()
-	both.add_theme_constant_override("separation", 0)
+	both.add_theme_constant_override("separation", 2 if _side_panel() else 8)
 	both.alignment = BoxContainer.ALIGNMENT_CENTER
 	both.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for c in [picture, name]:
-		both.add_child(c)
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	both.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(both)
+	picture(texture, both, Vector2.ONE * picture_size).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lines := _in_lines(text, width - 16.0, 24)
+	if two_lines and not lines.contains("\n") and lines.contains(" "):
+		lines[lines.find(" ")] = "\n"
+	var name := plain(lines, both)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	name.add_theme_font_size_override("font_size", 24)      # NFR-003 minimum text height
+	name.add_theme_constant_override("line_spacing", -5)
+	var font: Font = _root.theme.default_font
+	if font.get_multiline_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x > width - 16.0:      # one very long word
+		name.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		name.custom_minimum_size = Vector2(0, 2.0 * font.get_height(24))
+	b.custom_minimum_size.y = both.get_combined_minimum_size().y + (12.0 if _side_panel() else 28.0)
+	_finish(b, action, parent, text, say)
+	return b
+
+
+func _finish(b: Button, action: Callable, parent: Node, fid: String, say) -> void:
 	b.pressed.connect(action)
 	(parent if parent != null else _box).add_child(b)
-	b.custom_minimum_size = Vector2(TILE, both.get_combined_minimum_size().y + 10.0)
-	b.set_meta("fid", "%s|%s|" % [key, icon])
-	voice(b, key)
-	return b
+	b.set_meta("fid", fid)
+	voice(b, say)
 
 
 ## Breaks a name at its spaces so that every line fits the width.
 func _in_lines(s: String, width: float, size: int) -> String:
 	var font: Font = _root.theme.default_font
 	var out := ""
-	var line := ""
+	var line_ := ""
 	for word in s.split(" "):
-		var longer := word if line == "" else line + " " + word
-		if line != "" and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
-			out += line + "\n"
-			line = word
+		var longer := word if line_ == "" else line_ + " " + word
+		if line_ != "" and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+			out += line_ + "\n"
+			line_ = word
 		else:
-			line = longer
-	return out + line
+			line_ = longer
+	return out + line_
 
 
-## Shows a choice as selected (pressed, with a border) instead of dimming the others (UX-3, NFR-003 contrast).
-func select(b: Button, on: bool) -> void:
+## Shows a choice as chosen: a chip filled with the main colour, a card framed with it (FR-036 AC-4).
+func select(b: Button, on: bool) -> Button:
 	b.toggle_mode = true
 	b.button_pressed = on
+	return b
 
 
-## An on/off choice as two buttons "Sees" / "Väljas", shown like every other choice (a switch would show its state
-## only by a small low-contrast picture). on_change gets the new value.
+## One question whose answers are chips in a row. items: [value, text, spoken name]; on_pick gets the value. Returns the chosen one.
+func chips(items: Array, chosen, on_pick: Callable, fid: String, parent: Node = null) -> Button:
+	var r := line(parent)
+	var taken: Button = null
+	for it in items:
+		var value = it[0]
+		var b := button("", func(): on_pick.call(value), "Chip", r)
+		b.text = it[1]
+		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_constant_override("line_spacing", -6)
+		b.custom_minimum_size.y = 64.0
+		b.size_flags_stretch_ratio = 1.5 if items.size() > 4 and b.text.length() > 14 else 1.0
+		b.set_meta("fid", "%s|%s" % [fid, value])
+		voice(b, it[2])
+		if select(b, value == chosen).button_pressed:
+			taken = b
+	return taken
+
+
+## [value, text, spoken name] of text keys that end in the value.
+func choices(ids: Array, prefix: String) -> Array:
+	return ids.map(func(id): return [id, core.text(prefix + id), prefix + id])
+
+
+## An on/off choice as two chips "Sees" / "Väljas", shown like every other choice (a switch would show its state only by a small
+## picture). on_change gets the new value.
 func on_off(title_key: String, on: bool, on_change: Callable) -> void:
-	label(title_key)
-	var r := row()
-	for v in [true, false]:
-		var value: bool = v
-		var b := button("settings.on" if v else "settings.off", func(): on_change.call(value), "", r)
-		b.set_meta("fid", "%s|%s" % [title_key, v])
-		select(b, on == v)
+	sub(title_key)
+	chips([[true, core.text("settings.on"), "settings.on"], [false, core.text("settings.off"), "settings.off"]], on, on_change, title_key)
 
 
 ## FR-019 AC-2: the control says its name (a text key, or several one after the other) on keyboard or gamepad focus and after
@@ -520,16 +580,8 @@ func _say_name(key) -> void:
 		core.speak_name(key)
 
 
-func row() -> HFlowContainer:
-	var r := HFlowContainer.new()
-	r.add_theme_constant_override("h_separation", 10)
-	r.add_theme_constant_override("v_separation", 10)
-	_box.add_child(r)
-	return r
-
-
-func speaker(keys: Array, parent: Node = null) -> void:
-	button("common.speaker", func(): core.speak_all(keys), "speaker", parent)
+func speaker(keys: Array, parent: Node) -> void:
+	icon_button("speaker", "common.speaker", func(): core.speak_all(keys), parent)
 
 
 ## A picture of its own, not a button's.
@@ -545,134 +597,136 @@ func picture(texture: Texture2D, parent: Node, shown_size := Vector2(56, 56)) ->
 
 
 ## A text field; key: its spoken name.
-func text_field(key: String) -> LineEdit:
+func text_field(key: String, parent: Node = null) -> LineEdit:
 	var f := LineEdit.new()
 	f.keep_editing_on_text_submit = true      # after a wrong answer the next one can be typed at once
-	_box.add_child(f)
+	f.custom_minimum_size.y = 72.0
+	(parent if parent != null else _box).add_child(f)
 	voice(f, key)
 	return f
 
 
 func _gear(parent: Node) -> void:
-	if _side_panel():
-		button("", func(): core.open_parent_gate(), "gear", parent, "parent.title")
-	else:
-		button("parent.title", func(): core.open_parent_gate(), "gear", parent)
+	icon_button("gear", "parent.title", func(): core.open_parent_gate(), parent)
 
 
-## An error or hint about one field, shown right under that field: dark blue text in a bordered box, so it is not
+## An error or hint about one field, shown right under that field: dark blue text in a framed box, so it is not
 ## shown by colour alone and never in red (FR-012, FR-018 AC-2).
 func _error(key: String) -> void:
 	var box := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(1, 1, 1, 0.6)
-	style.set_border_width_all(3)
-	style.border_color = ERROR
-	style.set_corner_radius_all(12)
-	style.set_content_margin_all(10)
-	box.add_theme_stylebox_override("panel", style)
+	box.add_theme_stylebox_override("panel", Style.frame(Style.box(Color("e8f0fd"), 20, 14.0), 3, Style.RING))
 	_box.add_child(box)
-	var l := plain(core.text(key), box)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_color_override("font_color", ERROR)
+	var l := _grow(plain(core.text(key), box))
+	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_color_override("font_color", Color("173f8f"))
 
 
 # ------------------------------------------------------------------ screens
 
 func _start() -> void:
-	var top := row()
-	title("start.title")
+	var top := head(core.text("start.title"), ["start.title"])
 	_gear(top)
-	speaker(["start.title"], top)
 	_menu_from = _box.get_child_count()      # the first focus is on a player, not on the parent's button
 	var s: Dictionary = core.start_screen()
-	var r := row()
+	var r := line()
 	for p in s["profiles"]:
 		if p["readable"]:
 			var id: String = p["id"]
-			var b := button("", func(): core.select_profile(id), "faces/%s_%s" % [p["avatar"]["gender"], p["avatar"]["face"]], r)
-			b.text = p["name"]
+			var b := tile(p["name"], load(ICON % ("faces/%s_%s" % [p["avatar"]["gender"], p["avatar"]["face"]])),
+				func(): core.select_profile(id), "Card", r, START_CARD, 130.0)
 			b.set_meta("fid", "profile|" + id)
 		else:
-			plain(core.text(p["message_key"]), r)
+			_grow(plain(core.text(p["message_key"]), well(r))).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if s["new_player_button"]:
-		button("start.new_player", func(): core.begin_new_profile())
+		tile(core.text("start.new_player"), load(ICON % "menu/new_player"), func(): core.begin_new_profile(), "Card", r, START_CARD, 130.0, "start.new_player")
 	if s["message_key"] != "":
-		label(s["message_key"])
+		sub(s["message_key"])
 
 
 func _create() -> void:
 	if _form.get("for", "") != "create":
 		_form = {"for": "create", "gender": "girl", "face": "face1", "age": "", "case": "lower", "read": null}
 	var whole := _box
-	var halves := _two_columns()
+	var halves := _two_columns([740.0, 0.0])
 	_box = halves[0]
-	var head := row()
-	plain(core.text("create.name"), head)
-	speaker(["create.name", "name.hint"], head)
+	head(core.text("create.name"), ["create.name", "name.hint"])
 	var name := text_field("create.name")
 	name.text = _form.get("name", "")
 	name.max_length = Catalog.NAME_MAX
-	name.custom_minimum_size.x = 600
 	name.text_changed.connect(func(t): _form["name"] = t)
+	_home = name
 	if _form.get("error_field", "") == "name":
 		_error(_form["error"])
 		_focus_next = name
-	label("name.hint")
-	label("create.picture")
-	var g := row()
-	for gender in ["girl", "boy"]:
-		var gg: String = gender
-		select(button("create." + gender, func(): _set_form("gender", gg), "", g), _form["gender"] == gender)
-	var faces := row()
+	label("name.hint").theme_type_variation = "Note"
+	sub("create.picture")
+	chips(choices(["girl", "boy"], "create."), _form["gender"], func(v): _set_form("gender", v), "gender")
+	var faces := grid(4)
 	for f in Catalog.face_ids():
 		var ff: String = f
-		var b := button("", func(): _set_form("face", ff), "faces/%s_%s" % [_form["gender"], f], faces, "create.picture")
+		var b := picture_button(load(ICON % ("faces/%s_%s" % [_form["gender"], f])), "create.picture", func(): _set_form("face", ff), faces, 118.0)
 		b.set_meta("fid", "face|" + f)
 		select(b, _form["face"] == f)
 	_box = halves[1]
-	var ages := _choices("create.age", core.age_groups().map(func(a): return a["id"]), "age", "age.",
-		core.age_groups().map(func(a): return a["icon"]))
-	if _form.get("error_field", "") == "age":
-		_error(_form["error"])
-		_focus_next = ages[0]
-	_choices("create.letters", core.letter_cases(), "case", "case.")
-	var read: bool = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
-	on_off("create.read_aloud", read, func(on): _set_form("read", on))
-	button("create.start", _create_profile)
-	if core.can_cancel_new_profile():
-		button("common.back", func(): core.cancel_new_profile())
+	_create_choices(halves[1].get_meta("width"))
 	_box = whole
 
 
-## Two columns side by side in the panel; returns them.
-func _two_columns() -> Array:
+## The right half of the form: age, letters, reading aloud and the way on.
+func _create_choices(width: float) -> void:
+	sub("create.age")
+	var ages := line()
+	for a in core.age_groups():      # FR-002 AC-4: the cake has a candle for every year
+		var id: String = a["id"]
+		var b := tile(core.text("age." + id), load(a["icon"]), func(): _set_form("age", id), "Card", ages, (width - 4.0 * GAP) / 5.0, 76.0, "age." + id, true)
+		b.set_meta("fid", "age|" + id)
+		select(b, _form["age"] == id)
+	if _form.get("error_field", "") == "age":
+		_error(_form["error"])
+		_focus_next = ages.get_child(0)
+	sub("create.letters")
+	chips(choices(core.letter_cases(), "case."), _form["case"], func(v): _set_form("case", v), "case")
+	var read: bool = _form["read"] if _form["read"] != null else core.default_read_aloud(_form["age"])
+	on_off("create.read_aloud", read, func(on): _set_form("read", on))
+	var space := Control.new()
+	space.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_box.add_child(space)
+	var last := line()
+	if core.can_cancel_new_profile():
+		button("common.back", func(): core.cancel_new_profile(), "", last).size_flags_stretch_ratio = 0.4
+	_main_button("create.start", _create_profile, last)
+
+
+## The one main action of a screen, with an arrow before its name.
+func _main_button(key: String, action: Callable, parent: Node = null) -> Button:
+	var b := button(key, action, "Main", parent)
+	b.custom_minimum_size.y = 88.0
+	b.add_theme_font_size_override("font_size", 36)
+	var arrow := picture(load(ICON % "menu/continue"), b, Vector2.ONE * 34.0)
+	arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.resized.connect(func():
+		var wide: float = _root.theme.default_font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
+		arrow.size = Vector2.ONE * 34.0
+		arrow.position = Vector2((b.size.x - wide) / 2.0 - 46.0, (b.size.y - 34.0) / 2.0))
+	return b
+
+
+## Two columns side by side in the panel; returns them. widths: 0 takes what is left.
+func _two_columns(widths := [0.0, 0.0], gap := 44.0) -> Array:
 	var both := HBoxContainer.new()
-	both.add_theme_constant_override("separation", 40)
+	both.add_theme_constant_override("separation", int(gap))
 	_box.add_child(both)
+	var fixed: float = widths[0] + widths[1]
+	var free := widths.count(0.0)
 	var out := []
-	for i in 2:
+	for w: float in widths:
 		var column := VBoxContainer.new()
+		column.custom_minimum_size.x = w if w > 0.0 else (inner_width() - gap - fixed) / free
+		column.set_meta("width", column.custom_minimum_size.x)
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", 12)
 		both.add_child(column)
 		out.append(column)
-	return out
-
-
-func _choices(title_key: String, ids: Array, field: String, prefix: String, icons := []) -> Array:
-	label(title_key)
-	var r := row()
-	var out := []
-	for i in ids.size():
-		var v: String = ids[i]
-		var b := button(prefix + v, func(): _set_form(field, v), "", r)
-		if not icons.is_empty():      # FR-002 AC-4: the cake has a candle for every year
-			b.icon = load(icons[i])
-			b.add_theme_font_size_override("font_size", 28)
-			b.add_theme_constant_override("icon_max_width", 60)
-		select(b, _form[field] == v)
-		out.append(b)
 	return out
 
 
@@ -712,11 +766,7 @@ func _farm() -> void:
 	if not need.is_empty():
 		_name_horse(need[0])
 		return
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	_box.add_child(top)
-	_gear(top)
-	_status(top)
+	_status()
 	_menu_from = _box.get_child_count()
 	var loc: String = core.location()
 	if loc != "stall":
@@ -734,61 +784,62 @@ func _farm() -> void:
 	elif loc == "stall":
 		_stall_actions(home)
 	elif loc in Catalog.OUTSIDE_GATE and home:
-		button("act.mount", func(): core.mount(), "helmet")
+		button("act.mount", func(): core.mount(), "Lilac", null, "helmet")
 	if care_active():
 		return
-	label("farm.where_to_go")
-	var places := row()
-	places.add_theme_constant_override("h_separation", 9)
-	# FR-004 AC-2: the small ones get every place as a picture; its name is spoken and stands under the mouse.
-	var all: Array = core.where_to_go_options()
-	for p in (all if not all.is_empty() else ["stall", "paddock"]):
-		if p != loc:
-			var pp: String = p
-			if all.is_empty():
-				button("place." + p, func(): core.travel_to(pp), "places/" + p, places)
-			else:
-				var b := button("", func(): core.travel_to(pp), "places/" + p, places, "place." + p)
-				b.custom_minimum_size = PLACE
-				b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				b.add_theme_constant_override("icon_max_width", 80)
+	sub("farm.where_to_go")
+	_places(loc)
 	for p in Catalog.PLACES:
 		var pp: String = p
 		if p != loc and (loc == "paddock" or not (p in Catalog.OUTSIDE_GATE)):
-			button("act.lead." + p, func(): core.lead_horse_to(pp))
+			button("act.lead." + p, func(): core.lead_horse_to(pp), "Green", null, "places/" + p)
 
 
-## FR-005 AC-2, FR-006: pause, the name of the chosen horse and its five bars, always at the top of the side panel, on foot
-## and in the saddle.
-func _status(top: Container) -> void:
+## FR-004 AC-2: the small ones get every place as a picture; its name is spoken and stands under the mouse.
+func _places(loc: String) -> void:
+	var all: Array = core.where_to_go_options()
+	if all.is_empty():
+		for p in ["stall", "paddock"]:
+			var pp: String = p
+			if p != loc:
+				button("place." + p, func(): core.travel_to(pp), "", null, "places/" + p)
+		return
+	var row := line()
+	for p in all:
+		var pp: String = p
+		if p != loc:
+			picture_button(load(ICON % ("places/" + p)), "place." + p, func(): core.travel_to(pp), row, 64.0, "Button")
+
+
+## FR-005 AC-2, FR-006: the name of the chosen horse and its five bars, always at the top of the side panel, on foot and in the
+## saddle; beside the name the buttons for the parent and the pause.
+func _status() -> void:
+	var top := line()
+	var chosen: Dictionary = core.horses().filter(func(h): return h["id"] == core.selected_horse())[0]
+	var name := _grow(plain(in_letters(chosen["name"]), top))
+	name.theme_type_variation = "Title"
+	if chosen["name"].length() > 12:
+		name.add_theme_font_size_override("font_size", 25)
+		name.add_theme_constant_override("line_spacing", -6)
+	if core.screen() == "farm":
+		_gear(top)
 	# UX-18: Space and gamepad A are both "jump" and "ui_accept", so the Pause button never takes the focus on the ride;
 	# Esc and the gamepad menu button pause, and the mouse can still click it.
-	var stop := button("", func(): core.pause(), "menu/pause", top, "pause.title")
+	var stop := icon_button("menu/pause", "pause.title", func(): core.pause(), top)
 	if core.screen() == "ride":
 		stop.focus_mode = Control.FOCUS_NONE
-	var chosen: Dictionary = core.horses().filter(func(h): return h["id"] == core.selected_horse())[0]
-	var name := plain(core.format_case(chosen["name"], core.profile()["letter_case"]), top)
-	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name.add_theme_font_size_override("font_size", 30 if chosen["name"].length() <= 12 else 24)
-	name.add_theme_constant_override("line_spacing", -6)
 	var bars := VBoxContainer.new()
 	bars.add_theme_constant_override("separation", 3)
 	_box.add_child(bars)
 	for b in Catalog.BARS:
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 10)
-		bars.add_child(r)
-		_bar_pictures[b] = picture(load(ICON % ("bars/" + b)), r, Vector2(34, 34))
+		var r := line(bars)
+		_bar_pictures[b] = picture(load(ICON % ("bars/" + b)), r, Vector2(32, 32))
 		var bar := ProgressBar.new()
-		bar.custom_minimum_size = Vector2(320, 24)
+		bar.custom_minimum_size = Vector2(200, 18)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.show_percentage = false
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color(0.36, 0.62, 0.30)
-		fill.set_corner_radius_all(10)
-		bar.add_theme_stylebox_override("fill", fill)
+		bar.add_theme_stylebox_override("fill", Style.bar_fill(b))
 		r.add_child(bar)
 		_bars[b] = bar
 
@@ -796,20 +847,26 @@ func _status(top: Container) -> void:
 ## home: the horse is in its stall. Otherwise there is nobody to groom or feed, and one button fetches it (UX-20).
 func _stall_actions(home: bool) -> void:
 	if care_active():
-		_care_info = label("care.stroke")
+		_care_info = _grow(plain(core.text("care.stroke"), well()))
 		return
-	var actions := row()
+	if not home:
+		button("act.lead.stall", func(): core.lead_horse_to("stall"), "Green", null, "places/stall")
+	var actions := grid(2)
 	if home:
 		for a in Catalog.CARE_ACTIONS:
 			var aa: String = a
-			button("care." + a, func(): _begin_care(aa), "care/" + a, actions)
-		button("care.water", func(): core.fill_water(), "care/water", actions)
-		button("stall.feed", func(): _open_panel("food"), "food/hay", actions)
-		button("stall.treats", func(): _open_panel("treats"), "food/carrot", actions)
-	else:
-		button("act.lead.stall", func(): core.lead_horse_to("stall"), "places/stall", actions)
-	button("stall.switch_horse", _switch_horse, "menu/switch_horse", actions)
-	button("stall.cabinet", _cabinet, "awards/rosette", actions)
+			_action("care." + a, func(): _begin_care(aa), "care/" + a, TONE[a], actions)
+		_action("care.water", func(): core.fill_water(), "care/water", TONE["water"], actions)
+		_action("stall.feed", func(): _open_panel("food"), "food/hay", TONE["feed"], actions)
+		_action("stall.treats", func(): _open_panel("treats"), "food/carrot", TONE["treats"], actions)
+	_action("stall.switch_horse", _switch_horse, "menu/switch_horse", "Button", actions)
+	_action("stall.cabinet", _cabinet, "awards/rosette", "Button", actions)
+
+
+## A button of the side panel: a picture with its name under it, half a row wide.
+func _action(key: String, action: Callable, icon: String, kind: String, parent: Node) -> void:
+	var b := tile(core.text(key), load(ICON % icon), action, kind, parent, (inner_width() - GAP) / 2.0, 38.0, key)
+	b.set_meta("fid", "%s|%s|" % [key, icon])
 
 
 func _begin_care(action: String) -> void:
@@ -832,11 +889,16 @@ func _close_panel() -> void:
 
 
 func _food_panel(kind: String) -> void:
-	var r := row()
-	for item in (Catalog.FEEDS if kind == "food" else Catalog.TREATS):
+	sub("stall.feed" if kind == "food" else "stall.treats")
+	var r := grid(2)
+	var items: Array = Catalog.FEEDS if kind == "food" else Catalog.TREATS
+	for item in items:
 		var it: String = item
-		button("food." + item, func(): core.feed(it), "food/" + item, r)
-	button("common.back", _close_panel)
+		_action("food." + item, func(): core.feed(it), "food/" + item, TONE["feed" if kind == "food" else "treats"], r)
+	if items.size() % 2 == 1:      # beside the last treat, so that neither stands alone
+		_action("common.back", _close_panel, "menu/back", "Button", r)
+	else:
+		button("common.back", _close_panel)
 
 
 func _switch_horse() -> void:
@@ -861,50 +923,53 @@ func _award_keys() -> Array:
 
 ## FR-017 AC-4: every award with its picture and its course, all at once.
 func _cabinet_panel() -> void:
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	_box.add_child(head)
-	button("", func(): core.speak_all(_award_keys()), "speaker", head, "common.speaker")
-	plain(core.text("stall.cabinet"), head)
+	head(core.text("stall.cabinet"), _award_keys())
 	for a in core.awards():
-		var r := HBoxContainer.new()
-		r.add_theme_constant_override("separation", 10)
-		_box.add_child(r)
-		picture(load(ICON % ("awards/" + ("medal_" + a["tier"] if a["type"] == "medal" else a["type"]))), r, Vector2(58, 58))
-		var name := plain(a["label"], r)
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name.add_theme_font_size_override("font_size", 26)
+		var r := line()
+		picture(load(ICON % ("awards/" + ("medal_" + a["tier"] if a["type"] == "medal" else a["type"]))), r, Vector2(52, 52))
+		_grow(plain(a["label"], r)).add_theme_font_size_override("font_size", 25)
 	button("common.back", _close_panel)
 
 
 func _name_horse(id: String) -> void:
 	var h: Dictionary = core.horses().filter(func(x): return x["id"] == id)[0]
-	plain(core.text("horse.name_title") + " (" + core.text("horse." + h["type"]) + ")")
-	speaker(core.naming_speech(), row())
+	head(core.text("horse.name_title") + " (" + core.text("horse." + h["type"]) + ")", core.naming_speech())
 	var suggestion: String = core.suggested_horse_name(id)
 	var name := text_field("horse.name_title")
 	name.text = _form.get("horse_name", suggestion)
 	name.max_length = Catalog.NAME_MAX
 	name.text_changed.connect(func(t): _form["horse_name"] = t)
+	_home = name
 	if _form.has("error"):
 		_error(_form["error"])
 		_focus_next = name
-	label("name.hint")
-	label("horse.coat_title")
-	var coats := row()
+	label("name.hint").theme_type_variation = "Note"
+	sub("horse.coat_title")
+	var coats := line()
 	for c in core.coat_colors():
 		var cid: String = c["id"]
-		var b := button(c["name_key"], func(): core.set_coat(id, cid), "", coats)
+		var b := button(c["name_key"], func(): _set_coat(id, cid), "Card", coats)
 		b.icon = _swatch(Catalog.COAT_RGB[cid])
-	button("common.done", func(): _finish_horse_name(id, suggestion))
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size", 25)
+		b.set_meta("fid", "coat|" + cid)
+		select(b, h["coat"] == cid)
+	_main_button("common.done", func(): _finish_horse_name(id, suggestion))
 
 
-## A small square of the coat colour beside its name; the name text stays white for contrast (NFR-003).
+func _set_coat(id: String, coat: String) -> void:
+	core.set_coat(id, coat)
+	_rebuild(true)
+
+
+## A round sample of a coat colour with an edge of the same tone, dark enough for the white coat too (NFR-003).
 func _swatch(color: Color) -> Texture2D:
-	var img := Image.create(40, 40, false, Image.FORMAT_RGBA8)
-	img.fill(Color.WHITE)
-	img.fill_rect(Rect2i(3, 3, 34, 34), color)
+	var img := Image.new()
+	var edge := color.darkened(0.42) if color.get_luminance() > 0.5 else color
+	img.load_svg_from_string("<svg width=\"76\" height=\"76\"><circle cx=\"38\" cy=\"38\" r=\"34\" fill=\"#%s\" stroke=\"#%s\" stroke-width=\"5\"/></svg>" % [
+		color.to_html(false), edge.to_html(false)])
 	return ImageTexture.create_from_image(img)
 
 
@@ -920,77 +985,80 @@ func _finish_horse_name(id: String, suggestion: String) -> void:
 
 func _ride() -> void:
 	var res: Dictionary = core.last_ride_result()
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 10)
-	_box.add_child(top)
-	_status(top)
+	_status()
 	if not res.is_empty() and not core.ride_state()["on_course"]:
 		_result(res)
 		return
-	_ride_info = plain("")
-	_ride_info.custom_minimum_size = Vector2(0, 56)
 	if core.ride_state()["on_course"]:
+		_ride_info = plain("", well())
+		_ride_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_ride_info.add_theme_font_size_override("font_size", 30)
 		return
 	for c in core.courses():
 		if c["location"] == core.location():
 			var id: String = c["id"]
 			if core.course_unlocked(id):
-				button("act.start." + id, func(): core.start_course(id))
+				button("act.start." + id, func(): core.start_course(id), "Main")
 			else:
-				label("course.locked")
+				_grow(plain(core.text("course.locked"), well()))
 	button("act.dismount", func(): core.dismount())
 
 
 func _result(res: Dictionary) -> void:
-	title("result.title")
-	speaker(core.result_speech(), row())
-	plain("%s: %s %s" % [core.text("ride.time"), res["time_text"], core.text("ride.seconds")])
-	plain("%s: %d" % [core.text("ride.faults"), res["faults"]])
+	head(core.text("result.title"), core.result_speech())
+	var numbers := well()
+	plain("%s: %s %s" % [core.text("ride.time"), res["time_text"], core.text("ride.seconds")], numbers)
+	plain("%s: %d" % [core.text("ride.faults"), res["faults"]], numbers)
 	for s in ["time", "clean", "mood"]:
-		var stars := row()      # each star beside its own name
+		var stars := line()      # each star beside its own name
 		picture(load(ICON % ("star" if res["stars"][s] else "star_empty")), stars)
 		plain(core.text("result.star." + s), stars)
 	var course: String = res["course"]
 	# UX-19: the focus goes to "Uuesti", but only after a moment, so a jump pressed as the ride ends restarts nothing.
-	_delay_focus = button("result.again", func(): core.start_course(course))
+	_delay_focus = button("result.again", func(): core.start_course(course), "Main")
 	_delay_left = RESULT_FOCUS_DELAY
 	button("act.dismount", func(): core.dismount())
 
 
-func _menu(title_key: String, items: Array, action: Callable, prefix: String) -> void:
-	title(title_key)
-	for it in items:
+func _pause() -> void:
+	head(core.text("pause.title"))
+	for it in core.pause_menu():
 		var id: String = it["id"]
-		var b := button(prefix + id, func(): action.call(id))
-		if it.has("icon"):
-			b.icon = load(it["icon"])
+		var b := button("pause." + id, func(): core.pause_select(id), "Main" if id == "continue" else "", null, "menu/" + id)
+		b.icon = load(it["icon"])
+		b.custom_minimum_size.y = 84.0
+		b.add_theme_font_size_override("font_size", 32)
 
 
 func _parent_gate() -> void:
 	var task: Dictionary = core.open_parent_gate()
-	title("parent.title")
-	label("parent.question")
-	plain("%d × %d = ?" % [task["a"], task["b"]])
+	head(core.text("parent.title"))
+	sub("parent.question")
+	var sum := plain("%d × %d = ?" % [task["a"], task["b"]], well())
+	sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sum.add_theme_font_size_override("font_size", 60)
 	var answer := text_field("parent.question")
-	answer.custom_minimum_size.x = 300
+	answer.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	answer.text_submitted.connect(func(s): core.answer_parent_gate(s))
-	button("parent.ok", func(): core.answer_parent_gate(answer.text))
-	button("common.back", func(): core.answer_parent_gate(""))
-	label("settings.gate_note")
+	var r := line()
+	button("common.back", func(): core.answer_parent_gate(""), "", r)
+	button("parent.ok", func(): core.answer_parent_gate(answer.text), "Main", r)
+	label("settings.gate_note").theme_type_variation = "Note"
 
 
 func _confirm() -> void:
-	title("confirm.delete")
-	button("confirm.no", func(): core.cancel_delete())
-	button("confirm.yes", func(): core.confirm_delete())
+	head(core.text("confirm.delete"))
+	var r := line()
+	button("confirm.no", func(): core.cancel_delete(), "Main", r)
+	button("confirm.yes", func(): core.confirm_delete(), "", r)
 
 
 func _reminder() -> void:
 	var name: String = core.horses().filter(func(h): return h["id"] == core.selected_horse())[0]["name"]
-	title("reminder.rest")
-	_box.get_child(_box.get_child_count() - 1).text = core.text("reminder.rest", {"horse": name})
-	button("reminder.end_game", func(): core.reminder_select("end_game"))
-	button("reminder.continue", func(): core.reminder_select("continue"))
+	head(core.text("reminder.rest", {"horse": name}))
+	var r := line()
+	button("reminder.end_game", func(): core.reminder_select("end_game"), "Main", r)
+	button("reminder.continue", func(): core.reminder_select("continue"), "", r)
 
 
 # ------------------------------------------------------------------ live values

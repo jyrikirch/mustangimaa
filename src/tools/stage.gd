@@ -73,9 +73,9 @@ func run(seconds: float, dt := 0.05) -> void:
 
 
 ## A player of an age group on the farm, both horses named, with these coats.
-func player(age: String, face := "face1", coats := {"horse": "bay", "pony": "dun"}) -> void:
+func player(age: String, face := "face1", coats := {"horse": "bay", "pony": "dun"}, name := "Mari") -> void:
 	core.begin_new_profile()
-	core.create_profile({"name": "Mari", "gender": "girl", "face": face, "age_group": age, "letter_case": "lower",
+	core.create_profile({"name": name, "gender": "girl", "face": face, "age_group": age, "letter_case": "lower",
 		"read_aloud": false})
 	for h in core.horses():
 		core.name_horse(h["id"], core.suggested_horse_name(h["id"]))

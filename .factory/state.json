@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "approval",
-  "iteration": 8,
-  "status": "awaiting_human",
+  "stage": "review",
+  "iteration": 9,
+  "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -425,6 +425,48 @@
       "iteration": 8,
       "result": "PASS (decision 2DB9BC91). Waiting for: the human tries the game and accepts pictures, video and speed",
       "ts": "2026-12-25T06:27:24Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 8,
+      "result": "human: not accepted; squeaking sound to be removed, interface to be made more modern. Waiting for: choice of interface style",
+      "ts": "2026-12-25T06:35:41Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 9,
+      "result": "human chose interface sample 1 (light, airy). Requirements reopened for version 5: interface look, real recorded sounds",
+      "ts": "2026-12-25T06:38:33Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 9,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-25T06:44:34Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 9,
+      "result": "version 5 ready. Waiting for: sign-off of version 5; approval of the changes to locked tests",
+      "ts": "2026-12-25T06:44:34Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 9,
+      "result": "version 5 signed off; run mandate to release; four locked test changes approved",
+      "ts": "2026-12-25T06:46:10Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 9,
+      "result": "295 tests ready for version 5; 20 fail as expected; lock 42 files checked; only the four approved existing tests changed",
+      "ts": "2026-12-25T07:26:18Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 9,
+      "result": "DEV_COMPLETE: 295/295; draft PR and CI before the reviews",
+      "ts": "2026-12-25T08:58:41Z"
     }
   ]
 }

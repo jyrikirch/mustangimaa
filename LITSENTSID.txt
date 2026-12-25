@@ -6,10 +6,10 @@ nende autorid ja litsentsid. Täielik nimekiri on lähtekoodis failis assets/ASS
 
 Varud
 -----
-1. Font "Open Sans SemiBold" (print- ja suurtähed)
-   Autor: The Open Sans Project Authors
+1. Font "Nunito" (print- ja suurtähed)
+   Autor: The Nunito Project Authors (https://github.com/googlefonts/nunito)
    Litsents: OFL-1.1 (SIL Open Font License 1.1, täistekst allpool)
-   Allikas: Godot Engine 4.8 vaikefont (googlefonts/opensans)
+   Allikas: https://github.com/google/fonts, kaust ofl/nunito
 
 2. Font "Kirjatahed" (kirjatähed)
    Autor: Mustangimaa arendajad
@@ -19,9 +19,22 @@ Varud
    Autor: Mustangimaa arendajad
    Litsents: CC0-1.0 (avalik omand)
 
-4. Helid ja muusika kaustas audio/ (kabjad, hirnumine, linnulaul, muusika)
-   Autor: Mustangimaa arendajad
-   Litsents: CC0-1.0 (avalik omand)
+4. Helid ja muusika kaustas audio/ on päris salvestised
+   Litsents: CC0-1.0 (avalik omand, https://creativecommons.org/publicdomain/zero/1.0/)
+   Muudetud: lõigatud, puhastatud, valjus ja kõlavärv ühtlustatud, korduvad helid ilma katkestuseta kokku pandud;
+   kapjade sammud on salvestisest välja lõigatud ja pandud sammu, traavi ja galopi rütmi.
+   - Kabjad murul, liival ja puidul, turtsumine, linnulaul, tallihelid. Autor: Joseph SARDIN
+     https://bigsoundbank.com/horse-trotting-tall-grass-s1852.html
+     https://bigsoundbank.com/horse-walking-on-a-path-s1854.html
+     https://bigsoundbank.com/horse-steps-on-concrete-s0496.html
+     https://bigsoundbank.com/breath-horse-4-s1543.html
+     https://bigsoundbank.com/wake-birds-2-s0935.html
+     https://bigsoundbank.com/horse-eating-grass-1-s0986.html
+   - Hirnumine. Allikas: BigSoundBank.com (salvestaja nimi ei ole meil kirjas)
+     https://bigsoundbank.com/little-neighing-call-1-s1212.html
+   - Talu muusika "Happiness". Autor: Nancy Hollo, https://archive.org/details/Happiness_20151018
+   - Sõidumuusika "St Louis Waltz". Autor: Lucas Gonze, https://archive.org/details/StLouisWaltz
+   Vaikne abifail vaikus.ogg. Autor: Mustangimaa arendajad
 
 5. Hääled kaustas voice/ (eestikeelne ettelugemine)
    Autor: TartuNLP, Tartu Ülikool (Neurokõne kõnesüntees, https://neurokone.ee); tekstid: Mustangimaa arendajad
@@ -85,9 +98,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 (Open Sans)
------------------------------------------------------------------
-Copyright 2020 The Open Sans Project Authors
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007 (Nunito)
+-------------------------------------------------------------
+Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
 PREAMBLE
 The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to

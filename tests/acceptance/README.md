@@ -1,6 +1,6 @@
 # Mustangimaa acceptance tests (locked)
 
-Written by the test designer from the signed-off requirements (version 4, decision B284E468). **Locked:** the developer may not edit
+Written by the test designer from the signed-off requirements (version 5, decision FDFAD5F6). **Locked:** the developer may not edit
 anything under `tests/acceptance/` (see `.lock`). Make the tests pass by building the game; when a test looks
 wrong, report it, do not change it.
 
@@ -30,7 +30,7 @@ exe size (NFR-007). CI's release job must set it. Always name the files: Node 24
 | `src/core/core.gd` | the logic facade (below), loadable with `load()`; `Core.new(config)` |
 | `i18n/texts.csv` | the one translation file (NFR-010): header `keys,et`, one row per text key, registered in `project.godot` under `internationalization/locale/translations` |
 | `assets/voice/<key>.ogg` (or `.wav`/`.mp3`) | the Estonian voice file for every key in `texts.csv` (FR-019 AC-4) |
-| `assets/ASSETS.csv` | asset register, header `path,source,license,author`; `path` is a file path relative to `assets/` or a folder ending in `/` that covers every file below it (NFR-011) |
+| `assets/ASSETS.csv` | asset register, header `path,source,license,author`; `path` is a file path relative to `assets/` or a folder ending in `/` that covers every file below it (NFR-011). Every sound in `audio/` has a row of its own (FR-020 AC-5), see "Recordings" |
 | `LITSENTSID.txt` | all asset authors and licences, shipped next to the exe (NFR-011) |
 | `assets/` (models, textures) | only used files; each model collection in its own folder with its `License.txt`; register entries with the page address (quaternius.com, ambientcg.com) and CC0 (NFR-011). Scripts name files whole or with `%d` for a number (`Rock_%d`) |
 | `.factory/adr/*.md` | one with a heading containing "Ohumudel": the threat model (SEC-008) |
@@ -275,6 +275,50 @@ The tests look at all `AudioStreamPlayer`s below the main scene: file, `volume_d
 - The horse is heard within 0.2 s after grooming and a treat and within 5 s when a bar falls under 25. Horse and pony neigh or snort within 1 s
   **each time** they refuse in front of an obstacle (`suites/test_fr020_horse_voice.gd`), beside the voice line "Vajuta hüpet!".
 
+### Recordings (FR-020 AC-5 to AC-7, `static/recordings.test.mjs`, `suites/test_fr020_recordings.gd`)
+- Files in `assets/audio/`: `hoof_*` (at least 3), `amb_*` (at least 2), `music*`, and the horse's sounds (at least 2). `vaikus.ogg` is the silent helper file
+  and is not meant. None may be a file of iterations 1 to 8 or be made by a script.
+- The row of a sound in `ASSETS.csv` has exactly its path (`audio/amb_birds.ogg`), a real author, and in `source` the https address of the recording's own
+  page and `changes: <what was changed>`. No row covers the whole folder `audio/`.
+- `game/sound.gd` decodes the finished `.ogg` with the game's own decoder and measures it: `amb_*` at least 30 s, `music*` at least 60 s. In no third of an
+  octave above 2 kHz (beginning at any frequency from 2 kHz up) may there be over 35 % of the energy of the file. At the join of a loop the step from the
+  last sample to the first is at most the largest step between neighbours in the first and last second, left and right each, and the 100 ms around it (50 before,
+  50 after) are at most 20 dB quieter than the file. `loop_offset` is 0.
+- Encoders may cut or fill up the end of a file, so what counts is the finished file, not the one it was made from.
+
+## The look (FR-036, `suites/test_fr036_airy_ui.gd`, `test_fr036_task_pictures.gd`)
+
+The approved sample is `.factory/requirements/naidis/liides.png`, with the values in `liides.html`, class `a`. "The colour of the sample" is a difference of up to
+ΔE CIE76 5. The tests go through all screens with every letter case and read what the controls are drawn with: the style boxes (`StyleBoxFlat`), colours and
+fonts that `get_theme_*` returns, and the pixels of the pictures.
+
+- **Panels** (`PanelContainer`, `Panel`; a box inside a panel is no panel of its own): white, at least 90 % opaque, corners 28-40, `shadow_size` at least 16 with
+  strength (alpha) up to 0.35. A dark frame is a border with contrast 3:1 or more to white. The box of a first explanation is a panel too.
+- **Buttons** are `Button`s with a `StyleBoxFlat` for `normal`, `hover`, `pressed`, `hover_pressed` and `focus`; corners at least 20, no dark frame. The background is one of:
+
+  | Kind | Background | Where it is asked for |
+  |---|---|---|
+  | grey | `#EEF3F7` | gear, pause, speaker, `common.back`; choices without a picture that are not taken |
+  | pastel | HSL lightness 85 % or more and some colour (CIE Lab chroma at least 5), text `#22313F` | the six buttons of AC-3 |
+  | card | white with a soft shadow (`shadow_size` at least 4, strength up to 0.35) | the faces and the answers of the gate |
+  | main | `#0B7A6F`, white text | `create.start`, `pause.continue`; at most one button on a screen, a choice taken not counted |
+
+  Choices with another picture (ages, coat colours) may be grey or cards. All other buttons may have any of the four.
+- **Actions** (AC-3): `care.brush`, `care.comb`, `care.hooves`, `care.water`, `stall.feed`, `stall.treats` each keep one pastel tone, for every horse, age and letter case.
+- **Choices** (AC-4) are buttons with `toggle_mode`; the one taken has `button_pressed`. The choices of one question have the same parent. The naming screen shows the
+  horse's present coat colour as taken. A choice taken has a frame of at least 4 pixels in the main colour, or the main colour as background with white text.
+  Against the others in grey: a frame at least 3 pixels thicker or backgrounds with contrast 3:1, also under the mouse. The focus ring stands apart from the mark:
+  at least 2 pixels between them (`expand_margin` minus the width of the ring), or contrast 3:1 between their colours with 4 pixels of the mark left.
+- **Pictures** (AC-5): every file under `assets/ui/` except `app_icon.svg`, and what the game draws itself (clock, strips of a hint, coat samples). No filled shape has a
+  `stroke` with HSV value under 30 %, and at most two fifths of the outer edge are a thin nearly black line. Eyes and thick black things (black hair) are no outline. On the
+  button or card where it is shown, at least two thirds of a picture's outer edge have contrast 3:1, by the colour of the shape or an edge right inside it. This also
+  holds for a picture on a choice that is taken and on the main button. A dark edge around a pale coloured shape has the hue of the shape (within 50°). The answer 0 must be seen too.
+- **Bars** (AC-6) are `ProgressBar`s; `fill`: food `#F2B632`, water `#3BA7F0`, energy `#FF9F1C`, clean `#C77B3B`, mood `#F2557A`; `background` is pale and differs from white by
+  ΔE 5 or more. Contrast 3:1 between fill and background, or a border of the fill of at least 2 pixels in a darker tone that has it.
+- **Font** (AC-7): `font_path("lower")` and `("upper")` give a font file or a `FontVariation` of Nunito, weight 700 or more, measured by the stem of the letter I. Characters
+  from a fallback font do not count. The handwriting font stays byte for byte the same.
+- **States** (AC-8): contrast 4.5:1 for the text of each state on the background of that state; the text of a `Label` inside a button on all of them.
+
 ## The screens (`game/ui_suite.gd`, `suites/test_ui_screens.gd`, `test_ui_tasks.gd`, `test_ui_everywhere.gd`)
 
 These tests read the real user interface below `main.ui` and press it with mouse, key and gamepad events sent to the window.
@@ -330,7 +374,10 @@ They know no node names. What they rely on:
   the course and while brushing. The style `focus` is a ring of at least 3 pixels with contrast 3:1.
 - **Focus of a panel (NFR-003):** after `stall.feed`, `stall.treats` or `stall.cabinet` is pressed with the keyboard or gamepad, the focus is on the first food,
   or on `common.speaker` or `common.back` of the cabinet; after `common.back`, on the button that opened it.
-- **Sizes (NFR-003):** buttons 48 × 48 pixels, letters 24 pixels, contrast 4.5:1 on every screen, a see-through panel counted with the worst background.
+- **Focus of the settings (FR-026 AC-6, `suites/test_fr026_settings_focus.gd`):** when the gate was solved with Enter or gamepad A, the settings open with the focus on a choice
+  that is taken already, or on `common.close`, also from the start screen without a player. The same press once more, or twice in one frame, changes no setting and no math progress.
+- **Sizes (NFR-003):** buttons 48 × 48 pixels, letters 24 pixels, contrast 4.5:1 on every screen, a see-through panel counted with the worst background. A choice that
+  is taken is measured with the text colour and background of its own state.
 - **Speaker button (FR-019 AC-3):** `common.speaker` reads **all** its texts, one after the other, with read-aloud on or off.
 - The mouse is measured in real time (0.5 s); everything else follows `_process(delta)`.
 
@@ -362,8 +409,8 @@ ends with 0: `{action, kind, reason, godot, previous_godot, game_hash}`. Without
   yes is to a higher Godot version than the withdrawn one, or to the same one with the withdrawn versions in
   `despite_withdrawn: ["0.1.8"]`. The `reason` names the withdrawn version. Another `game_hash` is not held back, and `none` stays `none`.
 - `release/approvals.json` is `{"records": [...]}`, oldest first: `{decision: "yes"|"no", by: "human", decision_id, date, godot, game_hash,
-  pictures: {"pilt-01.png": <sha256>, … "pilt-13.png", "video.avi"}, bench: {pony_course, jump, meadow_course, start_screen_seconds}}` with the
-  numbers of level "madal". A yes without the human, a decision ID, all 14 hashes or all numbers within NFR-008 (at least 30, at
+  pictures: {"pilt-01.png": <sha256>, … "pilt-16.png", "video.avi"}, bench: {pony_course, jump, meadow_course, start_screen_seconds}}` with the
+  numbers of level "madal". A yes without the human, a decision ID, all 17 hashes or all numbers within NFR-008 (at least 30, at
   most 15 s) does not count. **Only a real answer of the user may be recorded there.**
 
 `node tools/release/followup.mjs --version <release> --from <Godot> --to <Godot> --released <ISO time>` prints `{title, body}` in Estonian: the
@@ -391,12 +438,14 @@ take-offs; the first one comes at once and the horse never pauses. `gaits` (view
 all three also with `--seconds=1`.
 
 `godot --path . res://src/tools/pictures.tscn -- --out=<folder> [--plan]`
-writes `plan.json` and, without `--plan`, `pilt-01.png` … `pilt-13.png` (1920 × 1080) and `video.avi` (Godot's movie writer
+writes `plan.json` and, without `--plan`, `pilt-01.png` … `pilt-16.png` (1920 × 1080) and `video.avi` (Godot's movie writer
 may need a second process; start it from the same command). `plan.json`: `{resolution: [1920, 1080], pictures: [{file, subject,
 quality, sample, camera: {position: [x, y, z], target: [x, y, z]}}], video: {file, seconds, views: ["side", "saddle"], parts}}`.
 Subjects in order: `farm`, `stall_panel`, `horse_close`, `coats`, `paddock_gate`, `brushing`, `lying_horse`, `rider_side`,
-`pony_course_saddle`, `jump_side`, `rail_falls`, `meadow_course_turn`, `quality_compare`. `quality` is `medium`, for the last one
-`low+medium+high`. `sample` is the approved picture to show beside it (`talu`, `portree`, `karvad`, `sadul`, `hype`) or `""`.
+`pony_course_saddle`, `jump_side`, `rail_falls`, `meadow_course_turn`, `quality_compare`, `new_player` (every choice made),
+`gate_task` (a picture task for ages 5-6), `settings`. `quality` is `medium`, for `quality_compare`
+`low+medium+high`. `sample` is the approved picture to show beside it (`talu`, `portree`, `karvad`, `sadul`, `hype`, for `gate_task` `liides`) or `""`.
+Names in the pictures are made up.
 Video `parts`: `walk`, `trot`, `canter`, `clean_jump`, `rail_falls`.
 
 ## The display run (before release, on the reference PC)
@@ -407,5 +456,6 @@ Headless Godot draws nothing. These need a real screen and graphics card:
    check with a real renderer, where it also compares the listed copies of trees and grass with the drawn ones.
 2. The benchmark command, then `MUSTANGIMAA_BENCH=<file.json> node --test tests/acceptance/static/graphics.test.mjs`.
 3. The picture command, then `MUSTANGIMAA_LOOK=<folder> node --test tests/acceptance/static/graphics.test.mjs`.
-4. The user looks at the pictures and the video (NFR-015).
+4. The user looks at the pictures and the video (NFR-015) and, when a sound file has changed since the last yes, listens in the game to the sounds and music of
+   stable, farm, arena and meadow.
 5. The answer is recorded in `release/approvals.json`. After a small engine update steps 2 to 5 follow within 7 days of the release.

@@ -50,19 +50,21 @@ func test_no_hoof_goes_into_the_ground_in_any_gait(t) -> void:
 ## GATE-2: a strap of the bridle once ran through the head to the neck and hung in the air when the neck moved, and the reins
 ## started on the wrong sides of the mouth.
 func test_the_bridle_stays_on_the_head_and_each_bit_on_its_side(t) -> void:
-	var h := _horse(t, "horse")
-	var tack = load("res://src/game/tack.gd").new()
-	tack.setup(h)
-	var far := 0.0
-	var bridle: Mesh = tack._meshes["Bridle"]
-	for s in bridle.get_surface_count():
-		for v: Vector3 in bridle.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
-			far = maxf(far, Vector2(v.x, v.z).length())
-	t.check(far < 0.6, "no strap is far from the middle of the head (%.2f)" % far)
-	var head: Transform3D = h.skeleton.get_bone_global_rest(h.skeleton.find_bone("Head"))
-	var bits: Array = tack._meshes["Bit"].map(func(b): return (head * (b as Vector3)).x)
-	t.check(bits[0] > 0.05 and bits[1] < -0.05, "the left bit is on the left, the right one on the right (%s)" % [bits])
-	h.free()
+	for type in ["horse", "pony"]:
+		var h := _horse(t, type)
+		var tack = load("res://src/game/tack.gd").new()
+		tack.setup(h)
+		var far := 0.0
+		var bridle: Mesh = tack._meshes["Bridle"]
+		for s in bridle.get_surface_count():
+			for v: Vector3 in bridle.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+				far = maxf(far, Vector2(v.x, v.z).length())
+		t.check(far < 0.6, "%s: no strap is far from the middle of the head (%.2f)" % [type, far])
+		var head: Transform3D = h.skeleton.get_bone_global_rest(h.skeleton.find_bone("Head"))
+		var bits: Array = tack._meshes["Bit"].map(func(b): return (head * (b as Vector3)).x)
+		t.check(bits[0] > 0.05 and bits[1] < -0.05, "%s: the left bit is on the left, the right one on the right (%s)" % [type, bits])
+		t.check(tack._ray(Vector3(50, 50, 0), Vector3.UP, true) == 0.0, "a ray that meets nothing gives no endless strap (CODE-34)")
+		h.free()
 
 
 func test_a_paused_game_holds_the_pose(t) -> void:

@@ -96,3 +96,29 @@ REQUIREMENTS.md v4 written. Changed: FR-020 AC-3 only.
 ### Sign-off (2026-12-25)
 - The human signed off version 4 with the same answer, "jah, mõlemad soovitatud" (B284E468). The question had said that
   only this sentence changes and that the answer counts as the confirmation of the new version.
+
+## Round 5 (2026-12-25), requirements-analyst: airy interface and recorded sounds (requirements version 5)
+
+Input: the human tried the game and did not accept it (6D28A27E): "Helis on kuulda mingit veidrat piikusvat lisahäält. See
+tuleb üle kontrollida ja eemaldada. Kasutajaliides (nupud, nende taustad jms) on kuidagi igavad ja vanamoelised. Tee need
+moodsamaks." Of three samples they chose "1, õhuline" (A167B358). The squeak is the synthesised bird song (22C737C4).
+The v4 sign-off is archived in `signoffs/v4.json`.
+
+### Interpretation
+- FR-036 binds the sample's colours, rounding, shadows and typeface, not its words, buttons, layout or bar pictures: the
+  sample shows a drop and a heart where FR-006 AC-1 asks for a bucket and a smiling face, and FR-006 is unchanged.
+- The sample's yellow, orange and blue have a contrast of 1.5 to 2.6:1 with white and the empty track. NFR-003 asks 3:1 for
+  icons, so a darker edge of the same hue is allowed.
+- FR-020 AC-5 to AC-7 make "päris salvestatud helid" checkable. The limits (30 s, 60 s, 35 %, 20 dB) are defaults; they
+  were not measured on candidate recordings.
+- FR-026 AC-6 covers UX-37; no earlier criterion did.
+- NFR-015 gets three interface pictures. The present pictures 2 and 6 do show the farm panel, no other menu is shown.
+
+### Questions asked
+None. Defaults are listed under "Sinu eest otsustatud" (part for version 5).
+
+### Result
+REQUIREMENTS.md v5 written, status AWAITING_HUMAN_SIGNOFF. New: FR-036, FR-020 AC-5 to AC-7, FR-026 AC-6. Changed: NFR-015.
+
+### Sign-off (2026-12-25)
+- The human signed off version 5: "Kinnitan, tee lõpuni (Recommended)" (FDFAD5F6). No default was objected to.

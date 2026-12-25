@@ -122,11 +122,11 @@ test('NFR-008: on the reference PC low quality rides at 30 frames per second or 
   assert.ok(d.start_screen_seconds <= 15, `the start screen took ${d.start_screen_seconds} s`);
 });
 
-test('NFR-015: the picture set has 13 different 1920 × 1080 pictures and a video of up to a minute (MUSTANGIMAA_LOOK)', (t) => {
+test('NFR-015: the picture set has 16 different 1920 × 1080 pictures and a video of up to a minute (MUSTANGIMAA_LOOK)', (t) => {
   const dir = process.env.MUSTANGIMAA_LOOK;
   if (!dir) { t.skip('MUSTANGIMAA_LOOK not set; make the pictures with a display first'); return; }
   const seen = new Set();
-  for (let i = 1; i <= 13; i++) {
+  for (let i = 1; i <= 16; i++) {
     const f = join(dir, `pilt-${String(i).padStart(2, '0')}.png`);
     assert.ok(existsSync(f), `${f} is missing`);
     const b = readFileSync(f);
@@ -135,7 +135,7 @@ test('NFR-015: the picture set has 13 different 1920 × 1080 pictures and a vide
     assert.ok(b.length > 200_000, `${f} is nearly empty (${b.length} bytes)`);
     seen.add(createHash('sha256').update(b).digest('hex'));
   }
-  assert.equal(seen.size, 13, 'some pictures are the same');
+  assert.equal(seen.size, 16, 'some pictures are the same');
   const v = readFileSync(join(dir, 'video.avi')).subarray(0, 4096);
   const at = v.indexOf('avih');
   assert.ok(v.toString('latin1', 0, 4) === 'RIFF' && at > 0, 'video.avi is not an AVI file');

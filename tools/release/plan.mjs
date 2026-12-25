@@ -56,6 +56,10 @@ function stable(version) {
 }
 const same = (a, b) => a.every((n, i) => n === b[i]);
 const sameLine = (a, b) => a[0] === b[0] && a[1] === b[1];
+const isLater = (a, b) => {
+  const differs = a.findIndex((n, i) => n !== b[i]);
+  return differs >= 0 && a[differs] > b[differs];
+};
 
 function godotVersion(root) {
   const found = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8').match(/^\s*GODOT_VERSION:\s*["']?([\w.-]+)/m);
@@ -65,7 +69,7 @@ function godotVersion(root) {
 
 // ---------------------------------------------------------------- the user's answers
 
-const PICTURES = [...Array.from({ length: 13 }, (_, i) => `pilt-${String(i + 1).padStart(2, '0')}.png`), 'video.avi'];
+const PICTURES = [...Array.from({ length: 16 }, (_, i) => `pilt-${String(i + 1).padStart(2, '0')}.png`), 'video.avi'];
 const isHash = (s) => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
 const atLeast = (n, limit) => Number.isFinite(n) && n >= limit;
 
@@ -84,7 +88,7 @@ function missing(record, hash) {
   if (record.decision !== 'yes') return `the newest answer is not a yes (decision ${record.decision_id ?? '?'})`;
   if (record.by !== 'human') return 'the newest yes is not from the user';
   if (typeof record.decision_id !== 'string' || record.decision_id === '') return 'the newest yes has no decision ID';
-  if (!PICTURES.every((p) => isHash(record.pictures?.[p]))) return 'the newest yes does not name all 13 pictures and the video';
+  if (!PICTURES.every((p) => isHash(record.pictures?.[p]))) return 'the newest yes does not name all 16 pictures and the video';
   const b = record.bench ?? {};
   if (![b.pony_course, b.jump, b.meadow_course].every((fps) => atLeast(fps, 30))) return 'the measured speed is missing or under 30 frames per second';
   if (!(atLeast(b.start_screen_seconds, 0) && b.start_screen_seconds <= 15)) return 'the time to the start screen is missing or over 15 seconds';
@@ -99,8 +103,7 @@ function knowsOf(record, withdrawn) {
   const [yes, bad] = [stable(record.godot), stable(withdrawn.godot)];
   if (!yes) return false;
   if (same(yes, bad)) return Array.isArray(record.despite_withdrawn) && record.despite_withdrawn.includes(withdrawn.version);
-  const differs = yes.findIndex((n, i) => n !== bad[i]);
-  return yes[differs] > bad[differs];
+  return isLater(yes, bad);
 }
 
 // ---------------------------------------------------------------- the decision
@@ -131,6 +134,10 @@ function decide(root, last, withdrawn) {
   const before = stable(last?.godot);
   if (!before) return say('hold', '', `the yes is for Godot ${record.godot}, and the first release needs a yes of its own`);
   if (last.game_hash === hash && sameLine(now, seen) && sameLine(now, before) && now[2] > before[2]) {
+    // An engine version that was taken back with one game must not come back by itself with another one (SEC-F-17). The next small
+    // version may still have the same fault, so it waits for a yes too.
+    const engine = withdrawn.filter((w) => isLater(stable(w.godot), seen) && !isLater(stable(w.godot), now)).map((w) => `${w.version} (Godot ${w.godot})`);
+    if (engine.length) return say('hold', '', `withdrawn before: ${engine.join(', ')}; the newest yes is for the older Godot ${record.godot}`);
     return say('release', 'engine_patch', `small engine update ${last.godot} -> ${godot} of an approved game; look and speed are checked within 7 days`);
   }
   return say('hold', '', `the yes is for Godot ${record.godot}; ${godot} is not a small update of the last release`);

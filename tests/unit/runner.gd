@@ -1,6 +1,6 @@
 extends SceneTree
 ## Unit-test runner for the game's domain modules (src/core). Every test_*.gd file in this folder is a RefCounted
-## with test_* methods; a method fails by calling check() with false. Exit code 1 when any check fails.
+## with test_* methods; a method fails by calling check() with false or by a script error. Exit code 1 when any check fails.
 ## Usage: godot --headless --path . -s res://tests/unit/runner.gd
 
 const DIR := "res://tests/unit"
@@ -26,6 +26,8 @@ func _process(_delta: float) -> bool:
 
 
 func _run() -> void:
+	var errors: Logger = load(DIR.path_join("script_errors.gd")).new()
+	OS.add_logger(errors)
 	var count := 0
 	for f in DirAccess.get_files_at(DIR):
 		if not (f.begins_with("test_") and f.ends_with(".gd")):
@@ -42,6 +44,9 @@ func _run() -> void:
 			count += 1
 			print("RUN  ", _current)
 			suite.call(m["name"], self)
+			for e in errors.take():
+				check(false, e)
+	OS.remove_logger(errors)
 	for line in failures:
 		printerr("FAIL ", line)
 	print("==== Unit tests: %d tests, %d failed checks ====" % [count, failures.size()])

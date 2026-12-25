@@ -5,11 +5,19 @@ extends Node
 const AUDIO := "res://assets/audio/%s.ogg"
 const FADE_SECONDS := 1.5
 const SILENT := 0.001          # as loud as nothing (-60 dB)
-const HOOF_PITCH := {"walk": 0.8, "trot": 1.1, "canter": 1.4}
+
+## A hoof file has a part for every gait, because a horse does not only step faster: it walks in four beats, trots in two and
+## canters in three. from, seconds: the part that is repeated; after it its beginning comes once more, so a jump back that is a
+## frame late is not heard. pitch: hooves that hit harder ring a little higher. Made by tools/audio/cut_recordings.mjs (GAITS).
+const PARTS := {
+	"walk": {"from": 0.0, "seconds": 9.6, "pitch": 1.0},
+	"trot": {"from": 10.2, "seconds": 8.96, "pitch": 1.03},
+	"canter": {"from": 19.76, "seconds": 8.64, "pitch": 1.06},
+}
 
 var _loops := {}               # file name -> its player, for music and ambience that can be heard now
 var _hooves := AudioStreamPlayer.new()
-var _hoof_file := ""
+var _hoof_now := ""            # file and gait
 
 
 func _ready() -> void:
@@ -21,15 +29,22 @@ func _ready() -> void:
 func update(place: String, hooves: Dictionary, delta: float) -> void:
 	_fade("Music", "music_ride" if place == "ride" else "music_farm", delta)
 	_fade("SFX", "amb_stall" if place == "stall" else "amb_birds", delta)
+	_step(hooves)
+
+
+func _step(hooves: Dictionary) -> void:
 	if hooves.is_empty():
 		_hooves.stop()
-		_hoof_file = ""
+		_hoof_now = ""
 		return
-	var file: String = "hoof_" + hooves["surface"]
-	if file != _hoof_file:
-		_hoof_file = file
-		_loop(_hooves, file)
-	_hooves.pitch_scale = HOOF_PITCH[hooves["gait"]]
+	var part: Dictionary = PARTS[hooves["gait"]]
+	var now := "%s %s" % [hooves["surface"], hooves["gait"]]
+	if now != _hoof_now:
+		_hoof_now = now
+		_hooves.pitch_scale = part["pitch"]
+		_loop(_hooves, "hoof_" + hooves["surface"], part["from"])
+	elif _hooves.get_playback_position() >= part["from"] + part["seconds"]:
+		_hooves.seek(_hooves.get_playback_position() - part["seconds"])
 
 
 ## Brings the wanted loop of a bus up to full loudness and all others of that kind down to silence.
@@ -53,8 +68,8 @@ func _fade(bus: String, wanted: String, delta: float) -> void:
 			p.volume_db = linear_to_db(maxf(gain, SILENT))
 
 
-func _loop(p: AudioStreamPlayer, file: String) -> void:
+func _loop(p: AudioStreamPlayer, file: String, from := 0.0) -> void:
 	var stream: AudioStreamOggVorbis = load(AUDIO % file)
 	stream.loop = true
 	p.stream = stream
-	p.play()
+	p.play(from)

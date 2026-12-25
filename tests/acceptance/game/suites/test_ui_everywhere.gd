@@ -793,9 +793,11 @@ func t_readable():
 	return done()
 
 
-## Contrast of a text with what is behind it; a see-through panel counts with the worst of black and white below.
+## Contrast of a text with what is behind it; a see-through panel counts with the worst of black and white below. A chosen
+## button (button_pressed) has its own background and its own text colour, and both are taken (decision F551A051).
 func _contrast(c: Control) -> float:
-	var ink: Color = c.get_theme_color("default_color" if c is RichTextLabel else "font_color")
+	var drawn := "font_pressed_color" if c is BaseButton and c.button_pressed else "font_color"
+	var ink: Color = c.get_theme_color("default_color" if c is RichTextLabel else drawn)
 	if c.has_theme_constant("outline_size") and c.get_theme_constant("outline_size") >= 4:
 		return Body.contrast(ink, c.get_theme_color("font_outline_color"))
 	var n: Node = c

@@ -5,6 +5,7 @@ extends RefCounted
 const H = preload("res://tests/unit/scene_helpers.gd")
 const Ui = preload("res://src/game/ui.gd")
 const Main = preload("res://src/game/main.gd")
+const Mathprog = preload("res://src/core/math_progress.gd")
 
 
 func _ui(t, c) -> CanvasLayer:
@@ -133,6 +134,36 @@ func test_the_new_player_form_has_a_way_back(t) -> void:
 	c.cancel_new_profile()
 	t.check(c.screen() == "start", "it leads to the start screen")
 	_done(ui)
+
+
+## CODE-33, UX-13: an explanation or a praise in the letters of one player does not go on over the start screen.
+func test_nothing_said_to_one_player_goes_on_for_the_next(t) -> void:
+	var c = H.core_with_profile("leave")
+	var ui := _ui(t, c)
+	c.begin_care("brush")
+	t.check(c.speaking() == ["explain.care"], "care is explained (%s)" % [c.speaking()])
+	ui.refresh(0.016)
+	ui.praise("praise.1")
+	ui.refresh(0.016)
+	t.check(ui._overlay._toast.visible, "the praise is shown")
+	c.pause()
+	c.pause_select("switch_player")
+	ui.refresh(0.016)
+	t.check(c.speaking().is_empty(), "the explanation is silent (%s)" % [c.speaking()])
+	t.check(not ui._overlay._toast.visible, "the praise is gone")
+	t.check(not ui._overlay.explaining(), "and so is the box, so E is a letter again")
+	_done(ui)
+
+
+## UX-36: a child who reads the clock right and writes only the digits has answered right.
+func test_a_time_may_be_written_without_the_colon(t) -> void:
+	var clock := {"kind": "clock"}
+	for s in {"345": [3, 45], "3:45": [3, 45], "3.45": [3, 45], "3 45": [3, 45], "1015": [10, 15], "12:00": [12, 0]}:
+		var want: Array = {"345": [3, 45], "3:45": [3, 45], "3.45": [3, 45], "3 45": [3, 45], "1015": [10, 15], "12:00": [12, 0]}[s]
+		var got = Mathprog.parse_typed(s, clock)
+		t.check(got is Dictionary and [got["h"], got["m"]] == want, "\"%s\" is %s" % [s, got])
+	for s in ["3", "45", "abc", "12345"]:
+		t.check(Mathprog.parse_typed(s, clock) == null, "\"%s\" is no time" % s)
 
 
 func test_another_player_does_not_find_an_open_panel(t) -> void:      # CODE-28

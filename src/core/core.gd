@@ -501,6 +501,7 @@ func _close_profile() -> void:
 	if _cur_id == "":
 		return
 	_save_now()
+	_voice.clear()      # what was read to this player is not read on to the next one (CODE-33)
 	_cur_id = ""
 	_cur = {}
 	_mounted = false

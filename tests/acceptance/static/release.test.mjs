@@ -77,7 +77,7 @@ function plan(root, last = null, withdrawn = null) {
 }
 
 const hashOf = (opts) => plan(project(opts)).game_hash;
-const PICTURES = Object.fromEntries([...Array(13).keys()].map((i) => [`pilt-${String(i + 1).padStart(2, '0')}.png`, String(i % 10).repeat(64)]));
+const PICTURES = Object.fromEntries([...Array(16).keys()].map((i) => [`pilt-${String(i + 1).padStart(2, '0')}.png`, String(i % 10).repeat(64)]));
 
 /** The user's yes to exactly this game with this Godot version. */
 const yes = (game_hash, more = {}) => ({
@@ -175,14 +175,14 @@ test('NFR-015: after a no nothing is released, not even a small Godot update, un
   assert.equal(plan(project({ godot: '4.8.2-stable', records: [yes(hash), again, no(hash, { godot: '4.8.2-stable', date: '2027-01-06T10:00:00Z' })] }), released(hash)).action, 'hold', 'a no takes back an earlier yes to the same version');
 });
 
-test('NFR-008 / NFR-015: a yes counts only from the user, with 13 pictures, the video and measured speed within the limits', () => {
+test('NFR-008 / NFR-015: a yes counts only from the user, with 16 pictures, the video and measured speed within the limits', () => {
   const hash = hashOf();
   const bench = yes(hash).bench;
   const bad = {
     'not from the human': { by: 'orchestrator' },
     'without a decision ID': { decision_id: '' },
     'without pictures': { pictures: undefined },
-    'with 12 pictures': { pictures: { ...PICTURES, 'pilt-13.png': undefined, 'video.avi': 'a'.repeat(64) } },
+    'with 15 pictures': { pictures: { ...PICTURES, 'pilt-16.png': undefined, 'video.avi': 'a'.repeat(64) } },
     'without the video': { pictures: PICTURES },
     'without a measured speed': { bench: undefined },
     'with 29.9 frames per second on Ponirada': { bench: { ...bench, pony_course: 29.9 } },

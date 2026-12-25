@@ -200,7 +200,7 @@ func _ray(o: Vector3, d: Vector3, first := false) -> float:
 		var hit = Geometry3D.ray_intersects_triangle(o, d, _faces[i], _faces[i + 1], _faces[i + 2])
 		if hit != null:
 			best = minf(best, o.distance_to(hit)) if first else maxf(best, o.distance_to(hit))
-	return best
+	return 0.0 if is_inf(best) else best      # no surface there: a strap lies at its middle, never endlessly far away (CODE-34)
 
 
 ## A piece laid over the trunk: along = from z to z around z0, around = from angle to angle, off(u, t) = how far it

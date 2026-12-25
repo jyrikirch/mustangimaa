@@ -6,12 +6,13 @@ extends RefCounted
 const NUMBER := "res://assets/ui/numbers/%d.svg"
 const SHAPE := "res://assets/ui/shapes/%s.svg"
 const HOURS_AT := 0.345        # how far from the middle of the clock the hours stand, as a part of its width
-const INK := "#1d1d1b"
-const FULL := "#5dade2"        # the part the question is about
-const PALE := "#fff8e7"
+const INK := "#4a6378"         # the lines of the clock
+const HAND := "#1b78bd"        # its long hand
+const FULL := "#e8552f"        # the part the question is about, in the colour of the dots
+const REST := "#71869a"        # the whole and its other parts
 const STRIP := 700.0           # pixels of a whole strip
 const PART_MIN := 40.0
-const HEIGHT := 48.0
+const HEIGHT := 42.0
 const BIG_UNIT := {"cm": 100, "m": 100, "g": 1000, "kg": 1000, "min": 60, "h": 60}
 const SMALL_NAME := {"cm": "cm", "m": "cm", "g": "g", "kg": "g", "min": "min", "h": "min"}
 
@@ -29,9 +30,9 @@ static func hint(t: Dictionary) -> Array:
 		"arith":
 			return _arith(int(o[0]), t["op"], int(o[1]))
 		"money":
-			return _whole_and_parts(_euros(o[0]), [[o[1], _euros(o[1]), PALE], [int(o[0]) - int(o[1]), "?", FULL]])
+			return _whole_and_parts(_euros(o[0]), [[o[1], _euros(o[1]), REST], [int(o[0]) - int(o[1]), "?", FULL]])
 		"fraction":
-			return _whole_and_parts(str(o[1]), range(o[0]).map(func(i): return [1, "?" if i == 0 else "", FULL if i == 0 else PALE]))
+			return _whole_and_parts(str(o[1]), range(o[0]).map(func(i): return [1, "?" if i == 0 else "", FULL if i == 0 else REST]))
 		"percent":
 			return _percent(int(o[0]), str(o[1]), t["op"])
 		"units":
@@ -39,14 +40,14 @@ static func hint(t: Dictionary) -> Array:
 			var one := "%d %s" % [BIG_UNIT[o[1]], SMALL_NAME[o[1]]]
 			return _whole_and_parts("%d %s" % [o[0], o[1]], range(many).map(func(_i): return [1, one, FULL]))
 		"profit":
-			return _whole_and_parts(str(o[0]), [[o[1], str(o[1]), PALE], [o[2], str(o[2]), PALE], [t["answer"], "?", FULL]])
+			return _whole_and_parts(str(o[0]), [[o[1], str(o[1]), REST], [o[2], str(o[2]), REST], [t["answer"], "?", FULL]])
 		"budget":
 			var shown := mini(int(t["answer"]), 6)
 			var parts := range(shown).map(func(_i): return [1, str(o[1]), FULL])
-			return _whole_and_parts(str(o[0]), parts + ([[1, "…", PALE]] if int(o[0]) > shown * int(o[1]) else []))
+			return _whole_and_parts(str(o[0]), parts + ([[1, "…", REST]] if int(o[0]) > shown * int(o[1]) else []))
 		"equation":
 			if t["op"] == "x+a=b":
-				return _whole_and_parts(str(o[1]), [[t["answer"], "?", FULL], [o[0], str(o[0]), PALE]])
+				return _whole_and_parts(str(o[1]), [[t["answer"], "?", FULL], [o[0], str(o[0]), REST]])
 			return _whole_and_parts(str(o[1]), range(o[0]).map(func(_i): return [1, "?", FULL]))
 	return []
 
@@ -84,7 +85,7 @@ static func _percent(p: int, base: String, op: String) -> Array:
 	var n := 100 / step
 	var some := p / step
 	var one := "%d %%" % step if n <= 10 else ""
-	var parts := range(n).map(func(i): return [1, one, FULL if (i < some) == (op == "percent_of") else PALE])
+	var parts := range(n).map(func(i): return [1, one, FULL if (i < some) == (op == "percent_of") else REST])
 	if op == "increase":
 		parts = range(n + some).map(func(_i): return [1, one, FULL])
 	return _whole_and_parts(base, parts)
@@ -95,13 +96,12 @@ static func _whole_and_parts(whole: String, parts: Array) -> Array:
 	var sum := 0.0
 	for p in parts:
 		sum += float(p[0])
-	return [[{"picture": _strip(STRIP, PALE), "text": whole}],
+	return [[{"picture": _strip(STRIP, REST), "text": whole}],
 		parts.map(func(p): return {"picture": _strip(maxf(PART_MIN, STRIP * float(p[0]) / maxf(sum, 1.0)), p[2]), "text": p[1]})]
 
 
 static func _strip(width: float, color: String) -> Texture2D:
-	return _drawn(Vector2(width, HEIGHT), "<rect x=\"2\" y=\"2\" width=\"%.1f\" height=\"%.1f\" rx=\"6\" fill=\"%s\" stroke=\"%s\" stroke-width=\"4\"/>" % [
-		width - 4.0, HEIGHT - 4.0, color, INK])
+	return _drawn(Vector2(width, HEIGHT), "<rect x=\"1\" y=\"1\" width=\"%.1f\" height=\"%.1f\" rx=\"14\" fill=\"%s\"/>" % [width - 2.0, HEIGHT - 2.0, color])
 
 
 ## The face of a clock with its two hands. marked (the hint): the way of the minute hand since the full hour is coloured, or
@@ -110,16 +110,16 @@ static func clock(h: int, m: int, marked: bool) -> Texture2D:
 	var body := "<circle cx=\"100\" cy=\"100\" r=\"95\" fill=\"#ffffff\" stroke=\"%s\" stroke-width=\"7\"/>" % INK
 	if marked and m == 0:
 		var at := _on_face(h * 30.0, 200.0 * HOURS_AT)
-		body += "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"17\" fill=\"%s\" fill-opacity=\"0.55\"/>" % [at.x, at.y, FULL]
+		body += "<circle cx=\"%.1f\" cy=\"%.1f\" r=\"17\" fill=\"%s\" fill-opacity=\"0.4\"/>" % [at.x, at.y, FULL]
 	elif marked:
 		var to := _on_face(m * 6.0, 57.0)
-		body += "<path d=\"M100 100 L100 43 A57 57 0 %d 1 %.1f %.1f Z\" fill=\"%s\" fill-opacity=\"0.55\"/>" % [int(m > 30), to.x, to.y, FULL]
+		body += "<path d=\"M100 100 L100 43 A57 57 0 %d 1 %.1f %.1f Z\" fill=\"%s\" fill-opacity=\"0.4\"/>" % [int(m > 30), to.x, to.y, FULL]
 	for i in 12:
 		var from := _on_face(i * 30.0, 78.0 if i % 3 == 0 else 83.0)
 		var end := _on_face(i * 30.0, 91.0)
 		body += _hand(from, end, 7.0 if i % 3 == 0 else 4.0, INK)
 	body += _hand(Vector2(100, 100), _on_face(h * 30.0 + m * 0.5, 36.0), 11.0, INK)
-	body += _hand(Vector2(100, 100), _on_face(m * 6.0, 57.0), 6.0, "#1f5fa8")
+	body += _hand(Vector2(100, 100), _on_face(m * 6.0, 57.0), 6.0, HAND)
 	return _drawn(Vector2(200, 200), body + "<circle cx=\"100\" cy=\"100\" r=\"8\" fill=\"%s\"/>" % INK)
 
 

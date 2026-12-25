@@ -15,7 +15,7 @@ What leaves the PC: only the game's own texts from i18n/texts.csv, one per reque
 do; they are not in texts.csv, and a {placeholder} in a text is replaced by a generic word before sending.
 Resumable: only files that are missing or still equal to the silent placeholder (assets/audio/vaikus.ogg) are
 replaced, each one atomically, so stopping and starting again continues where it stopped.
-The service returns WAV. When VLC is installed in its default folder (as for tools/audio/make_sounds.py) the line
+The service returns WAV. When VLC is installed in its default folder (as for tools/audio/cut_recordings.mjs) the line
 is saved as Ogg Vorbis (<key>.ogg, the placeholder's own name); otherwise it is saved as <key>.wav and the
 placeholder <key>.ogg is removed. The game loads either. Afterwards run `godot --headless --path . --import`.
 Licence of the generated lines: CC-BY-NC-SA-4.0 (the TartuNLP model's licence; no commercial use), see LITSENTSID.txt.
@@ -40,7 +40,7 @@ EXTS = (".ogg", ".wav", ".mp3")
 HOST, PATH = "api.tartunlp.ai", "/text-to-speech/v2"   # fixed HTTPS address; the command line cannot change it
 API = f"https://{HOST}{PATH}"
 RETRY = (408, 429, 500, 502, 503, 504)                 # busy or temporary answers; anything else is not retried
-VLC = r"C:\Program Files\VideoLAN\VLC\vlc.exe"       # fixed tool path, as in tools/audio/make_sounds.py
+VLC = r"C:\Program Files\VideoLAN\VLC\vlc.exe"       # fixed tool path, as in tools/audio/cut_recordings.mjs
 GENERIC = {"horse": "Sinu hobune"}                 # spoken instead of a name the player typed
 EXPLAIN_MAX = 15.0                                  # FR-018 AC-3: explanations last at most 15 s
 ATTEMPTS = 5
