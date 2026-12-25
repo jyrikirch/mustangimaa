@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "development",
+  "stage": "approval",
   "iteration": 8,
-  "status": "in_progress",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -401,6 +401,30 @@
       "iteration": 8,
       "result": "DEV_COMPLETE: 274/274 acceptance tests, 86 unit tests; lock 35 of 35 checked. CI is run on a draft pull request before the reviews",
       "ts": "2026-12-25T05:56:09Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 8,
+      "result": "GitHub CI green on f72f954 (draft pull request 3): 221 game, 50 static passed and 3 skipped, 86 unit; scan passed",
+      "ts": "2026-12-25T06:03:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 8,
+      "result": "SCAN COMPLETE (1 finding); four reviewers started, UI review skipped",
+      "ts": "2026-12-25T06:03:10Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 8,
+      "result": "architecture, security, code and ux: pass, 0 critical, 0 high; ui skipped (no web interface)",
+      "ts": "2026-12-25T06:16:08Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 8,
+      "result": "PASS (decision 2DB9BC91). Waiting for: the human tries the game and accepts pictures, video and speed",
+      "ts": "2026-12-25T06:27:24Z"
     }
   ]
 }
