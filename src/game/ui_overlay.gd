@@ -1,12 +1,13 @@
 extends Control
-## What lies over every screen for a moment: a message, the stars of a praise (FR-018 AC-1) and the first explanation of
-## something new with a picture and a button to skip it (FR-018 AC-3). It takes the mouse only where the button is.
+## What lies over every screen for a moment: a message, the stars of a praise (FR-018 AC-1), the name of the picture button under
+## the mouse and the first explanation of something new with a picture and a button to skip it (FR-018 AC-3). It takes the mouse only where the button is.
 
 const Style = preload("res://src/game/ui_style.gd")
 const STAR := preload("res://assets/ui/star.svg")
 const TOAST_SIZE := 34
 const TOAST_SIDE := 34.0       # between the text and the edge of its card
 const TOAST_TOP := 18.0
+const NAME_GAP := 6.0
 const CHEER_SECONDS := 1.8
 const STARS := 7
 const PICTURE := {"care": "care/brush", "gate": "explain/gate", "riding": "explain/riding", "helmet": "helmet"}
@@ -16,6 +17,7 @@ const PAD_NAMES := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY
 var _ui
 var _toast := Label.new()
 var _toast_left := 0.0
+var _name := Label.new()      # of the picture button under the mouse
 var _new := false             # the message came in this frame
 var _stars := []
 var _cheer_left := 0.0
@@ -38,6 +40,10 @@ func setup(ui) -> void:
 	_toast.add_theme_constant_override("outline_size", 6)
 	_toast.visible = false
 	add_child(_toast)
+	_name.add_theme_font_size_override("font_size", 26)
+	_name.add_theme_stylebox_override("normal", Style.name_tag())
+	_name.visible = false
+	add_child(_name)
 
 
 func update(delta: float) -> void:
@@ -81,6 +87,27 @@ func message(text: String, seconds := 4.0) -> void:
 	_toast_left = seconds
 	_toast.visible = true
 	_new = true
+
+
+# ---------------------------------------------------------------- the name of a picture button
+
+## Shows the name of a button that has only a picture, below it (above it at the bottom of the screen), so that it never lies on
+## the picture itself.
+func show_name(b: Control) -> void:
+	if b.tooltip_text == "" or b.has_meta("titled"):
+		return
+	_name.text = b.tooltip_text
+	_name.reset_size()
+	var r := b.get_global_rect()
+	var y := r.end.y + NAME_GAP
+	if y + _name.size.y > size.y:
+		y = r.position.y - NAME_GAP - _name.size.y
+	_name.position = Vector2(clampf(r.get_center().x - _name.size.x / 2.0, NAME_GAP, size.x - NAME_GAP - _name.size.x), y)
+	_name.visible = true
+
+
+func hide_name() -> void:
+	_name.visible = false
 
 
 # ---------------------------------------------------------------- praise
@@ -188,6 +215,9 @@ func _show_explanation() -> void:
 	all.add_child(skip)
 	_skip_keys(all)
 	add_child(_box)
+	for i in 2:      # so that the text has its width before the height of the card is taken from it
+		_box.reset_size()
+		_ui.settle(_box)
 	_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 24)

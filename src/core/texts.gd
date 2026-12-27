@@ -1,9 +1,11 @@
 extends RefCounted
 ## The one Estonian text file (NFR-010) and the letter cases (FR-003).
-## The game reads i18n/texts.csv directly so the logic works headless and in the exported game
-## (the export preset includes the CSV); Godot's TranslationServer gets the same file for later languages.
+## The texts are written in i18n/texts.csv. Godot imports that file as a translation and puts only the imported form into the
+## exe, never the CSV itself (an include_filter does not change that). So the game reads the imported form, everywhere the same;
+## after a change to the CSV: godot --headless --path . --import. It must be uncompressed (compress=0 in texts.csv.import),
+## because a compressed translation cannot list its keys.
 
-const TEXTS_CSV := "res://i18n/texts.csv"
+const TEXTS := "res://i18n/texts.et.translation"
 const PRINT_FONT := "res://assets/fonts/NunitoExtraBold.tres"      # Nunito.ttf in weight 800 (FR-036 AC-7)
 const CURSIVE_FONT := "res://assets/fonts/Kirjatahed.ttf"
 
@@ -41,16 +43,13 @@ static func font_path(letter_case: String) -> String:
 	return CURSIVE_FONT if letter_case == "cursive" else PRINT_FONT
 
 
-static func _load() -> Dictionary:
+## Empty only when the file is missing or damaged: an error in the log here, and main.gd then stops the game with a message.
+static func _load(path := TEXTS) -> Dictionary:
 	var out := {}
-	var f := FileAccess.open(TEXTS_CSV, FileAccess.READ)
-	if f == null:
-		return out
-	var header := f.get_csv_line()
-	var col := header.find("et")
-	while col >= 0 and not f.eof_reached():
-		var row := f.get_csv_line()
-		if row.size() > col and row[0] != "":
-			out[row[0]] = row[col]
-	f.close()
+	var file := load(path) as Translation
+	if file != null:
+		for key in file.get_message_list():
+			out[String(key)] = String(file.get_message(key))
+	if out.is_empty():
+		push_error("The game has no texts: %s is missing or empty" % path)
 	return out

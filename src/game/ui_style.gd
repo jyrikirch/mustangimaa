@@ -128,6 +128,14 @@ static func _texts(t: Theme, small: bool) -> void:
 	t.set_color("font_color", "Note", SUB)
 
 
+## The name of a button that shows only a picture. It lies on cards and buttons that are white too, so it has an edge.
+static func name_tag() -> StyleBoxFlat:
+	var b := shadow(frame(box(Color.WHITE, 16, 6.0), 2, EDGE), 10, 4)
+	b.content_margin_left = 18.0
+	b.content_margin_right = 18.0
+	return b
+
+
 static func _fields(t: Theme) -> void:
 	for state in ["normal", "focus"]:
 		var e := box(Color.WHITE, 22, 14.0)
@@ -136,6 +144,7 @@ static func _fields(t: Theme) -> void:
 		t.set_stylebox(state, "LineEdit", frame(e, 3 if state == "normal" else 5, EDGE if state == "normal" else RING))
 	t.set_color("font_color", "LineEdit", INK)
 	t.set_color("caret_color", "LineEdit", INK)
+	t.set_constant("caret_width", "LineEdit", 3)
 	t.set_color("font_placeholder_color", "LineEdit", SUB)
 	t.set_color("selection_color", "LineEdit", Color(RING, 0.25))
 	t.set_color("font_selected_color", "LineEdit", INK)

@@ -58,6 +58,12 @@ jobs:
       # assets/audio/vaikus.ogg, so a game without its Estonian voice can never be released (gate item 2, UX-12).
       - name: No silent voice placeholder
         run: python tools/voice/make_voice.py --check
+      # All tests above run from the project folder, where every file is there anyway. This one looks at what a player gets:
+      # texts, voices, sounds, fonts and pictures from the exported pack alone. A pack needs no export templates.
+      - name: Exported game (texts, voices, sounds, fonts, pictures)
+        run: |
+          godot --headless --path . --export-pack "Windows Desktop" "$RUNNER_TEMP/mustangimaa.pck"
+          bash tools/ci/check-export.sh "$RUNNER_TEMP/mustangimaa.pck"
 
   # SMB-SUP-5: one definition of the static scans, shared with the factory's security review and approval gate.
   # .github/security-scan/ is an unchanged copy of the factory's tools/security-scan/ (the factory's scan reports
@@ -179,6 +185,8 @@ jobs:
         run: |
           shopt -s failglob
           node --test tests/acceptance/static/*.test.mjs
+      - name: The built exe has its texts, voices, sounds, fonts and pictures, and starts
+        run: bash tools/ci/check-export.sh build/Mustangimaa.exe
       - name: Nothing is written to %APPDATA% (NFR-006)
         run: bash tools/release/check-no-appdata.sh build/Mustangimaa.exe
       - name: SHA-256 checksum

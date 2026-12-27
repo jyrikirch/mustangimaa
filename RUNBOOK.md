@@ -18,6 +18,14 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
+6. Check the exported game: `bash tools/ci/check-export.sh build/Mustangimaa.exe`, or without export templates
+   `godot --headless --path . --export-pack "Windows Desktop" build/game.pck` and `bash tools/ci/check-export.sh build/game.pck`.
+   It loads every text, voice, sound, font, picture and model from the pack in an empty folder, goes through the screens in the
+   three letter styles and fails on a text key, a missing file or any error. Only this check sees a file that is in the project
+   folder and not in the exe; steps 2 and 3 cannot.
+   Godot puts an imported file (one with an `.import` file beside it) into the exe only in its imported form: read it with `load()`,
+   never with `FileAccess`. `include_filter` does not change that. The texts are such a file, so after a change to
+   `i18n/texts.csv` do step 1 again.
 
 Generated content (commit the results; last generated with Python 3.15.2 and VLC 3.0.20 on Windows 11):
 - Number words `num.0`..`num.1000`: `python tools/i18n/numbers_et.py`.
@@ -61,9 +69,10 @@ Generated content (commit the results; last generated with Python 3.15.2 and VLC
 
 ## Release
 Every merge to `main` runs `.github/workflows/ci.yml`. Its `release` job (Windows runner) starts only after three jobs
-succeeded for the same commit in the same run: `test` (lock check, lint, unit, acceptance and static tests), `scan`
-(the factory's security scan) and `plan`, which must answer `release` (next section). It exports the exe, runs the static
-checks with `MUSTANGIMAA_EXE` set (exe at most 800 MB, NFR-007), runs the exe once with `%APPDATA%` pointed at an empty
+succeeded for the same commit in the same run: `test` (lock check, lint, unit, acceptance and static tests, check of the
+exported pack), `scan` (the factory's security scan) and `plan`, which must answer `release` (next section). It exports the exe,
+runs the static checks with `MUSTANGIMAA_EXE` set (exe at most 800 MB, NFR-007), checks the real exe
+(`tools/ci/check-export.sh`), runs the exe once with `%APPDATA%` pointed at an empty
 folder and fails if anything is left there (`tools/release/check-no-appdata.sh`, NFR-006), then makes the SHA-256
 checksum, CycloneDX SBOM (`tools/release/sbom.mjs`), sigstore build provenance (`actions/attest-build-provenance`) and a
 GitHub release `v0.1.<run number>` with the exe, checksum, SBOM, `LITSENTSID.txt`, `JUHEND.md` and `release.json`
@@ -188,6 +197,8 @@ The game has no secrets. CI uses only the job's own `GITHUB_TOKEN` and keyless s
 there is nothing to rotate.
 
 ## Logs and troubleshooting
+- "Mustangimaa fail on vigane: mängu tekstid puuduvad": the exe is broken or incomplete, and the game ends with exit code 1.
+  Download it again and compare the checksum; if it is the released file, take the release back ("Roll back").
 - Game log: `mustangimaa.log` (and the previous `mustangimaa.1.log`) next to the exe, or in
   `Documents\Mustangimaa` when the exe folder is read-only. At most 1 MB each, no profile or horse names
   (SEC-004). Godot's own file logging is off.

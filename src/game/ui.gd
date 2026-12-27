@@ -153,6 +153,7 @@ func _rebuild(same_screen := false, then := "") -> void:
 		"farm": _form.erase("solution")
 	for c in _root.get_children():
 		c.queue_free()
+	_overlay.hide_name()
 	if _root.is_inside_tree():
 		_root.get_viewport().gui_release_focus()   # the old controls stay until freed; none may keep the focus
 	_delay_focus = null
@@ -176,7 +177,10 @@ func _rebuild(same_screen := false, then := "") -> void:
 		"settings": SettingsUi.build(self, core)
 		"confirm_delete": _confirm()
 		"reminder": _reminder()
-	_fitted = Vector2.ZERO
+	for i in 3:      # widths first, then the heights that follow from them
+		_fitted = Vector2.ZERO
+		_fit()
+		settle(_panel)
 	_fit()
 	_rebuilt_at = Time.get_ticks_msec()
 	_quiet = true
@@ -233,7 +237,18 @@ func _top_room() -> float:
 	return BOTTOM_ROOM if core.screen() == "settings" else MESSAGE_ROOM
 
 
-## Makes the panel as high as its contents. Rows and wrapped names know their height only after the first layout pass,
+## Lays out everything in a card at once. Godot does it only at the end of the frame, and a wrapped text says until then that it is
+## one letter wide and very high: a new card would be seen far too high for a moment.
+func settle(c: Node) -> void:
+	if c is Container:
+		c.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	for child in c.get_children():
+		settle(child)
+	if c is Label or c is Button:
+		c.update_minimum_size()      # it has its width now, and its height follows from that
+
+
+## Makes the panel as high as its contents. What is in it can change later (a percentage while brushing, the size of the window),
 ## so refresh() calls this every frame; it does something only when the size has changed. The side panel hangs from the
 ## top, so the horse's bars are always in the same corner (FR-006).
 func _fit() -> void:
@@ -428,9 +443,16 @@ func _indent(b: Button, left: float) -> void:
 		b.add_theme_stylebox_override(state, s)
 
 
-## A small button with only a picture; its name is spoken and stands under the mouse.
+## A button with only a picture. Its name is in tooltip_text, but Godot draws nothing: its tooltip lies at the pointer, over the
+## picture. The overlay shows the name below the button instead (show_name).
+class PictureButton extends Button:
+	func _get_tooltip(_at: Vector2) -> String:
+		return ""
+
+
+## A small button with only a picture; its name is spoken and stands below it when the mouse rests there.
 func icon_button(icon: String, name_key: String, action: Callable, parent: Node) -> Button:
-	var b := Button.new()
+	var b := PictureButton.new()
 	b.icon = load(ICON % icon)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.custom_minimum_size = Vector2.ONE * (56.0 if _side_panel() else 68.0)
@@ -443,7 +465,7 @@ func icon_button(icon: String, name_key: String, action: Callable, parent: Node)
 
 ## A card with only a picture (faces, answers, places of the small ones). say: its spoken name, a text key or several.
 func picture_button(texture: Texture2D, say, action: Callable, parent: Node, shown_size: float, kind := "Card") -> Button:
-	var b := Button.new()
+	var b := PictureButton.new()
 	b.theme_type_variation = kind
 	b.icon = texture
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -460,8 +482,7 @@ func picture_button(texture: Texture2D, say, action: Callable, parent: Node, sho
 ## two_lines: also a short one, so that the pictures of a row stand level.
 func tile(text: String, texture: Texture2D, action: Callable, kind: String, parent: Node, width: float, picture_size := 40.0, say = "", two_lines := false) -> Button:
 	var b := Button.new()
-	b.theme_type_variation = kind
-	b.tooltip_text = text
+	b.theme_type_variation = kind      # no tooltip: the name stands on the button
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var both := VBoxContainer.new()
 	both.add_theme_constant_override("separation", 2 if _side_panel() else 8)
@@ -580,10 +601,14 @@ func voice(c: Control, key) -> void:
 			var now := instance_from_id(who) as Control
 			# A control that appears under a resting mouse (after a rebuild) is not "hovered" by the player.
 			if now != null and now.get_meta("hover", -1) == token and _mouse_moved_at > _rebuilt_at:
+				_overlay.show_name(now)
 				_say_name(key)))
-	c.mouse_exited.connect(func(): c.set_meta("hover", null))
+	var leave := func():
+		c.set_meta("hover", null)
+		_overlay.hide_name()
+	c.mouse_exited.connect(leave)
 	if c is BaseButton:      # what the press brings (a hint, a praise) is not talked over by the name
-		c.button_down.connect(func(): c.set_meta("hover", null))
+		c.button_down.connect(leave)
 
 
 func _say_name(key) -> void:
@@ -616,6 +641,8 @@ func picture(texture: Texture2D, parent: Node, shown_size := Vector2(56, 56)) ->
 func text_field(key: String, parent: Node = null) -> LineEdit:
 	var f := LineEdit.new()
 	f.keep_editing_on_text_submit = true      # after a wrong answer the next one can be typed at once
+	f.context_menu_enabled = false            # the engine's own dark menu; the keys for copying and pasting still work
+	f.drag_and_drop_selection_enabled = false
 	f.custom_minimum_size.y = 72.0
 	(parent if parent != null else _box).add_child(f)
 	voice(f, key)
@@ -685,6 +712,7 @@ func _create() -> void:
 		var ff: String = f
 		var b := picture_button(load(ICON % ("faces/%s_%s" % [_form["gender"], f])), "create.picture", func(): _set_form("face", ff), faces, 118.0)
 		b.set_meta("fid", "face|" + f)
+		b.set_meta("titled", true)      # "Vali oma pilt" stands above all the faces already
 		select(b, _form["face"] == f)
 	_box = halves[1]
 	_create_choices(halves[1].get_meta("width"))

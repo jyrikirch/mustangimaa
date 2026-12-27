@@ -3,6 +3,7 @@ extends Node
 ## and sounds, and turns keyboard, mouse and gamepad input into facade calls.
 
 const Core = preload("res://src/core/core.gd")
+const Texts = preload("res://src/core/texts.gd")
 const World = preload("res://src/game/world.gd")
 const Ui = preload("res://src/game/ui.gd")
 const PlaceSounds = preload("res://src/game/place_sounds.gd")
@@ -38,6 +39,9 @@ func _ready() -> void:
 	config.merge(core_config, true)
 	core = Core.new(config)
 	core.start()
+	if Texts.all().is_empty():
+		_stop_without_texts()
+		return
 	world = World.new()
 	add_child(world)
 	ui = Ui.new()
@@ -47,6 +51,17 @@ func _ready() -> void:
 	_horse = _player("SFX")
 	_sounds = PlaceSounds.new()
 	add_child(_sounds)
+
+
+## Without the text file every button would show its key and no voice would be heard. That is a broken exe: the game says so and
+## ends. This message cannot come from the text file.
+func _stop_without_texts() -> void:
+	set_process(false)
+	set_process_unhandled_input(false)
+	core.write_log("the texts of the game are missing; the game stops")
+	if DisplayServer.get_name() != "headless":      # nobody could close the message there
+		OS.alert("Mustangimaa fail on vigane: mängu tekstid puuduvad. Palun laadi mäng uuesti alla.", "Mustangimaa")
+	get_tree().quit(1)
 
 
 func _player(bus: String) -> AudioStreamPlayer:
