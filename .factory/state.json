@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
+  "stage": "release",
   "iteration": 11,
-  "status": "in_progress",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -515,6 +515,24 @@
       "iteration": 11,
       "result": "DEV_COMPLETE: 295/295, export check 0 faults; draft PR and CI before the reviews",
       "ts": "2026-12-27T17:20:40Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 11,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on 83859e2",
+      "ts": "2026-12-27T17:41:58Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 11,
+      "result": "PASS (85E0341A)",
+      "ts": "2026-12-27T17:59:03Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 11,
+      "result": "waiting for the human: accept the final pictures, video, sounds and speed, and decide on the old pull requests",
+      "ts": "2026-12-27T17:59:03Z"
     }
   ]
 }
