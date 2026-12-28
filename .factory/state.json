@@ -1,7 +1,7 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
-  "iteration": 12,
+  "stage": "development",
+  "iteration": 13,
   "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
@@ -573,6 +573,18 @@
       "iteration": 12,
       "result": "DEV_COMPLETE: 314/314, export check 0 faults; draft PR and CI before the reviews",
       "ts": "2026-12-28T21:38:14Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 12,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on 820c906",
+      "ts": "2026-12-28T22:06:31Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 12,
+      "result": "PASS (9BAC65C9); one small round before the human is asked: UX-47, CODE-47",
+      "ts": "2026-12-28T22:17:46Z"
     }
   ]
 }
