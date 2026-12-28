@@ -46,7 +46,8 @@ var _shadow_size := 0
 var _face := NORTH
 var _turn := ViewTurn.new()
 var _walks := false                          # walk() was called for this frame
-var _cut := false                            # the view is behind the character at once in this frame
+var _cut := false                            # the character was put elsewhere in this frame
+var _on_foot := false                        # the last picture was the walking view
 var _low := 1.0                              # how much of the lower view of the stable is shown
 var _at := ""                                # the place the character was last put in or walked into
 var _trip := {}                              # the trip that is shown: {to, horse, player, animal}
@@ -493,25 +494,32 @@ func _show_obstacles(core, delta: float) -> void:
 
 
 func _show_camera(core, delta: float, view_delta: float, empty: bool) -> void:
-	var on_foot: bool = not empty and not core.rider_state()["mounted"] and not _grooming(core)
-	if _cut or not on_foot:      # FR-004 AC-8: after all these the view begins behind the character, without a flight
-		_turn.cut(_face)
-		_low = 1.0 if core.location() == "stall" else 0.0
-	elif core.screen() == "farm" and (_walks or _arrived or not _trip.is_empty()):
-		_turn.turn(_face, view_delta)
-	else:
-		_turn.rest(view_delta)
+	var was_on_foot := _on_foot
+	_on_foot = false
 	if empty:
 		_camera.stand(Vector3(3.6, 2.4, 9.8), Vector3(-1.2, 2.2, -8.0))
 	elif core.rider_state()["mounted"]:
 		var h: Horse = _horses[_selected]
-		_camera.follow(h.position + Vector3(0, _ride.lift * 0.4, 0), h.yaw, FollowCamera.RIDE, delta, _ride.cut)
+		_camera.ride(h.position + Vector3(0, _ride.lift * 0.4, 0), h.yaw, delta, _ride.cut)
 	elif _grooming(core):
 		var h := _horses[_selected].position as Vector3
 		_camera.stand(h + CARE_CAMERA[0], h + CARE_CAMERA[1])
 	else:
-		_low = move_toward(_low, 1.0 if core.location() == "stall" else 0.0, delta / VIEW_SECONDS)
-		_camera.follow(_player.position, _turn.yaw, FollowCamera.between(FollowCamera.FOOT, FollowCamera.STALL, smoothstep(0.0, 1.0, _low)), delta, _cut, _turn.left)
+		_on_foot = true
+		_show_walking_view(core, delta, view_delta, _cut or not was_on_foot)
+
+
+## cut: FR-004 AC-8: the view begins behind the character, without a flight.
+func _show_walking_view(core, delta: float, view_delta: float, cut: bool) -> void:
+	var low := 1.0 if core.location() == "stall" else 0.0
+	_low = low if cut else move_toward(_low, low, delta / VIEW_SECONDS)
+	if cut:
+		_turn.cut(_face)
+	elif core.screen() == "farm" and (_walks or _arrived or not _trip.is_empty()):
+		_turn.turn(_face, view_delta)
+	else:
+		_turn.rest(view_delta)
+	_camera.walk(_player.position, _turn.yaw, _turn.left, FollowCamera.between(FollowCamera.FOOT, FollowCamera.STALL, smoothstep(0.0, 1.0, _low)), delta, cut)
 
 
 ## Whether the camera may not be at p: in a building, a tree, a bush, a rock, a fence or a horse.

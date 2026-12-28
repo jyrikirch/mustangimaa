@@ -74,6 +74,10 @@ func _building(model: String, at: Vector2, yaw: float, size: float, eaves: float
 	_place(mi, Vector3(at.x, 0, at.y), yaw, size)
 	_list("building", mi, mi.transform)
 	var b: AABB = mi.transform * mi.mesh.get_aabb()
+	if model == "BigBarn":     # hardly any eaves at the back
+		eaves = 0.15
+	if model == "Silo":        # round, without eaves
+		eaves = 0.0
 	if model == "Windmill":        # the wheel is high up; the tower on its stone foot stands in the way
 		b = AABB(Vector3(at.x - 1.7, 0, at.y - 1.7), Vector3(3.4, 0.3, 3.4))
 		eaves = 0.0
@@ -129,6 +133,8 @@ func _stable() -> void:
 	glow.light_specular = 0.1
 	glow.omni_range = 6.0
 	add_child(glow)
+	# Room for the camera beside the walls; in front of the horses the character may stand as near as always.
+	solids[-1] = solids[-1].grow_individual(0.2, 0.0, 0.2, -0.15)
 	var straw := Materials.surface("straw", Color.WHITE, 0.8)
 	var plank := Materials.wood(Color(0.50, 0.36, 0.23), Vector3(0.25, 2.0, 2.0))
 	for i in Map.STALLS.size():
@@ -184,7 +190,7 @@ func _well() -> void:
 	well.name = "Well"
 	_place(well, Vector3(Map.WELL.x, 0, Map.WELL.y), 30.0, 0.9)
 	_list("water", well, well.transform)
-	solids.append(Rect2(Map.WELL - Vector2(0.6, 0.6), Vector2(1.2, 1.2)))
+	solids.append(Rect2(Map.WELL - Vector2(0.75, 0.75), Vector2(1.5, 1.5)))
 
 
 # ---------------------------------------------------------------- fences

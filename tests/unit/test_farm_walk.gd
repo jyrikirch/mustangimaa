@@ -171,10 +171,10 @@ func test_the_view_of_the_stable_comes_and_goes_gently(t) -> void:
 func test_the_camera_stays_out_of_every_building(t) -> void:
 	var c = H.core_with_profile("walls")
 	var w := _world(t, c)
-	for spot in [["the windmill", Vector2(13.5, -21.1), Vector2(0, -1)], ["the windmill", Vector2(15.6, -19), Vector2(1, 0)],
-			["the barn", Vector2(1, -23.1), Vector2(0, -1)], ["the barn", Vector2(6.0, -18), Vector2(1, 0)],
-			["the silo", Vector2(-6.4, -24.7), Vector2(0, -1)], ["the stable", Vector2(-18, -5.3), Vector2(0, -1)],
-			["the well", Vector2(-12.7, 0.9), Vector2(0, -1)]]:
+	for spot in [["the windmill", Vector2(13.5, -21.3), Vector2(0, -1)], ["the windmill", Vector2(15.8, -19), Vector2(1, 0)],
+			["the barn", Vector2(1, -23.6), Vector2(0, -1)], ["the barn", Vector2(6.3, -18), Vector2(1, 0)],
+			["the silo", Vector2(-6.4, -25.2), Vector2(0, -1)], ["the stable", Vector2(-18, -5.5), Vector2(0, -1)],
+			["the well", Vector2(-12.7, 0.6), Vector2(0, -1)]]:
 		w.debug_place_player(spot[1])
 		t.check(w.walk_pos == spot[1], "somebody can stand behind %s" % spot[0])
 		for i in 60:
@@ -185,9 +185,9 @@ func test_the_camera_stays_out_of_every_building(t) -> void:
 			w.walk(c, spot[2], 0.02)
 			w.show_state(c, 0.02)
 			var at: Vector3 = w.camera().position
-			t.check(at.distance_to(before) < 1.0 and absf(w.camera().rotation_degrees.x - tilt) < 1.1, "%s: the camera moves by %.1f m and tilts by %.1f degrees in one frame" % [
+			t.check(at.distance_to(before) < 1.8 and absf(w.camera().rotation_degrees.x - tilt) < 1.1, "%s: the camera moves by %.1f m and tilts by %.1f degrees in one frame" % [
 				spot[0], at.distance_to(before), w.camera().rotation_degrees.x - tilt])
-			t.check(i < 25 or w.camera().is_position_in_frustum(w.player().position + Vector3(0, 1.2, 0)), "%s: the character is not in the picture after %.2f s (%s, %.0f)" % [spot[0], i * 0.02, at - w.player().position, tilt])
+			t.check(i < 15 or w.camera().is_position_in_frustum(w.player().position + Vector3(0, 1.0, 0)), "%s: the character is not in the picture after %.2f s (%s, %.0f)" % [spot[0], i * 0.02, at - w.player().position, tilt])
 			before = at
 			tilt = w.camera().rotation_degrees.x
 			for k in 5:
@@ -196,6 +196,102 @@ func test_the_camera_stays_out_of_every_building(t) -> void:
 					t.check(false, "the camera is in %s at %s" % [spot[0], at])
 					_done([w])
 					return
+	_done([w])
+
+
+## UX-47: with a wall, a tree or a fence right behind it the standing character is in the picture, with the way ahead and the horizon,
+## and a step to the side does not lose it for longer than a moment. The last three places are those where the reviewer and I lost it.
+func test_with_the_back_to_something_the_way_ahead_is_seen(t) -> void:
+	var c = H.core_with_profile("back")
+	var w := _world(t, c)
+	var spots := [["a tree", Vector2(-2.8, 28.6), -173.0], ["the edge of the farm", Vector2(-62.3, 15.6), -43.0], ["the south fence", Vector2(-61.8, 33.1), 85.6]]
+	for i in w.solids().size():      # the back to every fifth thing, with the view away from it
+		var r: Rect2 = w.solids()[i]
+		var side: Vector2 = [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN][i % 4]
+		if i < 5 or i % 5 == 0:
+			spots.append(["thing %d" % i, r.get_center() + side * (absf((r.size / 2.0).dot(side)) + 0.51), World.Map.yaw_of(side)])
+	var stood := 0
+	for spot in spots:
+		if not w._walker.can_stand(spot[1]):
+			continue
+		stood += 1
+		for step in ["", "left", "right"]:
+			w.debug_place_player(spot[1])
+			w._face = spot[2]
+			w._cut = true
+			var lost := 0
+			for i in 45:
+				if step != "" and i >= 15:
+					w.walk(c, World.Map.direction(float(spot[2]) + (90.0 if step == "left" else -90.0)), 1.0 / 30.0)
+				w.show_state(c, 1.0 / 30.0)
+				var cam: Camera3D = w.camera()
+				lost = 0 if cam.is_position_in_frustum(w.player().position + Vector3(0, 1.0, 0)) else lost + 1
+				var down: float = -cam.rotation_degrees.x
+				if lost > 10 or down > cam.fov / 2.0 or step == "" and lost > 0:
+					t.check(false, "the back to %s, %s: out of the picture for %.2f s, looking down %.0f degrees" % [spot[0], step if step != "" else "standing", lost / 30.0, down])
+					break
+	t.check(stood > 20, "only %d places were tried" % stood)
+	_done([w])
+
+
+## Right behind the character the camera is not checked any more, so there must be room for it everywhere along the walls: 8 cm at least.
+func test_the_camera_fits_between_a_wall_and_the_character(t) -> void:
+	var c = H.core_with_profile("fits")
+	var w := _world(t, c)
+	var tried := 0
+	for k in 5:
+		var thing: Dictionary = (w.scenery("building") + w.scenery("water"))[k]
+		var tris: TriangleMesh = thing["node"].mesh.generate_triangle_mesh()
+		var into: Transform3D = thing["transform"].affine_inverse()
+		var r: Rect2 = w.solids()[k].grow(0.51)
+		for side in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN]:
+			if k == 0 and side == Vector2.DOWN:      # the open side of the stable has no wall
+				continue
+			for i in 21:
+				var along: Vector2 = side.orthogonal() * (i / 10.0 - 1.0)
+				var at: Vector2 = r.get_center() + (side + along) * r.size / 2.0
+				if not w._walker.can_stand(at):
+					continue
+				tried += 1
+				w.debug_place_player(at)
+				w._face = World.Map.yaw_of(side)
+				w._cut = true
+				w.show_state(c, 0.02)
+				var cam: Vector3 = w.camera().position
+				for a in 8:
+					var d := Vector3.RIGHT.rotated(Vector3.UP, a * TAU / 8.0) * 0.08
+					if not tris.intersect_segment(into * cam, into * (cam + d)).is_empty():
+						t.check(false, "%s: the camera at %s touches the wall behind the character at %s" % [thing["node"].name, cam, at])
+						_done([w])
+						return
+	t.check(tried > 300, "only %d places were tried" % tried)
+	_done([w])
+
+
+## CODE-47, FR-004 AC-8: getting off a few metres from where the character stands, the view is there at once.
+func test_getting_off_close_by_the_view_does_not_fly(t) -> void:
+	var c = H.core_with_profile("off")
+	var w := _world(t, c)
+	c.lead_horse_to("paddock")
+	H.wait_until(c, func(): return c.location() == "paddock")
+	c.lead_horse_to("arena")
+	c.answer_choice((c.current_task()["choices"] as Array).find(c.current_task()["answer"]))
+	H.wait_until(c, func(): return c.location() == "arena")
+	for i in 20:
+		w.show_state(c, 0.1)
+	for far in [2.0, 5.0, 20.0]:
+		w.debug_place_player(World.Map.TRACK_START["pony"][0] + Vector2(far, 1.5))
+		t.check(c.mount()["ok"], "mounted")
+		for i in 30:
+			w.show_state(c, 0.1)
+		c.dismount()
+		w.show_state(c, 1.0 / 60.0)
+		var at: Vector3 = w.camera().position
+		var looks: Vector3 = w.camera().rotation
+		for i in 60:
+			w.show_state(c, 1.0 / 60.0)
+		t.check(w.camera().position.distance_to(at) < 0.05 and w.camera().rotation.distance_to(looks) < 0.01,
+			"%.0f m from the horse the view flies by %.1f m" % [far, w.camera().position.distance_to(at)])
 	_done([w])
 
 

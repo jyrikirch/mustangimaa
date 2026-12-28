@@ -7,11 +7,11 @@ extends RefCounted
 const Map = preload("res://src/game/farm_map.gd")
 
 const SPEED := 5.0
-const RADIUS := 0.35
+const RADIUS := 0.5                          # with a wall behind the character the camera fits in between
 const MAX_STEP := 0.05
 const CELL := 8.0
 const WAY_CELL := 0.5                        # finer than the thinnest fence with room for the character
-const HORSE_ROOM := Vector2(0.55, 1.35)      # half width and half length a standing horse takes
+const HORSE_ROOM := Vector2(0.8, 1.6)        # half width and half length a standing horse takes, with room for the character
 
 var solids: Array[Rect2] = []                # x = world x, y = world z
 var _cells := {}
@@ -113,7 +113,7 @@ func _into_horse(from: Vector2, to: Vector2, horses: Array) -> bool:
 	for h in horses:
 		var mid := Vector2(h.position.x, h.position.z)
 		var d := Map.direction(h.yaw)
-		var room: Vector2 = HORSE_ROOM * float(h.size) / 0.44 + Vector2.ONE * RADIUS * 0.7
+		var room: Vector2 = HORSE_ROOM * float(h.size) / 0.44
 		var q := to - mid
 		if h.visible and absf(q.dot(d)) < room.y and absf(q.cross(d)) < room.x and q.length() < mid.distance_to(from):
 			return true

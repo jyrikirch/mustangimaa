@@ -13,6 +13,7 @@ const TREES := {
 	"tree_birch": ["BirchTree_1.gltf", "BirchTree_2.gltf", "BirchTree_5.gltf"],
 	"tree_broadleaf": ["NormalTree_1.fbx", "NormalTree_2.fbx", "NormalTree_4.fbx"],
 	"tree_conifer": ["PineTree_1.fbx", "PineTree_2.fbx", "PineTree_5.fbx"]}
+const STOPS := {"PineTree_5.fbx": 0.95}    # model units: its branches hang so low that nobody walks in under them; else the trunk stops
 const BUSHES := ["Bush.gltf", "Bush_Large.gltf", "Bush_Flowers.gltf"]
 const FLOWERS := ["Flower_1_Clump.gltf", "Flower_2_Clump.gltf", "Flower_3_Clump.gltf", "Flower_4_Clump.gltf"]
 const BLUE := ["Flower_1_Clump.gltf", "Flower_3_Clump.gltf"]
@@ -148,7 +149,7 @@ func _plant_trees(kind: String, model: String, all: Array) -> void:
 		_note_thick(model, t)
 		var p := Vector2(t.origin.x, t.origin.z)
 		if Map.FARM_FENCE.has_point(p):      # nobody walks outside the farm fence
-			var trunk := Vector2.ONE * 0.17 * t.basis.get_scale().x
+			var trunk := Vector2.ONE * float(STOPS.get(model, 0.17)) * t.basis.get_scale().x
 			solids.append(Rect2(p - trunk, trunk * 2.0))
 
 

@@ -109,8 +109,8 @@ All after the last change to the game.
 | meadow course | 192 | 100 | 67 |
 
 Start screen after 4.6 s (limit 15); the limit of 30 applies to "madal". This is at the level of iteration 11. **The screen was locked**, and the
-RUNBOOK asks for an unlocked one, so measure once more before a yes. The benchmark does not walk: walking with a turning view costs about 0.3 to
-0.6 ms more a frame.
+RUNBOOK asks for an unlocked one, so measure once more before a yes. In the view "farm" the benchmark walks in a circle, so the turning view
+is in its numbers; it costs about 0.3 to 0.6 ms more a frame than standing. (Corrected in iteration 13: this said that the benchmark does not walk.)
 
 ## Where the results are
 `C:/Users/jyrik/Claude/mustangimaa-valjund/`: `Mustangimaa.exe` (173 MB, SHA-256 `29145af9…a51d81b`), `bench.json`, `pildid/`. The game was not open, so
