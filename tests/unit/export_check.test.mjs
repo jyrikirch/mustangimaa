@@ -22,6 +22,15 @@ test('the test job exports the game and checks the pack', () => {
   assert.doesNotMatch(body, /continue-on-error/);
 });
 
+test('the checks of the exe remove their copy of it (CODE-43) and no pipe hides an error (SEC-F-20)', () => {
+  for (const file of ['tools/ci/check-export.sh', 'tools/release/check-no-appdata.sh']) {
+    const script = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    const folder = /^(\w+)="\$\(mktemp -d\)"$/m.exec(script)[1];
+    assert.match(script, new RegExp(`^trap '.*rm -rf "\\$${folder}".*' EXIT`, 'm'), file);
+    assert.doesNotMatch(script, /^[^#\n]*\| *grep -\w*q/m, file);
+  }
+});
+
 test('the release job checks the real exe before anything is signed or published', () => {
   const body = job('release');
   const made = body.indexOf('--export-release');

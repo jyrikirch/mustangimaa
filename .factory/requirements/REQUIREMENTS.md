@@ -1,6 +1,8 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 5 · Sign-off decision ID: FDFAD5F6-87BA-4096-9F50-EFCFC36E409A
+Status: SIGNED_OFF · Version: 6 · Sign-off decision ID: 16298447-35E8-4449-992E-AED3FCA437A6
 Web interface: no
+
+Muudatus nõuete versioonis 6: kõndides keerab vaade sujuvalt tegelaskuju selja taha ja hobuste mälumine kostab lähedal valjemini kui kaugel (otsus 15D43604). Uued on FR-004 AC-4 kuni AC-8 ning FR-020 AC-8 ja AC-9; täpsustatud on FR-020 AC-2. Mängu reeglid, tekstid, ettelugemise hääled, helifailid, ratsutamise vaade, salvestused ja kinnitamise pildid (NFR-015) ei muutu. FR-032 AC-7 ja NFR-008 kehtivad muutmata ka pöörduva vaatega.
 
 Muudatus nõuete versioonis 5: kasutajaliides saab kinnitatud näidise 1 („õhuline“) välimuse ja sünteesitud helid asendatakse päris salvestistega (otsused 6D28A27E, 22C737C4 ja A167B358). Uued on FR-036, FR-020 AC-5 kuni AC-7 ja FR-026 AC-6; täpsustatud on NFR-015 (kolm menüüpilti juures, helide kuulamine). Mängu reeglid, tekstid, ettelugemise hääled ja salvestused ei muutu.
 Kinnitatud liidese näidis: `.factory/requirements/naidis/liides.png`; selle värvid, ümarused ja mõõdud on failis `naidis/liides.html` (klass „a“; klassid „b“ ja „c“ on tagasi lükatud näidised).
@@ -46,6 +48,7 @@ Lapsed tahavad mängida hobusemängu, kus saab hobuste eest hoolitseda ja nendeg
 | A-10 | Mängijaid on korraga üks; ühes arvutis on kuni 4 profiili. | kõrge | keskmine | koondkirjeldus |
 | A-11 | Kasutaja kinnitas välimuse viie seisva pildi järgi. Liikumist (samm, traav, galopp, hüpe) ta veel hinnanud ei ole; seda hindab ta välimuse kinnitamisel (NFR-015). | kõrge | kõrge | kasutaja otsuse sisu (C0EBC65D) |
 | A-12 | Näidis andis kasutaja arvutis (Ryzen 5 5500U, integreeritud Radeon, 1920 × 1080) talus 41, sõidul 41, lähivaates 46 ja hüppel 26 kaadrit sekundis. Hüppe vaade vajab kiirendamist; tase „madal“ joonistab vähem, seega eeldatakse, et 30 on sellel tasemel saavutatav. | keskmine | kõrge | mõõdetakse NFR-008 võrdlusstseeniga |
+| A-13 | Vaate pööramise kiirus (FR-004 AC-4) ja mälumise kaugused (FR-020 AC-8) on lapsele meeldivad. Arvud on valitud talu mõõtude järgi (talli ees on hobused 5 m, aedikus 15 m, väljakul üle 40 m kaugusel) ja neid ei ole veel lapsega proovitud. | keskmine | keskmine | kasutaja, mängu proovimisel |
 
 ## 4. Funktsionaalsed nõuded (Functional requirements)
 Mõisted: **mänguaeg** on aeg, mil mäng on avatud ja ei ole pausil; **vanuserühmad** on „3–4“, „5–6“, „7–9“, „10–12“ ja „13+“; „väikesed“ tähendab rühmi 3–4 ja 5–6; **lihtkuju** on ühevärviline kast, silinder, kera või muu mängumootori valmis põhikujund.
@@ -82,6 +85,11 @@ Kodutalus on tall (2 boksi), aedik väravaga, treeningväljak ja niit. Mängija 
 - AC-1: **Given** mängija on talus **When** ta kasutab nooleklahve, WASD-klahve või mängupulti **Then** tegelaskuju liigub ja kaamera järgneb talle kolmanda isiku vaates.
 - AC-2: **Given** profiili vanuserühm on 3–4 või 5–6 **When** mängija valib pildimenüüst „Kuhu lähme?“ koha (tall, aedik, väljak, niit) **Then** tegelaskuju jõuab sinna ilma muu juhtimiseta.
 - AC-3: **Given** mängija on talus **When** ta kõnnib vastu hoonet, aeda või muud takistust **Then** ta ei pääse sellest läbi ega kuku maailmast välja.
+- AC-4: **Given** tegelaskuju kõnnib vabal maal ühes suunas, mis erineb vaate suunast **When** ta kõnnib edasi **Then** vaade keerab sujuvalt tema selja taha: 90° pöörde korral on vaate ja kõndimise suuna vahe 1,5 sekundi pärast kuni 10°, ümberpöördel (180°) 2,5 sekundi pärast kuni 10°. Vaade pöördub kuni 120° sekundis, pöördekiirus muutub kuni 10° sekundis iga 1/60 sekundi kohta (algus ja lõpp on pehmed), pööratakse lühemat teed pidi (180° korral alati sama külje kaudu), pöörde ajal külge ei vahetata ja kõndimise suunast ei minda mööda üle 2°.
+- AC-5: **Given** vaade on mis tahes suunas, ka poolel pöördel **When** mängija vajutab üles, vasakule, paremale või alla (nool, WASD, ristnupp või juhtkang) **Then** tegelaskuju hakkab kõndima selles suunas, mis on vajutamise hetkel ekraanil vastavalt ette, vasakule, paremale või vaataja poole (±10°); kahe klahviga kõnnib ta nende vahel viltu.
+- AC-6: **Given** mängija hoiab sama klahvi või samu klahve all vabal maal 5 sekundit **When** vaade samal ajal pöördub **Then** kõndimise suund maailmas ei muutu (kuni 2°) ja tegelaskuju ei hakka ringi käima. Uus suund võetakse hetke vaate järgi alles siis, kui all olevad klahvid muutuvad või juhtkang pöördub üle 20° sellest asendist, milles suund võeti.
+- AC-7: **Given** vaade pöördub **When** mängija laseb klahvid lahti või mäng peatub (paus, küsimus, seaded) **Then** pööre lõpeb hiljemalt 0,5 sekundi pärast ja vaade püsib samas suunas, kuni tegelaskuju uuesti kõnnib. Kui tegelaskuju kõnnib ühest kohast teise (nt õuelt aedikusse), siis vaate suund kohavahetuse pärast ei muutu.
+- AC-8: **Given** mängija valib koha nupuga („Kuhu lähme?“ või hobuse viimine käekõrval) **When** teekond kestab **Then** tegelaskuju jõuab kohale nagu enne, juhtimiseta, ja vaade pöördub tema selja taha AC-4 pöördekiiruse piirides; kui pika tee keskosa jäetakse vahele, on vaade pärast seda kohe tema selja taga. Kohale jõudes on vaade hiljemalt 2 sekundi pärast sama suunaga nagu versioonis 5 (põhja poole), tegelaskuju selja taga. Profiili avamisel ning pärast ratsutamist ja hoolitsemist algab vaade kohe seisva tegelaskuju selja tagant, ilma lennuta.
 
 ### FR-005 Algushobused: poni ja hobune
 Priority: must · Persona: Väike laps, Koolilaps · Area: Kodutalu, hobused ja hoolitsemine
@@ -222,12 +230,14 @@ Kui ettelugemine on sees, loetakse kõik tekstid ja nupud eesti keeles häälega
 Priority: must · Persona: Väike laps, Koolilaps · Area: Helid ja ettelugemine
 Mängus on päris salvestatud helid ja akustiline taustamuusika.
 - AC-1: **Given** hobune liigub **When** pind on muru, liiv või puit **Then** kõlab sellele pinnale vastav kapjade heli ja heli kiirus vastab sammule, traavile või galopile.
-- AC-2: **Given** mängija on tallis, talus või väljakul **When** koht vahetub **Then** taustamuusika ja keskkonnahelid (tallihelid, linnulaul) vahetuvad sujuvalt selle koha omaks.
+- AC-2: **Given** mängija on tallis, talus või väljakul **When** koht vahetub **Then** taustamuusika vahetub sujuvalt selle koha omaks; linnulaul kostab kõikjal õues, ka talli ees ja ratsutades, katkematult ja ühtlase valjusega, samal ajal mälumisega; tallihelid (hobuste mälumine) muutuvad sujuvalt kauguse järgi (AC-8).
 - AC-3: **Given** hobune on valitud **When** ta on rahulolev, närviline (hobune on närviline siis, kui ta keeldub tõkke ees, vt FR-014 AC-3) või annab märku **Then** kõlab hirnumine või turtsumine.
 - AC-4: **Given** seaded **When** lapsevanem muudab muusika, helide või hääle valjust (0–100) **Then** muutus kehtib kohe ja salvestub.
 - AC-5: **Given** mängu helid (kabjad murul, liival ja puidul, hirnumine, turtsumine, linnulaul, tallihelid) ja muusikapalad **When** kontrollitakse varude nimekirja `assets/ASSETS.csv` **Then** igal failil on oma rida (mitte ühine rida kogu kausta kohta), kus on salvestise lehe aadress (https), autor, litsents (NFR-011) ja märge, mida on muudetud; autor ei ole projekt ise ja ükski fail ei ole tehtud helisünteesiga (`tools/audio/make_sounds.py` ega muu sarnasega). Salvestist võib lõigata, puhastada, teiste salvestistega kokku panna ning selle valjust ja kõlavärvi muuta. See ei käi ettelugemise häälte (`assets/voice/`) ega vaikse abifaili `vaikus.ogg` kohta.
 - AC-6: **Given** linnulaulu ja tallihelide fail **When** faili mõõdetakse **Then** see on vähemalt 30 sekundit pikk ja üheski kolmandikoktaavi ribas üle 2 kHz ei ole üle 35 % faili kogu helienergiast (ei ole läbilõikavat üksikut tooni).
 - AC-7: **Given** taustamuusika, linnulaulu või tallihelide fail, mida korratakse **When** fail lõpeb ja algab uuesti **Then** ühenduskohta ei ole kuulda: hüpe viimaselt helivalimilt esimesele ei ole suurem kui suurim naabervalimite vahe faili esimese ja viimase sekundi sees, ning ühenduskoha ümber (100 ms) ei ole heli üle 20 dB vaiksem kui faili keskmine. Muusikapala on vähemalt 60 sekundit pikk.
+- AC-8: **Given** vähemalt üks hobune on oma boksis **When** mängija (tegelaskuju või ratsutatav hobune) on temast eri kaugustel **Then** mälumise valjus sõltub kaugusest lähima boksis oleva hobuseni: kuni 2 m on see täisvaljus (100 % lapsevanema seatud helide valjusest), 5 m kaugusel 60–85 %, 10 m kaugusel 25–50 % ja alates 20 meetrist 0 (vaikus); 2 ja 20 m vahel on kaugemal alati vaiksem kui lähemal. Kaks hobust koos ei ole valjem kui üks. Kui ühtegi hobust boksis ei ole või profiili ei ole avatud, siis mälumist ei kosta. Ka siis, kui kaugus muutub äkki (tee keskosa jäetakse vahele, hobune valitakse või viiakse ära), ei hüppa valjus: muutus täisvaljusest vaikuseni või vastupidi kestab 0,5–2 sekundit.
+- AC-9: **Given** valitud hobune hirnub või turtsub (AC-3) või on kuulda ratsutatava või käekõrval hobuse kapju (AC-1) **When** mängija on hobusest mis tahes kaugusel **Then** nende helide valjus kaugusest ei sõltu.
 
 ### FR-021 Automaatne salvestamine
 Priority: must · Persona: Väike laps, Lapsevanem · Area: Salvestamine ja teise arvutisse viimine
@@ -428,6 +438,18 @@ Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
 Lahtisi küsimusi ei ole. Kõik otsused on tehtud soovitatud vaikimisi valikuga ja on kirjas allpool; neid saab ülevaatusel muuta.
 
 ## 9. Sinu eest otsustatud (Decided for you)
+Kaasa keerava vaate ja hobuste mälumise kohta (nõuete versioon 6):
+- Vaade keerab rahulikult: pööre küljele võtab kuni poolteist sekundit, ümberpööre kuni kaks ja pool sekundit. Miks: kiirem keeramine võib lapsel pea ringi ajada. Alternatiiv: kiirem või aeglasem vaade.
+- Kui tegelane seisab, siis vaade ei keera. Miks: seistes on pilt rahulik. Alternatiiv: vaade keerab ka seistes lõpuni selja taha.
+- Klahvid tähendavad seda, mida laps ekraanil näeb: üles on edasi, vasakule on vasakule, alla on tagasi enda poole. Alternatiiv: vasak ja parem ainult keeravad tegelast kohapeal, mis on väikesele lapsele raskem.
+- Kui laps hoiab üht klahvi all, kõnnib tegelane otse edasi ega hakka ringi käima. Uueks pöördeks vajutab laps klahvi uuesti. Alternatiiv: klahvi hoidmine pöörab tegelast kogu aeg.
+- Alla vajutades pöörab tegelane ringi ja vaade keerab ühe rahuliku kaarega tema selja taha. Miks: nii on alati näha, kuhu minnakse. Alternatiiv: vaade jääb paigale ja tegelane kõnnib vaataja poole.
+- Nupuga kohta minnes ja hobust käekõrval viies keerab vaade samamoodi kaasa; kohale jõudes on vaade sama mis praegu. Alternatiiv: nupuga minnes vaade ei keera.
+- Mälumine on kõige valjem hobuse kõrval (kuni 2 meetrit), talli ees veidi vaiksem, aedikus vaevu kuulda ning väljakul ja niidul vaikne. Alternatiiv: heli kaob juba enne aedikut.
+- Linnulaul kostab kõikjal õues ühtemoodi, ka talli ees koos mälumisega. Alternatiiv: talli ees linde ei ole, nagu praegu.
+- Hirnumine ja turtsumine on igal pool ühtemoodi kuulda. Miks: nii annab hobune lapsele märku, et tal on midagi vaja. Alternatiiv: ka need jäävad kaugel vaiksemaks.
+- Kinnitamise pilte ja videot juurde ei tule. Kaasa keeravat vaadet ja mälumist proovid mängus ise. Alternatiiv: lisada videosse kõndimise lõik.
+
 Uue kasutajaliidese ja helide kohta (nõuete versioon 5):
 - Näidis määrab välimuse, mitte sisu: nuppude nimed, valik ja paigutus jäävad samaks. Miks: tekstid on juba ette loetud ja läbi katsetatud. Alternatiiv: teha ka menüüde sisu näidise järgi ümber.
 - Janu ribal jääb pildiks veeämber ja tuju ribal naerunägu, kuigi näidisel on tilk ja süda. Miks: need pildid on varem kinnitatud. Alternatiiv: vahetada ka pildid.

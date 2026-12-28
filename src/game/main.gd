@@ -12,6 +12,8 @@ const VOICE_EXTS := ["ogg", "wav", "mp3"]   # tools/voice/make_voice.py writes .
 const RIDE_KEYS := {"move_up": "up", "move_down": "down", "move_left": "left", "move_right": "right", "jump": "jump"}
 const STICK_PUSHED := 0.3      # of the way from the dead zone to the edge; let go only inside the dead zone
 
+const NEW_WAY := deg_to_rad(20.0)      # a stick turned further than this from where the way was taken asks for a new one; keys always do
+
 ## Screens over a stopped game: the 3D world stands still behind them.
 const STOPPED := ["pause", "parent_gate", "settings", "confirm_delete", "reminder"]
 
@@ -26,6 +28,8 @@ var _horse: AudioStreamPlayer
 var _sounds: PlaceSounds
 var _spoken := ""
 var _stick := {}               # actions the gamepad stick is pushed to on a ride
+var _held := Vector2.ZERO      # keys or stick on the screen when the way was taken, or ZERO
+var _way := Vector2.ZERO       # the way in the world they mean
 var _stroke_motion := 0.0
 var _applied := {}
 
@@ -82,11 +86,10 @@ func _process(delta: float) -> void:
 		_stick.clear()
 	_farm_walk(delta)
 	var stopped := STOPPED.has(core.screen())
-	world.show_state(core, 0.0 if stopped else delta)
+	world.show_state(core, 0.0 if stopped else delta, delta)
 	ui.refresh(delta)
 	_play_voice()
-	var place: String = core.location() if core.location() != "" else "start"
-	_sounds.update("ride" if core.rider_state()["mounted"] else place, {} if stopped else world.hooves(), delta)
+	_sounds.update(core.rider_state()["mounted"], world.boxed_horse_distance(), {} if stopped else world.hooves(), delta)
 	_apply_machine_settings()
 
 
@@ -172,15 +175,22 @@ func _apply_machine_settings() -> void:
 	_applied = want
 
 
-## FR-004 AC-1: on the farm the movement actions (arrows, WASD, gamepad stick and pad) walk the character, unless
-## the player is using the menu (a menu control has the focus).
+## FR-004 AC-1, AC-5, AC-6: on the farm the movement actions (arrows, WASD, gamepad stick and pad) walk the character, unless the
+## player is using the menu (a menu control has the focus). They go by what is seen on the screen when they are pressed, and that
+## way in the world stays until other keys are held or the stick is turned: the view turns meanwhile.
+## With the same keys held through a pause or the menu the character walks on where it was going. Whatever puts the view or
+## the character elsewhere (a trip, the gate, care, riding, another player) asks for a new way.
 func _farm_walk(delta: float) -> void:
-	if core.screen() != "farm":
-		return
-	var dir := Vector2.ZERO
-	if ui.walk_allowed():
-		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	world.walk(core, dir, delta)
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var on_farm: bool = core.screen() == "farm" and core.travel_state().is_empty() and core.care_action() == ""
+	var walks: bool = on_farm and ui.walk_allowed()
+	if dir.is_zero_approx() or not (on_farm or STOPPED.has(core.screen())):
+		_held = Vector2.ZERO
+	elif _held == Vector2.ZERO or absf(_held.angle_to(dir)) > NEW_WAY:
+		_held = dir if walks else Vector2.ZERO
+		_way = world.from_screen(dir).normalized()
+	if walks and _held != Vector2.ZERO:
+		world.walk(core, _way * dir.length(), delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:

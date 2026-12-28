@@ -134,7 +134,14 @@ func t_fade():
 			last = now
 		seen[to] = last
 		expect(worst <= JUMPS * maxf(most, 0.1), "to %s: %s starts or stops at once instead of fading (its loudness jumps by %.0f %%)" % [to, what, 100.0 * worst / maxf(most, 0.1)])
-	expect(_new(seen["paddock"], seen["stall"]).size() >= 1, "outside sounds the same as the stable")
+	# Since version 6 the birds sing everywhere, and the chewing gets quieter with the distance (AC-8, test_fr020_distance.gd).
+	var chewing := func(place: String) -> float:
+		var gain := 0.0
+		for f in seen[place]:
+			if f.get_file().begins_with("amb_stall"):
+				gain += seen[place][f]["gain"]
+		return gain
+	expect(chewing.call("paddock") < chewing.call("stall") - 0.1, "the chewing is as loud in the paddock (%.2f) as at the stable (%.2f)" % [chewing.call("paddock"), chewing.call("stall")])
 	expect(_new(seen["ride"], seen["arena"]).size() >= 1, "riding sounds the same as walking")
 	return done()
 

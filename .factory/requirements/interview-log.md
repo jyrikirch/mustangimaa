@@ -122,3 +122,32 @@ REQUIREMENTS.md v5 written, status AWAITING_HUMAN_SIGNOFF. New: FR-036, FR-020 A
 
 ### Sign-off (2026-12-25)
 - The human signed off version 5: "Kinnitan, tee lõpuni (Recommended)" (FDFAD5F6). No default was objected to.
+
+## Round 6 (2026-12-28), requirements-analyst: turning view and chewing by distance (requirements version 6)
+
+Input: the human tried the exe of iteration 11 and did not accept it (15D43604): "Maailmas ringi liikudes püsis vaade vaid
+ühes suunas ja automaatset kaamera keeramist selja taha liikumisel ei toimunud. Ehk siis vaade võiks keerata kaasa. Hobuste
+mälumise häält on kuulda kogu aeg sama valjusti. Loogiline oleks, et hobustele lähemal kuuleb häält valjemini ja kaugemale
+minnes kuuleb vaiksemalt ja väga kaugelt ei kuule üldse." The v5 sign-off is archived in `signoffs/v5.json`.
+
+### Interpretation
+- FR-004 AC-4 to AC-8: the direction is taken from the view at the key press and kept while the key is held. Without that,
+  a held "left" with a turning camera makes the character run in circles.
+- FR-020 AC-8: distances come from farm_map.gd: the stall spot is 5.0 m from both horses, the paddock spot 14.9 m from the
+  nearer one, the arena and meadow spots over 40 m. The other horse always stays in its stall, so "no horse in the
+  stable" does not happen in normal play today; the rule is written all the same.
+- FR-020 AC-2: the whole farm is outdoors, so birds are heard everywhere. Sound files do not change.
+- The world's own walk directions (east, south) can stay as the tests use them; only the meaning of keys changes.
+- JUHEND.md (walking) needs a sentence on what the keys mean. No text in the game changes, so no new voice lines.
+
+### Locked acceptance tests that contradict version 6
+- `test_ui_everywhere.gd`, `t_walk`: expects each key to walk in a fixed compass direction.
+- `test_fr020_sounds.gd`, `t_fade`: its last check expects a sound file outdoors that does not play at the stable.
+- `test_fr032_world.gd` needs no change: `t_ac7` checks the turning camera as it is.
+
+### Questions asked
+None. Defaults are listed under "Sinu eest otsustatud" (part for version 6).
+
+### Result
+REQUIREMENTS.md v6 written, status AWAITING_HUMAN_SIGNOFF. New: FR-004 AC-4 to AC-8, FR-020 AC-8 and AC-9, A-13. Changed:
+FR-020 AC-2.

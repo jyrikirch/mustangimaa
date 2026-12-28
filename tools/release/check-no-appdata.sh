@@ -5,6 +5,7 @@
 set -euo pipefail
 exe="$1"
 probe="$(mktemp -d)"
+trap 'rm -rf "$probe" || true' EXIT     # the exe is copied into it, 173 MB
 mkdir -p "$probe/roaming" "$probe/local"
 # The exe runs from a copy in its own folder so its save folder does not land next to the release files.
 mkdir -p "$probe/game"

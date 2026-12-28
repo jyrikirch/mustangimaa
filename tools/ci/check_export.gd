@@ -10,6 +10,7 @@ const MAIN := "res://src/game/main.tscn"
 const LETTERS := ["lower", "upper", "cursive"]
 const AGES := ["3-4", "5-6", "7-9", "10-12", "13+"]
 const STEP := 0.05
+const SCREENS := 60            # it looks at 80 now; far fewer mean that the way through the game was cut short
 
 var _project := ""
 var _faults := []
@@ -65,8 +66,9 @@ func _run() -> void:
 		_check_texts()
 		_check_files()
 		_check_paths_in_scripts()
-		if ResourceLoader.exists("res://src/core/core.gd"):
-			await _check_running_game()
+		await _check_running_game()
+		if _looked < SCREENS:
+			_fault("only %d screens were looked at, at least %d expected" % [_looked, SCREENS])
 	_take_errors("at the end")
 	OS.remove_logger(_errors)
 	for f in _faults.slice(0, 60):

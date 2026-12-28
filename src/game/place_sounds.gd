@@ -1,9 +1,11 @@
 extends Node
-## The sounds of the place (FR-020 AC-1, AC-2): music and ambience, which fade over into each other when the place changes,
-## and the hooves of the horse that is ridden or led.
+## The sounds of the place (FR-020 AC-1, AC-2, AC-8): music, which fades over when a ride begins or ends, bird song everywhere, the
+## chewing of the horses in their boxes, which is quieter from further away, and the hooves of the horse that is ridden or led.
 
 const AUDIO := "res://assets/audio/%s.ogg"
-const FADE_SECONDS := 1.5
+const FADE_SECONDS := 1.5      # from silent to full; a walking character changes the chewing more slowly than that
+const LOUD_TO := 2.0           # metres: so near the chewing is at full loudness
+const HEARD_TO := 20.0         # and from here on it is silent
 const SILENT := 0.001          # as loud as nothing (-60 dB)
 
 ## A hoof file has a part for every gait, because a horse does not only step faster: it walks in four beats, trots in two and
@@ -26,11 +28,18 @@ func _ready() -> void:
 	add_child(_hooves)
 
 
-## place: stall, paddock, arena, meadow, ride or start. hooves: {gait, surface}, or {} for a standing horse.
-func update(place: String, hooves: Dictionary, delta: float) -> void:
-	_fade("Music", "music_ride" if place == "ride" else "music_farm", delta)
-	_fade("SFX", "amb_stall" if place == "stall" else "amb_birds", delta)
+## boxed_horse: metres to the nearest horse in its box, or INF. hooves: {gait, surface}, or {} for a standing horse.
+func update(rides: bool, boxed_horse: float, hooves: Dictionary, delta: float) -> void:
+	_fade("Music", "music_farm", 0.0 if rides else 1.0, delta)
+	_fade("Music", "music_ride", 1.0 if rides else 0.0, delta)
+	_fade("SFX", "amb_birds", 1.0, delta)
+	_fade("SFX", "amb_stall", chewing(boxed_horse), delta)
 	_step(hooves)
+
+
+## FR-020 AC-8: how loud chewing is so many metres away, 0 to 1: 69 % at 5 m, 31 % at 10 m, 8 % at 15 m.
+static func chewing(distance: float) -> float:
+	return pow(clampf((HEARD_TO - distance) / (HEARD_TO - LOUD_TO), 0.0, 1.0), 2.0)
 
 
 func _step(hooves: Dictionary) -> void:
@@ -62,25 +71,26 @@ static func place_in(part: Dictionary, at: float) -> float:
 	return at if into >= 0.0 and into < part["seconds"] else part["from"] + fposmod(into, part["seconds"])
 
 
-## Brings the wanted loop of a bus up to full loudness and all others of that kind down to silence.
-func _fade(bus: String, wanted: String, delta: float) -> void:
-	if not _loops.has(wanted):
-		var p := AudioStreamPlayer.new()
-		p.bus = bus
-		p.volume_db = linear_to_db(SILENT)
-		add_child(p)
-		_loop(p, wanted)
-		_loops[wanted] = p
-	for file in _loops.keys():
-		var p: AudioStreamPlayer = _loops[file]
-		if p.bus != bus:
-			continue
-		var gain := move_toward(db_to_linear(p.volume_db), 1.0 if file == wanted else 0.0, delta / FADE_SECONDS)
-		if gain <= 0.0:
-			p.queue_free()
-			_loops.erase(file)
-		else:
-			p.volume_db = linear_to_db(maxf(gain, SILENT))
+## Brings the loop of a file closer to a loudness (0 to 1). A silent one is not played.
+func _fade(bus: String, file: String, loudness: float, delta: float) -> void:
+	if loudness < SILENT:
+		loudness = 0.0
+	if not _loops.has(file):
+		if loudness == 0.0:
+			return
+		var new := AudioStreamPlayer.new()
+		new.bus = bus
+		new.volume_db = linear_to_db(SILENT)
+		add_child(new)
+		_loop(new, file)
+		_loops[file] = new
+	var p: AudioStreamPlayer = _loops[file]
+	var gain := move_toward(db_to_linear(p.volume_db), loudness, delta / FADE_SECONDS)
+	if gain <= 0.0:
+		p.queue_free()
+		_loops.erase(file)
+	else:
+		p.volume_db = linear_to_db(maxf(gain, SILENT))
 
 
 func _loop(p: AudioStreamPlayer, file: String, from := 0.0) -> void:

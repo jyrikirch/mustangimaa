@@ -189,6 +189,7 @@ func t_walk():
 			world.debug_place_player(flat(home))
 			await steps(1.5, 0.05)
 			var from := flat(world.player().global_position)
+			var ahead := flat(-world.camera().global_basis.z).normalized()      # what "up" is on the screen now (FR-004 AC-5)
 			_hold(device, way, true)
 			await steps(0.7, 0.05)
 			var gone := flat(world.player().global_position) - from
@@ -196,8 +197,8 @@ func t_walk():
 			await step(0.05)
 			var rest := flat(world.player().global_position)
 			await steps(0.3, 0.05)
-			var want: Vector2 = {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}[way]
-			expect(gone.length() > 0.5 and gone.normalized().dot(want) > 0.9, "%s, %s: the character moved by %s" % [device, way, gone])
+			var want := ahead.rotated(deg_to_rad({"left": -90.0, "right": 90.0, "up": 0.0, "down": 180.0}[way]))
+			expect(gone.length() > 0.5 and gone.normalized().dot(want) > 0.9, "%s, %s: the character moved by %s, on the screen that way was %s" % [device, way, gone, want])
 			expect(flat(world.player().global_position).distance_to(rest) < 0.1, "%s, %s: the character walks on after the key is let go" % [device, way])
 			var cam: Camera3D = world.camera()
 			var away: float = cam.global_position.distance_to(world.player().global_position)

@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "release",
-  "iteration": 11,
-  "status": "awaiting_human",
+  "stage": "review",
+  "iteration": 12,
+  "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -533,6 +533,46 @@
       "iteration": 11,
       "result": "waiting for the human: accept the final pictures, video, sounds and speed, and decide on the old pull requests",
       "ts": "2026-12-27T17:59:03Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 11,
+      "result": "not accepted by the human (15D43604): the walking camera does not turn, the chewing is equally loud everywhere; requirements reopened",
+      "ts": "2026-12-28T13:39:36Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 11,
+      "result": "READY_FOR_REVIEW: version 6",
+      "ts": "2026-12-28T13:44:48Z"
+    },
+    {
+      "stage": "prototype",
+      "result": "skipped: no web interface",
+      "ts": "2026-12-28T13:44:48Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 11,
+      "result": "waiting for the human: sign off version 6 (camera turns when walking, chewing by distance) and allow two locked tests to change",
+      "ts": "2026-12-28T13:44:48Z"
+    },
+    {
+      "stage": "requirements-review",
+      "result": "SIGNED_OFF v6 (16298447), run to release",
+      "ts": "2026-12-28T13:55:31Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 12,
+      "result": "TESTS_READY: 314 tests, 14 fail as expected",
+      "ts": "2026-12-28T14:43:12Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 12,
+      "result": "DEV_COMPLETE: 314/314, export check 0 faults; draft PR and CI before the reviews",
+      "ts": "2026-12-28T21:38:14Z"
     }
   ]
 }

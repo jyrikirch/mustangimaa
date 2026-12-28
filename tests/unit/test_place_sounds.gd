@@ -84,6 +84,32 @@ func test_the_player_comes_back_into_the_part(t) -> void:
 		sounds.free()
 
 
+## FR-020 AC-8: chewing by the distance to the horse; the way to the ear is tested in test_fr020_distance.gd.
+func test_chewing_gets_quieter_with_the_distance(t) -> void:
+	for d in [0.0, 1.0, 2.0]:
+		t.check(PlaceSounds.chewing(d) == 1.0, "full at %.0f m" % d)
+	t.check(PlaceSounds.chewing(5.0) > 0.6 and PlaceSounds.chewing(5.0) < 0.85, "at 5 m")
+	t.check(PlaceSounds.chewing(10.0) > 0.25 and PlaceSounds.chewing(10.0) < 0.5, "at 10 m")
+	for d in [20.0, 100.0, INF]:
+		t.check(PlaceSounds.chewing(d) == 0.0, "silent at %.0f m" % d)
+	for i in range(2, 20):
+		t.check(PlaceSounds.chewing(i + 1.0) < PlaceSounds.chewing(i), "quieter at %d m than nearer" % (i + 1))
+
+
+## The loop of the chewing ends when it is silent and begins again when the horses are near.
+func test_a_silent_loop_is_not_played(t) -> void:
+	var sounds := PlaceSounds.new()
+	t.root.add_child(sounds)
+	sounds.update(false, INF, {}, 0.1)
+	t.check(sounds._loops.keys() == ["music_farm", "amb_birds"], "far from the horses: %s" % [sounds._loops.keys()])
+	for i in 20:
+		sounds.update(true, 5.0, {}, 0.1)
+	t.check(sounds._loops.keys() == ["amb_birds", "music_ride", "amb_stall"], "near them in the saddle: %s" % [sounds._loops.keys()])
+	t.check(absf(db_to_linear(sounds._loops["amb_stall"].volume_db) - PlaceSounds.chewing(5.0)) < 0.001, "as loud as it is there")
+	t.root.remove_child(sounds)
+	sounds.free()
+
+
 ## Waits until the player, which runs in a thread of its own, is at a place.
 func _wait(sounds: Node, there: Callable) -> bool:
 	for i in 100:

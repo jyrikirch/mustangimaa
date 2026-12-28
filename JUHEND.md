@@ -46,7 +46,9 @@ Hoiatust näidatakse tavaliselt ainult esimesel korral.
 ## Juhtimine
 
 - **Talus kõndimine:** nooleklahvid, WASD või mängupuldi juhtkang ja ristnupp. Aiad, hooned ja puud on ees;
-  aedikusse ja väljakule pääseb värava kaudu.
+  aedikusse ja väljakule pääseb värava kaudu. Klahvid käivad selle järgi, mis on ekraanil näha: üles viib edasi, vasak ja
+  parem küljele, alla pöörab tegelase ringi. Vaade keerab rahulikult tema selja taha. Kuni sama klahvi all hoitakse, kõnnib
+  ta otse edasi; uus vajutus võtab uue suuna.
 - **Menüü talus:** Tab-klahv või mängupuldi Y-nupp viib menüüsse, seal liiguvad nooleklahvid nuppude vahel ja
   Enter või tühik vajutab nuppu. Tagasi kõndima: WASD, mängupuldi B-nupp või uuesti Y. Hiirega saab nuppe alati
   klõpsata.

@@ -8,6 +8,7 @@ const World = preload("res://src/game/world.gd")
 const Main = preload("res://src/game/main.gd")
 const Ui = preload("res://src/game/ui.gd")
 
+## The ways on the screen; in the world too while the view looks north, as at the beginning.
 const ACTIONS := {"move_up": Vector2(0, -1), "move_down": Vector2(0, 1), "move_left": Vector2(-1, 0),
 	"move_right": Vector2(1, 0)}
 
@@ -76,6 +77,149 @@ func test_the_movement_keys_walk_the_character_and_the_camera_follows(t) -> void
 	t.check((-cam.global_transform.basis.z).dot((p - cam.position).normalized()) > 0.9, "the camera looks at it")
 	_done([w, ui])
 	m.free()
+
+
+## The real parts with no main scene around them; frame.call(seconds) moves them on and returns the way the character went.
+func _game(t, c) -> Dictionary:
+	var w := _world(t, c)
+	var ui: CanvasLayer = Ui.new()
+	t.root.add_child(ui)
+	ui.setup(c)
+	ui.refresh(0.016)
+	var m = Main.new()
+	m.core = c
+	m.world = w
+	m.ui = ui
+	return {"world": w, "ui": ui, "main": m, "frame": func(seconds: float) -> Vector2:
+		var from: Vector2 = w.walk_pos
+		for i in roundi(seconds * 60.0):
+			m._farm_walk(1.0 / 60.0)
+			w.show_state(c, 0.0 if Main.STOPPED.has(c.screen()) else 1.0 / 60.0, 1.0 / 60.0)
+		return w.walk_pos - from}
+
+
+func _view(w: Node3D) -> Vector2:
+	var ahead: Vector3 = -w.camera().global_basis.z
+	return Vector2(ahead.x, ahead.z).normalized()
+
+
+## The requirements leave this open: with the same key held through a pause the character walks on where it was going, though the view
+## stopped half-way. A key pressed anew during the pause goes by the picture. After a trip a held key goes by the picture too.
+func test_a_key_held_through_a_pause_keeps_the_way(t) -> void:
+	var c = H.core_with_profile("held")
+	var g := _game(t, c)
+	var w: Node3D = g["world"]
+	w.walk_pos = Vector2(-16, 12)
+	g["frame"].call(0.1)
+	Input.action_press("move_right")
+	var way: Vector2 = g["frame"].call(0.5).normalized()
+	t.check(way.dot(Vector2.RIGHT) > 0.99, "to the right (%s)" % way)
+	c.pause()
+	t.check(g["frame"].call(1.0) == Vector2.ZERO, "nobody walks in a pause")
+	var view := _view(w)
+	t.check(view.dot(way) > 0.1 and view.dot(way) < 0.9, "the view stopped half-way (%s)" % view)
+	c.pause_select("continue")
+	t.check(g["frame"].call(0.3).normalized().dot(way) > 0.99, "the same way as before the pause")
+	c.pause()
+	Input.action_release("move_right")
+	g["frame"].call(0.6)
+	Input.action_press("move_right")
+	g["frame"].call(0.1)
+	view = _view(w)
+	c.pause_select("continue")
+	t.check(g["frame"].call(0.2).normalized().dot(view.rotated(PI / 2.0)) > 0.98, "pressed anew in the pause: right on the screen")
+	c.travel_to("paddock")
+	while not c.travel_state().is_empty():
+		c.advance(0.1)
+		g["frame"].call(0.1)
+	view = _view(w)
+	t.check(g["frame"].call(0.3).normalized().dot(view.rotated(PI / 2.0)) > 0.95, "still held after a trip: right on the screen")
+	Input.action_release("move_right")
+	_done([w, g["ui"]])
+	g["main"].free()
+
+
+## The stable has a lower view. It comes and goes slowly, while the character walks out of the stable's yard into another place.
+func test_the_view_of_the_stable_comes_and_goes_gently(t) -> void:
+	var c = H.core_with_profile("low")
+	var w := _world(t, c)
+	c.travel_to("paddock")
+	while not c.travel_state().is_empty():
+		c.advance(0.1)
+		w.show_state(c, 0.1)
+	for i in 30:
+		w.show_state(c, 0.1)
+	w.walk_pos = Vector2(-2, 9.5)
+	for i in 60:
+		w.show_state(c, 0.1)
+	var y: float = w.camera().position.y
+	var high := y
+	var tilt: float = w.camera().rotation.x
+	var worst := [0.0, 0.0]
+	for i in 300:
+		w.walk(c, Vector2(-1, -0.16), 1.0 / 60.0)
+		w.show_state(c, 1.0 / 60.0)
+		worst = [maxf(worst[0], absf(w.camera().position.y - y)), maxf(worst[1], rad_to_deg(absf(w.camera().rotation.x - tilt)))]
+		y = w.camera().position.y
+		tilt = w.camera().rotation.x
+	t.check(c.location() == "stall" and high - y > 0.5, "it came into the stable, and the view is lower (%.2f to %.2f m)" % [high, y])
+	t.check(worst[0] < 0.03 and worst[1] < 0.4, "in a frame the camera sinks by %.3f m and tilts by %.2f degrees at most" % worst)
+	_done([w])
+
+
+## With its back to a building the character is seen from over its head, not from inside the building.
+func test_the_camera_stays_out_of_every_building(t) -> void:
+	var c = H.core_with_profile("walls")
+	var w := _world(t, c)
+	for spot in [["the windmill", Vector2(13.5, -21.1), Vector2(0, -1)], ["the windmill", Vector2(15.6, -19), Vector2(1, 0)],
+			["the barn", Vector2(1, -23.1), Vector2(0, -1)], ["the barn", Vector2(6.0, -18), Vector2(1, 0)],
+			["the silo", Vector2(-6.4, -24.7), Vector2(0, -1)], ["the stable", Vector2(-18, -5.3), Vector2(0, -1)],
+			["the well", Vector2(-12.7, 0.9), Vector2(0, -1)]]:
+		w.debug_place_player(spot[1])
+		t.check(w.walk_pos == spot[1], "somebody can stand behind %s" % spot[0])
+		for i in 60:
+			w.show_state(c, 0.05)
+		var before: Vector3 = w.camera().position
+		var tilt: float = w.camera().rotation_degrees.x
+		for i in 80:
+			w.walk(c, spot[2], 0.02)
+			w.show_state(c, 0.02)
+			var at: Vector3 = w.camera().position
+			t.check(at.distance_to(before) < 1.0 and absf(w.camera().rotation_degrees.x - tilt) < 1.1, "%s: the camera moves by %.1f m and tilts by %.1f degrees in one frame" % [
+				spot[0], at.distance_to(before), w.camera().rotation_degrees.x - tilt])
+			t.check(i < 25 or w.camera().is_position_in_frustum(w.player().position + Vector3(0, 1.2, 0)), "%s: the character is not in the picture after %.2f s (%s, %.0f)" % [spot[0], i * 0.02, at - w.player().position, tilt])
+			before = at
+			tilt = w.camera().rotation_degrees.x
+			for k in 5:
+				var s: Rect2 = w._buildings.solids[k].grow(-0.4 if k in [2, 3] else 0.0)      # the silo is round, and the windmill's tower is thinner than its low foot
+				if s.has_point(Vector2(at.x, at.z)):
+					t.check(false, "the camera is in %s at %s" % [spot[0], at])
+					_done([w])
+					return
+	_done([w])
+
+
+## Walking on against a wall, a fence or a tree the character stays in the picture, seen from behind and from as far as always.
+func test_facing_a_wall_the_character_is_seen_from_behind(t) -> void:
+	var c = H.core_with_profile("nose")
+	var w := _world(t, c)
+	var fence := World.Map.FARM_FENCE
+	for spot in [["the barn", Vector2(-7.0, -16.0), Vector2(1, 0)], ["the barn", Vector2(1, -30), Vector2(0, 1)], ["the stable", Vector2(-18, -10), Vector2(0, 1)],
+			["the silo", Vector2(-13, -23), Vector2(1, 0)], ["the windmill", Vector2(19, -19), Vector2(-1, 0)], ["the well", Vector2(-12.7, 6), Vector2(0, -1)],
+			["the paddock fence", Vector2(2, -10), Vector2(0, 1)], ["the farm fence", Vector2(fence.end.x - 5.0, 20), Vector2(1, 0)]]:
+		w.debug_place_player(spot[1])
+		t.check(w.walk_pos == spot[1], "somebody can stand %s before %s" % [spot[1], spot[0]])
+		for i in 30:
+			w.show_state(c, 0.05)
+		for i in 200:
+			w.walk(c, spot[2], 0.02)
+			w.show_state(c, 0.02)
+			if i > 25 and not w.camera().is_position_in_frustum(w.player().position + Vector3(0, 1.2, 0)):
+				t.check(false, "facing %s the character is out of the picture after %.1f s" % [spot[0], i * 0.02])
+				break
+		var off: Vector3 = w.player().position - w.camera().position
+		t.check(Vector2(off.x, off.z).length() > 4.0, "facing %s the camera is only %.1f m behind (%s)" % [spot[0], Vector2(off.x, off.z).length(), w.walk_pos])
+	_done([w])
 
 
 func test_no_building_fence_or_tree_can_be_walked_through(t) -> void:

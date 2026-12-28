@@ -9,11 +9,16 @@ const Materials = preload("res://src/game/materials.gd")
 const MODEL := "res://assets/models/hooned/%s.fbx"
 const FENCE_LENGTH := 5.7          # metres of one fence model from post to post
 const FENCE_CELL := 6              # so many pieces are drawn together
+const EAVES := 2.15                # metres; the roof of the stable begins above this
+const LOW := 2.9                   # metres; the camera stays below this; the wheel of the windmill and the roof of the barn are above
+const LENS_ROOM := 0.2             # metres between the camera and a building
+const ROUND := ["Silo", "Windmill", "Well"]
 const SIGN_PIXEL := 0.0040         # metres of one letter pixel on a stall's name board
 const SIGN_WIDTH := 2.5            # metres of the board that a name may fill
 
 var scenery := {}                  # kind -> [{node, transform}]
 var solids: Array[Rect2] = []
+var _filled := []                  # [up to EAVES, up to LOW, round] of every building, with room for the camera
 var signs := {}                    # stall number -> Label3D with the horse's name
 var _meshes := {}
 
@@ -25,6 +30,8 @@ func _init() -> void:
 		var at: Array = Map.BUILDINGS[b]
 		_building(b, at[0], at[1], at[2], 0.35)
 	_well()
+	for t in scenery["building"] + scenery["water"]:
+		_note_filled(t["node"])
 	_fence(Map.PADDOCK_FENCE, Map.PADDOCK_GATE, Materials.FENCE_BROWN, 2.9)
 	_fence(Map.ARENA_FENCE, Map.ARENA_GATE, Materials.FENCE_WHITE, 2.9)
 	_fence(Map.FARM_FENCE, Vector2.ZERO, Materials.FENCE_BROWN, FENCE_LENGTH)
@@ -73,6 +80,31 @@ func _building(model: String, at: Vector2, yaw: float, size: float, eaves: float
 		_box(self, b.size, b.get_center(), Materials.surface("noise", Color(0.80, 0.78, 0.74), 0.7))
 	solids.append(Rect2(b.position.x, b.position.z, b.size.x, b.size.z).grow(-eaves))
 	return mi
+
+
+## What a building fills on the ground: up to EAVES its walls, up to LOW its walls and the edge of a low roof.
+func _note_filled(mi: MeshInstance3D) -> void:
+	var at := Vector2(mi.position.x, mi.position.z)
+	var walls := Rect2(at, Vector2.ZERO)
+	var all := walls
+	for s in mi.mesh.get_surface_count():
+		for v: Vector3 in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]:
+			var p := mi.transform * v
+			if p.y < EAVES:
+				walls = walls.expand(Vector2(p.x, p.z))
+			if p.y < LOW:
+				all = all.expand(Vector2(p.x, p.z))
+	_filled.append([walls.grow(LENS_ROOM), all.grow(LENS_ROOM), ROUND.has(mi.name)])
+
+
+## Whether p, below LOW, is in a building or so close to it that the camera would look into it.
+func in_building(p: Vector3) -> bool:
+	for e in _filled:
+		var r: Rect2 = e[0] if p.y < EAVES else e[1]
+		var q := Vector2(p.x, p.z)
+		if r.has_point(q) and (not e[2] or ((q - r.get_center()) / r.size * 2.0).length() < 1.0):
+			return true
+	return false
 
 
 func _box(parent: Node3D, size: Vector3, at: Vector3, m: Material) -> MeshInstance3D:

@@ -1,6 +1,6 @@
 # Mustangimaa acceptance tests (locked)
 
-Written by the test designer from the signed-off requirements (version 5, decision FDFAD5F6). **Locked:** the developer may not edit
+Written by the test designer from the signed-off requirements (version 6, decision 16298447). **Locked:** the developer may not edit
 anything under `tests/acceptance/` (see `.lock`). Make the tests pass by building the game; when a test looks
 wrong, report it, do not change it.
 
@@ -211,8 +211,8 @@ Angles, sizes and positions are in metres in the world, y up. "Shown" means visi
 | Method | Returns |
 |---|---|
 | `show_state(core, delta)` | shows the facade's state, `delta` seconds later (called by `main._process`) |
-| `walk(core, dir: Vector2, delta)` | walks the character (x = east, y = south) and stops it at obstacles |
-| `debug_place_player(p: Vector2)` | **test hook**: puts the walking character at world x, z; does nothing when that spot is inside something solid; not reachable from the UI |
+| `walk(core, dir: Vector2, delta)` | walks the character (x = east, y = south) and stops it at obstacles. **These are directions of the world, whatever way the view looks**; turning keys into them happens before this call |
+| `debug_place_player(p: Vector2)` | **test hook**: puts the walking character at world x, z; does nothing when that spot is inside something solid; not reachable from the UI. It leaves the direction of the view and of the character as it is |
 | `player()`, `rider()` | the walking character; the person on the selected horse (shown only while mounted) |
 | `horse_node(horse_id)` | the horse's node; its position is where the horse stands |
 | `helmet()` | the rider's helmet, whatever nodes it is made of |
@@ -261,6 +261,22 @@ foot of its trunk.
   itself dips deeper at take-off and landing, so lift the model there.
 - Tip: `BoneAttachment3D` follows its bone one frame late. Compute the seat and reins from the bone poses.
 
+### The view on foot (FR-004 AC-4 to AC-8, `suites/test_fr004_view.gd`; FR-032 AC-7, `test_fr032_turning_view.gd`)
+The tests send key, D-pad and stick events and measure the horizontal direction in which `camera()` looks, frame by frame, and where `player()` goes.
+Nothing else about the view is asked for: no new method, no names. "The view" below is that direction.
+- **Turning**, in every frame while walking, after letting go, in a stopped game and on a trip: at most 120° a second, and the speed changes by at most 10° a
+  second in 1/60 s (in a longer frame by as much more). Also at 30 frames a second and with one frame of 0.2 s in between. `delta` of `main._process()` is
+  the real time also while the game is stopped, so a turn can come to rest there.
+- **In time**: 1.5 s after the key goes down the view is within 10° of the way for turns up to 90°, after 2.5 s for all others. It never goes over 2° past the
+  way or back. All turns by 180° go over the same side, from any direction, also when rounding makes them 179.99°.
+- **Keys** go by the view of the last frame shown before the press (±10°), also in the middle of a turn. The way is taken anew only when other keys are held or the
+  stick points over 20° away from where it was **when the way was taken**; how far it is pushed does not matter. Until then the way in the world stays (±2°).
+- **At rest** 0.5 s after the keys are let go or the game stops (`pause`, `parent_gate`, `settings`, `gate`), and not turned until the next step.
+- **Trips** (`travel_to`, `lead_horse_to`): the same limits. Only in the one frame in which the character is suddenly elsewhere may the view be cut, and there it must be behind it.
+  2 s after arriving the view looks to the north (±3°) and the character too; a pause or the gate's question on the way only delays that.
+- **Cut at once**, in the first frame, to behind the standing character: opening a player, `dismount()`, and the end of the look at the groomed horse.
+- The camera is in no building, tree, bush, rock, fence, horse or in the character itself, also when it swings round close to them.
+
 ### UI (`main.ui`)
 - `menu_panel() -> Control` the panel of the current screen. The brushing button has the text or tooltip of
   `care.brush`. Bars are `ProgressBar`s (or other `Range`s).
@@ -272,6 +288,14 @@ The tests look at all `AudioStreamPlayer`s below the main scene: file, `volume_d
   horse is led by hand; silent when the horse stands or the game is stopped (pause and the like).
 - Music and ambience fade: their loudness (linear, all players of a file together) changes by at most a fifth of the full level in 1/60 s, also at
   the start and the end of a file. The fade follows `_process(delta)` and is over within 8 s.
+- **Bird song** is `amb_birds*`: the same loudness everywhere outside, at the stable and in the saddle, and never begun anew when the place changes.
+- **Chewing** is `amb_stall*` (AC-8, `suites/test_fr020_distance.gd`). Its loudness goes by the distance on the ground from `player()`, or the ridden horse, to the
+  nearest `horse_node()` that stands in its box: 60-85 % at 5 m, 25-50 % at 10 m, silent (at most 0.5 %) from 20 m on, quieter with every metre. Nobody can stand
+  nearer than 2.2 m to a horse in its box; there at least 90 % is asked for. A sudden change from full to silent or back takes 0.5-2 s and no frame changes it by over 10 %
+  of full. No open player, no chewing.
+- **Loudness** is what the tests can add up: `volume_db` of all players of a file times the volume of every bus on the way to Master. So set these, and use no
+  `AudioStreamPlayer2D` / `3D` and no bus effects for loudness. 100 % is the level of the bus `SFX`, which the parent sets.
+- The horse's voice and the hooves are as loud at any distance (AC-9).
 - The horse is heard within 0.2 s after grooming and a treat and within 5 s when a bar falls under 25. Horse and pony neigh or snort within 1 s
   **each time** they refuse in front of an obstacle (`suites/test_fr020_horse_voice.gd`), beside the voice line "Vajuta hüpet!".
 
