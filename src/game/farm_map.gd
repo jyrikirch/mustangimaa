@@ -22,9 +22,10 @@ const STABLE_FLOOR := 0.247      # the barn model's floor is this high; it is su
 const STALLS := [Vector2(-19.41, -0.35), Vector2(-16.59, -0.35)]
 const WOODEN := Rect2(-21.0, -5.0, 6.0, 6.4)      # the floor of the two stalls
 const WELL := Vector2(-12.7, 1.9)
-## Other buildings: model -> [place, turn in degrees, scale].
-const BUILDINGS := {"BigBarn": [Vector2(1.0, -18.0), 0.0, 1.25], "Silo": [Vector2(-6.4, -23.0), 0.0, 1.0],
-	"Windmill": [Vector2(13.5, -19.0), 20.0, 1.0]}
+## Other buildings: model -> [place, turn in degrees, scale, metres the roof hangs over the walls]. The barn has hardly any eaves at the
+## back, and the silo is round and has none.
+const BUILDINGS := {"BigBarn": [Vector2(1.0, -18.0), 0.0, 1.25, 0.15], "Silo": [Vector2(-6.4, -23.0), 0.0, 1.0, 0.0],
+	"Windmill": [Vector2(13.5, -19.0), 20.0, 1.0, 0.0]}
 ## Where a horse is brought out to be groomed, and where the player stands beside it.
 const GROOM_HORSE := Vector2(-17.6, 5.2)
 const GROOM_PLAYER := Vector2(-17.75, 6.05)

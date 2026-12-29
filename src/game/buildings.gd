@@ -28,7 +28,7 @@ func _init() -> void:
 	_stable()
 	for b in Map.BUILDINGS:
 		var at: Array = Map.BUILDINGS[b]
-		_building(b, at[0], at[1], at[2], 0.35)
+		_building(b, at[0], at[1], at[2], at[3])
 	_well()
 	for t in scenery["building"] + scenery["water"]:
 		_note_filled(t["node"])
@@ -74,13 +74,8 @@ func _building(model: String, at: Vector2, yaw: float, size: float, eaves: float
 	_place(mi, Vector3(at.x, 0, at.y), yaw, size)
 	_list("building", mi, mi.transform)
 	var b: AABB = mi.transform * mi.mesh.get_aabb()
-	if model == "BigBarn":     # hardly any eaves at the back
-		eaves = 0.15
-	if model == "Silo":        # round, without eaves
-		eaves = 0.0
 	if model == "Windmill":        # the wheel is high up; the tower on its stone foot stands in the way
 		b = AABB(Vector3(at.x - 1.7, 0, at.y - 1.7), Vector3(3.4, 0.3, 3.4))
-		eaves = 0.0
 		_box(self, b.size, b.get_center(), Materials.surface("noise", Color(0.80, 0.78, 0.74), 0.7))
 	solids.append(Rect2(b.position.x, b.position.z, b.size.x, b.size.z).grow(-eaves))
 	return mi
@@ -123,6 +118,8 @@ func _box(parent: Node3D, size: Vector3, at: Vector3, m: Material) -> MeshInstan
 ## The open barn has two bays: each is a stall with a straw bed, a partition, a hay pile and a sign with a name.
 func _stable() -> void:
 	var barn := _building("OpenBarn", Map.STABLE, 0.0, Map.STABLE_SIZE, 0.35)
+	# Room for the camera beside the walls; in front of the horses the character may stand as near as always.
+	solids[-1] = solids[-1].grow_individual(0.2, 0.0, 0.2, -0.15)
 	barn.position.y = -Map.STABLE_FLOOR
 	scenery["building"][-1]["transform"] = barn.transform
 	# Light thrown back from the sunny yard, so a dark horse is seen under the roof. It has no shadow and costs little.
@@ -133,8 +130,6 @@ func _stable() -> void:
 	glow.light_specular = 0.1
 	glow.omni_range = 6.0
 	add_child(glow)
-	# Room for the camera beside the walls; in front of the horses the character may stand as near as always.
-	solids[-1] = solids[-1].grow_individual(0.2, 0.0, 0.2, -0.15)
 	var straw := Materials.surface("straw", Color.WHITE, 0.8)
 	var plank := Materials.wood(Color(0.50, 0.36, 0.23), Vector3(0.25, 2.0, 2.0))
 	for i in Map.STALLS.size():

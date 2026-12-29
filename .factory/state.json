@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "release",
-  "iteration": 13,
-  "status": "awaiting_human",
+  "stage": "review",
+  "iteration": 14,
+  "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -603,6 +603,18 @@
       "iteration": 13,
       "result": "PASS (67BA20F3); the human tries the exe before anything is merged; CODE-51 must be fixed or accepted by name before the merge",
       "ts": "2026-12-29T00:26:17.667Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 13,
+      "result": "The human tried the exe: it suits, fix CODE-50 and CODE-51. Last mandated round (iteration 14) begins",
+      "ts": "2026-12-29T07:09:05.949Z"
+    },
+    {
+      "stage": "development",
+      "iteration": 14,
+      "result": "DEV_COMPLETE: 314/314; CODE-50 and CODE-51 fixed; exported game 0 faults, checked by the orchestrator; speed measured with the screen unlocked",
+      "ts": "2026-12-29T07:47:08.093Z"
     }
   ]
 }

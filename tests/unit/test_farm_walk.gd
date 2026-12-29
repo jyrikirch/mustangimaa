@@ -185,7 +185,7 @@ func test_the_camera_stays_out_of_every_building(t) -> void:
 			w.walk(c, spot[2], 0.02)
 			w.show_state(c, 0.02)
 			var at: Vector3 = w.camera().position
-			t.check(at.distance_to(before) < 1.8 and absf(w.camera().rotation_degrees.x - tilt) < 1.1, "%s: the camera moves by %.1f m and tilts by %.1f degrees in one frame" % [
+			t.check(at.distance_to(before) < 1.0 and absf(w.camera().rotation_degrees.x - tilt) < 1.1, "%s: the camera moves by %.1f m and tilts by %.1f degrees in one frame" % [
 				spot[0], at.distance_to(before), w.camera().rotation_degrees.x - tilt])
 			t.check(i < 15 or w.camera().is_position_in_frustum(w.player().position + Vector3(0, 1.0, 0)), "%s: the character is not in the picture after %.2f s (%s, %.0f)" % [spot[0], i * 0.02, at - w.player().position, tilt])
 			before = at
@@ -200,11 +200,12 @@ func test_the_camera_stays_out_of_every_building(t) -> void:
 
 
 ## UX-47: with a wall, a tree or a fence right behind it the standing character is in the picture, with the way ahead and the horizon,
-## and a step to the side does not lose it for longer than a moment. The last three places are those where the reviewer and I lost it.
+## and a step to the side does not lose it for longer than a moment. The first three places are where it was lost before, each the nearest
+## spot where somebody can stand now.
 func test_with_the_back_to_something_the_way_ahead_is_seen(t) -> void:
 	var c = H.core_with_profile("back")
 	var w := _world(t, c)
-	var spots := [["a tree", Vector2(-2.8, 28.6), -173.0], ["the edge of the farm", Vector2(-62.3, 15.6), -43.0], ["the south fence", Vector2(-61.8, 33.1), 85.6]]
+	var spots := [["a tree", Vector2(-4.5, 28.8), -173.0], ["the edge of the farm", Vector2(-62.3, 15.6), -43.0], ["the south fence", Vector2(-61.8, 33.05), 85.6]]
 	for i in w.solids().size():      # the back to every fifth thing, with the view away from it
 		var r: Rect2 = w.solids()[i]
 		var side: Vector2 = [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN][i % 4]
@@ -213,6 +214,7 @@ func test_with_the_back_to_something_the_way_ahead_is_seen(t) -> void:
 	var stood := 0
 	for spot in spots:
 		if not w._walker.can_stand(spot[1]):
+			t.check(spot[0].begins_with("thing"), "nobody can stand at %s, %s" % [spot[0], spot[1]])
 			continue
 		stood += 1
 		for step in ["", "left", "right"]:
@@ -410,6 +412,66 @@ func test_a_trip_from_open_ground_goes_around_the_buildings(t) -> void:
 			t.check(false, "the character is seen inside something at %s" % p)
 			break
 	t.check(w.place_at(w.walk_pos) == "paddock", "it arrives")
+	_done([w])
+
+
+## CODE-51: also from right against a building, a fence, a tree or anything else solid the way goes through nothing, to every place. The
+## character that leads the horse takes the same way.
+func test_a_trip_from_right_against_something_goes_through_nothing(t) -> void:
+	var c = H.core_with_profile("pressed", "3-4")
+	var w := _world(t, c)
+	var tried := 0
+	for r: Rect2 in w.solids():
+		for side in [Vector2.LEFT, Vector2.UP, Vector2.RIGHT, Vector2.DOWN]:
+			for along in [-0.9, 0.0, 0.7] if maxf(r.size.x, r.size.y) > 2.5 else [0.0]:
+				var from: Vector2 = r.get_center() + (side + side.orthogonal() * along) * r.size / 2.0 + side * 0.505
+				if not w._walker.can_stand(from):
+					continue
+				tried += 1
+				for to in World.SPOT:
+					var pts: Array = w.route(from, to)
+					t.check(pts[0] == from and pts[-1] == World.SPOT[to], "%s -> %s: from the character to the place" % [from, to])
+					for i in pts.size() - 1:
+						if not w._walker.clear(pts[i], pts[i + 1]):
+							t.check(false, "%s -> %s goes through something between %s and %s" % [from, to, pts[i], pts[i + 1]])
+							break
+	t.check(tried > 600,"only %d places were tried" % tried)
+	_done([w])
+
+
+## CODE-50: the first step after grooming ends the look at the horse. The view then begins to the north, behind where the character
+## stood, and turns as gently as always (FR-004 AC-4), whatever way the step goes.
+func test_walking_right_after_grooming_turns_the_view_gently(t) -> void:
+	var c = H.core_with_profile("groomed")
+	var w := _world(t, c)
+	for way in [Vector2(0, 1), Vector2(1, 0), Vector2(-1, 0), Vector2(0, -1)]:
+		c.begin_care("brush")
+		w.show_state(c, 0.1)
+		for i in 60:
+			if c.care_stroke(true) >= 1.0:
+				break
+		for e in c.drain_events():
+			w.on_event(e)
+		w.show_state(c, 0.1)
+		t.check(not w._on_foot, "the groomed horse is still looked at")
+		var yaw := 90.0
+		var rate := 0.0
+		var turned := 0.0
+		for i in 150:
+			w.walk(c, way, 1.0 / 60.0)
+			w.show_state(c, 1.0 / 60.0)
+			var view := _view(w)
+			var now: float = World.Map.yaw_of(view)
+			var by := wrapf(now - yaw, -180.0, 180.0)
+			if i == 0:
+				t.check(absf(by) < 1.0, "walking %s: the first picture looks to the north (%.0f degrees off)" % [way, by])
+			t.check(absf(by * 60.0) <= 120.5 and absf(by * 60.0 - rate) <= 10.5, "walking %s, picture %d: the view turns by %.1f degrees after %.1f" % [way, i, by, rate / 60.0])
+			yaw = now
+			rate = by * 60.0
+			turned += by
+			if i == 90 and way.y == 0.0 or i == 149:
+				t.check(view.dot(way) > cos(deg_to_rad(10.0)), "walking %s: after %.1f s the view is behind the character (%s)" % [way, i / 60.0, view])
+		t.check(absf(turned) < 182.0, "walking %s: the view turned by %.0f degrees" % [way, turned])
 	_done([w])
 
 

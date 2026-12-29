@@ -70,7 +70,7 @@ func ride(horse: Vector3, yaw: float, delta: float, cut: bool) -> void:
 	else:
 		_target = _target.lerp(horse, 1.0 - exp(-FOLLOW * delta))
 		_yaw = rad_to_deg(lerp_angle(deg_to_rad(_yaw), deg_to_rad(yaw), 1.0 - exp(-RIDE_TURN * delta)))
-	_back = minf(_free(_target, _yaw, RIDE), _back + LET_OUT * delta)
+	_back = minf(_free(_target, _yaw, RIDE, false), _back + LET_OUT * delta)
 	fov = USUAL
 	_place(RIDE)
 
@@ -82,16 +82,16 @@ func walk(who: Vector3, yaw: float, left: float, view: Dictionary, delta: float,
 	_yaw = yaw
 	if cut:
 		_target = who
-		_back = _free(who, yaw, view)
+		_back = _free(who, yaw, view, true)
 	else:
 		var rate := lerpf(FOLLOW_NEAR, FOLLOW, smoothstep(view["near"].x, CLOSE, _back))
 		_target = _target.lerp(who, 1.0 - exp(-rate * delta))
-		var free := _free(_target, yaw, view)
+		var free := _free(_target, yaw, view, true)
 		var soon := free
 		var speed := (who - _target) * rate
 		if left != 0.0 or speed.length() > 0.5:
 			for t in SOON:
-				soon = minf(soon, _free(_target + speed * t, yaw + signf(left) * minf(absf(left), ViewTurn.FASTEST * t), view) + COME_IN * t)
+				soon = minf(soon, _free(_target + speed * t, yaw + signf(left) * minf(absf(left), ViewTurn.FASTEST * t), view, true) + COME_IN * t)
 		_back = clampf(soon, _back - COME_IN_MOST * delta, _back + LET_OUT * delta)
 		if blocked.call(_on_line(_target, yaw, view, _back)):
 			_back = minf(free, _back)
@@ -126,12 +126,12 @@ static func _on_line(at: Vector3, yaw: float, view: Dictionary, back: float) -> 
 	return at - _ahead(yaw) * p.x + Vector3(0, p.y, 0)
 
 
-## How many metres behind `at` the camera can be.
-func _free(at: Vector3, yaw: float, view: Dictionary) -> float:
+## How many metres behind `at` the camera can be. at_walls: the one it follows may stand right against something.
+func _free(at: Vector3, yaw: float, view: Dictionary, at_walls: bool) -> float:
 	var nearest: float = view["near"].x
 	var farthest: float = view["far"].x
 	var back := nearest
-	if view != RIDE:
+	if at_walls:
 		# Someone who faces a wall stands within the room the camera keeps from it. A little further back the camera is clear of
 		# that; with the wall behind, it is not.
 		while blocked.call(_on_line(at, yaw, view, back)):

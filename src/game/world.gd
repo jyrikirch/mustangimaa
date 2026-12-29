@@ -495,7 +495,9 @@ func _show_obstacles(core, delta: float) -> void:
 
 func _show_camera(core, delta: float, view_delta: float, empty: bool) -> void:
 	var was_on_foot := _on_foot
-	_on_foot = false
+	_on_foot = not empty and not core.rider_state()["mounted"] and not _grooming(core)
+	if not _on_foot:      # the walking view begins behind the standing character, also when a step ends the look at the groomed horse
+		_turn.cut(_face)
 	if empty:
 		_camera.stand(Vector3(3.6, 2.4, 9.8), Vector3(-1.2, 2.2, -8.0))
 	elif core.rider_state()["mounted"]:
@@ -505,15 +507,16 @@ func _show_camera(core, delta: float, view_delta: float, empty: bool) -> void:
 		var h := _horses[_selected].position as Vector3
 		_camera.stand(h + CARE_CAMERA[0], h + CARE_CAMERA[1])
 	else:
-		_on_foot = true
-		_show_walking_view(core, delta, view_delta, _cut or not was_on_foot)
+		_show_walking_view(core, delta, view_delta, not was_on_foot)
 
 
-## cut: FR-004 AC-8: the view begins behind the character, without a flight.
-func _show_walking_view(core, delta: float, view_delta: float, cut: bool) -> void:
+## begins: the last picture was not the walking view. FR-004 AC-8: then, and when the character was put elsewhere, the camera is there at
+## once, without a flight. Only the character that was put elsewhere also has the view turned at once.
+func _show_walking_view(core, delta: float, view_delta: float, begins: bool) -> void:
+	var cut := _cut or begins
 	var low := 1.0 if core.location() == "stall" else 0.0
 	_low = low if cut else move_toward(_low, low, delta / VIEW_SECONDS)
-	if cut:
+	if _cut:
 		_turn.cut(_face)
 	elif core.screen() == "farm" and (_walks or _arrived or not _trip.is_empty()):
 		_turn.turn(_face, view_delta)
@@ -522,7 +525,7 @@ func _show_walking_view(core, delta: float, view_delta: float, cut: bool) -> voi
 	_camera.walk(_player.position, _turn.yaw, _turn.left, FollowCamera.between(FollowCamera.FOOT, FollowCamera.STALL, smoothstep(0.0, 1.0, _low)), delta, cut)
 
 
-## Whether the camera may not be at p: in a building, a tree, a bush, a rock, a fence or a horse.
+## Whether the camera may not be at p: in a building, a tree, a bush, a rock or a horse. Fences are lower than the camera ever is.
 func camera_blocked(p: Vector3) -> bool:
 	if _buildings.in_building(p):
 		return true
@@ -530,6 +533,4 @@ func camera_blocked(p: Vector3) -> bool:
 		for h: Horse in _horses.values():
 			if h.visible and h.position.distance_to(p) < 4.0 and HORSE_BONES.any(func(n): return h.bone(n).origin.distance_to(p) < HORSE_SPACE):
 				return true
-	if p.y < 1.6 and blocked(Vector2(p.x, p.z)):
-		return true
 	return _plants.in_leaves(p)

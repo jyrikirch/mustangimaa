@@ -11,6 +11,7 @@ const RADIUS := 0.5                          # with a wall behind the character 
 const MAX_STEP := 0.05
 const CELL := 8.0
 const WAY_CELL := 0.5                        # finer than the thinnest fence with room for the character
+const WAY_NEAR := 4                          # cells around the character where a way may begin
 const HORSE_ROOM := Vector2(0.8, 1.6)        # half width and half length a standing horse takes, with room for the character
 
 var solids: Array[Rect2] = []                # x = world x, y = world z
@@ -57,7 +58,11 @@ func way(a: Vector2, b: Vector2) -> Array:
 		return [b]
 	if _grid == null:
 		_make_grid()
-	var steps := _grid.get_point_path(Vector2i((a / WAY_CELL).floor()), Vector2i((b / WAY_CELL).floor()))
+	var steps := PackedVector2Array()
+	for cell in _free_cells(a):
+		steps = _grid.get_point_path(cell, Vector2i((b / WAY_CELL).floor()))
+		if not steps.is_empty():
+			break
 	if steps.is_empty():
 		return []
 	steps[-1] = b
@@ -71,6 +76,20 @@ func way(a: Vector2, b: Vector2) -> Array:
 				at += far
 		here = steps[at]
 		out.append(here)
+	return out
+
+
+## The cells a way from p can begin in, the nearest first. Right against something the middle of p's own cell is often inside it; then
+## the way begins in a cell close by that p can walk to in a straight line.
+func _free_cells(p: Vector2) -> Array:
+	var own := Vector2i((p / WAY_CELL).floor())
+	var out := []
+	for x in range(own.x - WAY_NEAR, own.x + WAY_NEAR + 1):
+		for y in range(own.y - WAY_NEAR, own.y + WAY_NEAR + 1):
+			var cell := Vector2i(x, y)
+			if _grid.is_in_boundsv(cell) and not _grid.is_point_solid(cell) and clear(p, _grid.get_point_position(cell)):
+				out.append(cell)
+	out.sort_custom(func(c, d): return p.distance_squared_to(_grid.get_point_position(c)) < p.distance_squared_to(_grid.get_point_position(d)))
 	return out
 
 
