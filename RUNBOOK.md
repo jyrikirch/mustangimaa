@@ -14,7 +14,7 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
    through the viewport) and `node --test tests/unit/*.test.mjs` (release rules).
 3. Acceptance tests: `godot --headless --path . -s res://tests/acceptance/game/runner.gd` and
    `node --test tests/acceptance/static/*.test.mjs` (the files, not the folder: Node 24, used in CI, does not accept
-   a folder; the summary must show 56 tests).
+   a folder; the summary must show 60 tests).
 4. Play from source: `godot --path .`.
 5. Build the exe: `godot --headless --path . --export-release "Windows Desktop" build/Mustangimaa.exe`
    (needs the export templates of the same Godot version).
@@ -26,6 +26,12 @@ Prerequisite: the Godot version pinned in `.github/workflows/*.yml` (`GODOT_VERS
    Godot puts an imported file (one with an `.import` file beside it) into the exe only in its imported form: read it with `load()`,
    never with `FileAccess`. `include_filter` does not change that. The texts are such a file, so after a change to
    `i18n/texts.csv` do step 1 again.
+7. Before an exe is handed to the user, click in it as a person does (FR-037; needs a screen that is not locked, not possible in CI):
+   `powershell -ExecutionPolicy Bypass -File tools/release/click-exe.ps1 -Exe build/Mustangimaa.exe -Out <folder>`, once more with
+   `-FullScreen`, then `MUSTANGIMAA_EXE=build/Mustangimaa.exe MUSTANGIMAA_CLICKS=<folder> node --test tests/acceptance/static/mouse.test.mjs`.
+   With `-FullScreen` leave the game in front until it ends: it stops when another window comes before it, so that no picture shows one.
+   It clicks for 130 ms with window messages in a copy of the exe with a made-up player and leaves the mouse and all other games alone.
+   Look at the pictures in the folder: the test only sees that they differ. The places of the buttons are written in the script.
 
 Generated content (commit the results; last generated with Python 3.15.2 and VLC 3.0.20 on Windows 11):
 - Number words `num.0`..`num.1000`: `python tools/i18n/numbers_et.py`.
@@ -142,6 +148,8 @@ one command at a time):
    of stable, farm, arena and meadow; without a yes there is no release.
 3. Trees and grass where the game says they are: `godot --path . --disable-vsync
    -s res://tests/acceptance/game/runner.gd -- "--filter=FR-032 / AC-1"`.
+4. After a change to the graphics choices or the engine, the same command with `"--filter=FR-039 / AC-3 and"` (is the 3D picture really
+   drawn at 50 to 150 %) and with `"--filter=FR-039 / AC-5: choosing"` (the real window; it changes while the test runs).
 
 Both commands use a made-up player in a throw-away folder and never touch saves. They are not in the exe.
 

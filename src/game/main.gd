@@ -15,7 +15,8 @@ const STICK_PUSHED := 0.3      # of the way from the dead zone to the edge; let 
 const NEW_WAY := deg_to_rad(20.0)      # a stick turned further than this from where the way was taken asks for a new one; keys always do
 
 ## Screens over a stopped game: the 3D world stands still behind them.
-const STOPPED := ["pause", "parent_gate", "settings", "confirm_delete", "reminder"]
+const STOPPED := ["pause", "controls", "parent_gate", "settings", "graphics", "confirm_delete", "reminder"]
+const WINDOW_STEPS := 20       # frames in which a new window finds its place
 
 ## Merged over the production config of the core when set before the scene enters the tree (tests, src/tools).
 var core_config := {}
@@ -31,7 +32,9 @@ var _stick := {}               # actions the gamepad stick is pushed to on a rid
 var _held := Vector2.ZERO      # keys or stick on the screen when the way was taken, or ZERO
 var _way := Vector2.ZERO       # the way in the world they mean
 var _stroke_motion := 0.0
-var _applied := {}
+var _picture := {}             # the parts of the 3D picture as they were put on last
+var _window_turn := -1         # of the choice of a window or full screen that was carried out last
+var _window_steps := 0
 
 
 func _ready() -> void:
@@ -163,16 +166,32 @@ func _voice_length(key: String) -> float:
 
 
 func _apply_machine_settings() -> void:
-	var s: Dictionary = core.settings()
-	var want := {"fullscreen": s["fullscreen"], "graphics_quality": s["graphics_quality"]}
-	if want == _applied:
+	var parts: Dictionary = core.picture_parts()
+	if parts != _picture:
+		_picture = parts
+		world.set_picture(parts)
+	if DisplayServer.get_name() == "headless" or not own_window:
 		return
-	if want["graphics_quality"] != _applied.get("graphics_quality", ""):
-		world.set_quality(want["graphics_quality"])
-	if want["fullscreen"] != _applied.get("fullscreen") and DisplayServer.get_name() != "headless" and own_window:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if want["fullscreen"]
-			else DisplayServer.WINDOW_MODE_WINDOWED)
-	_applied = want
+	if core.window_turn() != _window_turn:
+		_window_turn = core.window_turn()
+		_window_steps = WINDOW_STEPS
+		var full: bool = core.settings()["fullscreen"]
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if full else DisplayServer.WINDOW_MODE_WINDOWED)
+	if _window_steps > 0:
+		_window_steps -= 1
+		_fit_window()
+
+
+## FR-039 AC-5: puts the window where it belongs. Its frame is known only when the window is there, so this is done again for some
+## frames after a choice; later the player may move and stretch the window freely.
+func _fit_window() -> void:
+	var want: Rect2i = core.window_rect()
+	if not want.has_area() or DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	if DisplayServer.window_get_size() != want.size:
+		DisplayServer.window_set_size(want.size)
+	if DisplayServer.window_get_position() != want.position:
+		DisplayServer.window_set_position(want.position)
 
 
 ## FR-004 AC-1, AC-5, AC-6: on the farm the movement actions (arrows, WASD, gamepad stick and pad) walk the character, unless the
@@ -194,13 +213,13 @@ func _farm_walk(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and core.screen() in ["settings", "confirm_delete"]:      # UX-42: Esc and gamepad B
-		if core.screen() == "settings":
-			core.close_settings()
-		else:
-			core.cancel_delete()      # the safe answer
-		_handled()
-		return
+	if event.is_action_pressed("ui_cancel"):      # UX-42: Esc and gamepad B
+		var back: Callable = {"settings": core.close_settings, "graphics": core.close_graphics, "controls": core.close_controls,
+			"confirm_delete": core.cancel_delete}.get(core.screen(), Callable())      # when deleting that is the safe answer
+		if back.is_valid():
+			back.call()
+			_handled()
+			return
 	if event.is_action_pressed("pause"):
 		if not core.pause() and core.screen() == "pause":
 			core.pause_select("continue")
@@ -240,11 +259,8 @@ func _farm_menu_input(event: InputEvent) -> void:
 	for action in RIDE_KEYS:
 		if action != "jump" and event.is_action_pressed(action):
 			leave = true
-	if event.is_action_pressed("menu"):
-		if ui.menu_focused():
-			ui.leave_menu()
-		else:
-			ui.enter_menu()
+	if event.is_action_pressed("menu"):      # the way back is in ui.gd: Godot itself would take the Tab for the next button
+		ui.enter_menu()
 		_handled()
 	elif leave and ui.menu_focused():
 		ui.leave_menu()

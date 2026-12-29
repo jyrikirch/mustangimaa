@@ -36,21 +36,26 @@ static func build(ui, core) -> void:
 
 static func _player(ui, core, s: Dictionary) -> void:
 	ui.sub("settings.age_group")
-	ui._home = ui.chips(ui.choices(Catalog.AGE_GROUPS, "age."), s["age_group"], _to(ui, core, "age_group"), "age_group")
+	ui._home = ui.chips(ui.choices(Catalog.AGE_GROUPS, "age."), s["age_group"], chooser(ui, core, "age_group"), "age_group")
 	ui.sub("settings.letter_case")
-	ui.chips(ui.choices(Catalog.LETTER_CASES, "case."), s["letter_case"], _to(ui, core, "letter_case"), "letter_case")
-	ui.on_off("settings.read_aloud", bool(s["read_aloud"]), _to(ui, core, "read_aloud"))
+	ui.chips(ui.choices(Catalog.LETTER_CASES, "case."), s["letter_case"], chooser(ui, core, "letter_case"), "letter_case")
+	ui.on_off("settings.read_aloud", bool(s["read_aloud"]), chooser(ui, core, "read_aloud"))
 	ui.sub("settings.reminder")
 	var times := [[0, core.text("settings.off"), "settings.off"]]
 	for m: int in core.reminder_options().slice(1):
 		times.append([m, "%d %s" % [m, core.text("settings.minutes")], ["num.%d" % m, "settings.minutes"]])
-	ui.chips(times, int(s["reminder_minutes"]), _to(ui, core, "reminder_minutes"), "reminder")
+	ui.chips(times, int(s["reminder_minutes"]), chooser(ui, core, "reminder_minutes"), "reminder")
 
 
 static func _computer(ui, core, s: Dictionary) -> void:
-	ui.on_off("settings.fullscreen", bool(s["fullscreen"]), _to(ui, core, "fullscreen"))
-	ui.sub("settings.graphics")
-	ui.chips(ui.choices(Catalog.GRAPHICS, "gq."), s["graphics_quality"], _to(ui, core, "graphics_quality"), "graphics_quality")
+	ui.on_off("settings.fullscreen", bool(s["fullscreen"]), chooser(ui, core, "fullscreen"))
+	var title: HBoxContainer = ui.line()
+	ui._grow(ui.plain(core.text("settings.graphics"), title)).theme_type_variation = "Sub"
+	var more: Button = ui.button("settings.graphics_more", func(): core.open_graphics(), "", title)
+	more.size_flags_horizontal = Control.SIZE_SHRINK_END
+	more.custom_minimum_size = Vector2(380, 52)
+	more.add_theme_font_size_override("font_size", 26)
+	ui.chips(ui.choices(Catalog.GRAPHICS, "gq."), s["graphics_quality"], chooser(ui, core, "graphics_quality"), "graphics_quality")
 	for key: String in ["volume_music", "volume_sfx", "volume_voice"]:
 		var r: HBoxContainer = ui.line()
 		var name: Label = ui.plain(core.text("settings." + key), r)
@@ -77,7 +82,7 @@ static func _computer(ui, core, s: Dictionary) -> void:
 
 
 ## What a choice does: it is set, and the screen is drawn again with it.
-static func _to(ui, core, key: String) -> Callable:
+static func chooser(ui, core, key: String) -> Callable:
 	return func(value):
 		if core.set_setting(key, value):
 			ui.refresh(0.0, true)

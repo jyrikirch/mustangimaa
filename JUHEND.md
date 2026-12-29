@@ -45,13 +45,15 @@ Hoiatust näidatakse tavaliselt ainult esimesel korral.
 
 ## Juhtimine
 
+Mängus on leht „Juhtimine“: selle nupp on algusekraanil ja pausimenüüs. Seal on piltidega kõik klahvid, hiir ja mängupult.
+
+- **Hiir:** kõiki nuppe saab klõpsata. Pärast klõpsu kõnnib tegelane talus kohe jälle nooleklahvidega.
 - **Talus kõndimine:** nooleklahvid, WASD või mängupuldi juhtkang ja ristnupp. Aiad, hooned ja puud on ees;
   aedikusse ja väljakule pääseb värava kaudu. Klahvid käivad selle järgi, mis on ekraanil näha: üles viib edasi, vasak ja
   parem küljele, alla pöörab tegelase ringi. Vaade keerab rahulikult tema selja taha. Kuni sama klahvi all hoitakse, kõnnib
   ta otse edasi; uus vajutus võtab uue suuna.
 - **Menüü talus:** Tab-klahv või mängupuldi Y-nupp viib menüüsse, seal liiguvad nooleklahvid nuppude vahel ja
-  Enter või tühik vajutab nuppu. Tagasi kõndima: WASD, mängupuldi B-nupp või uuesti Y. Hiirega saab nuppe alati
-  klõpsata.
+  Enter või tühik vajutab nuppu. Tagasi kõndima: uuesti Tab või Y, WASD või mängupuldi B-nupp.
 - **Ratsutamine:** nooleklahvid või juhtkang juhivad hobust, tühik või mängupuldi A-nupp on hüpe.
 - **Esimese korra selgitused:** nupp „Edasi“, E-klahv või mängupuldi X-nupp jätab selgituse vahele.
 - **Paus:** Esc või mängupuldi menüünupp.
@@ -65,8 +67,25 @@ kedagi, kes oskab korrutada. Mängus pole midagi, mida peaks salasõnaga kaitsma
 Seadetes saab muuta vanuserühma, tähetüüpi, ettelugemist, helide valjust, graafikat, täisekraani ja mänguaja
 meeldetuletust, vaadata arvutamise edenemist ja kustutada mängija (teine kinnitus on vajalik).
 
-Graafikal on kolm taset: madal, keskmine ja kõrge. Maailm on kõigil sama, muutub ainult pildi peensus: teravus,
-varjud, servade siledus ja rohu hulk. Kui mäng hakib, vali „madal“.
+## Graafika
+
+Seadetes on kolm valmis taset: madal, keskmine ja kõrge. Maailm on kõigil sama, muutub ainult pildi peensus. Nupp
+„Graafika täpsemalt“ avab lehe, kus saab iga osa ise valida. Siis on taseme nimi „oma“. Muutus on kohe pildis näha.
+
+- **Resolutsioon** on 3D-pildi suurus võrreldes ekraaniga, 50–150 %. See mõjutab kiirust kõige rohkem. Üle 100 % on pilt
+  siledam, aga arvuti töötab palju rohkem. Menüüd ja tekstid jäävad alati teravaks ning Windowsi enda resolutsiooni mäng ei muuda.
+- **Varjud:** väljas, lihtsad, keskmised või täpsed.
+- **Servade silumine:** väljas, 2× või 4×. Silumine teeb servad sujuvaks.
+- **Muru:** hõre, keskmine või tihe.
+- **Täisekraan** ja **akna suurus:** akna suurust saab valida siis, kui täisekraan on väljas. Näha on ainult suurused, mis ekraanile
+  mahuvad.
+
+**Aeglane arvuti või mäng hakib:** vali „madal“. Kui sellest ei piisa, vali resolutsioon 50 %, varjud väljas ja hõre muru.
+
+**Kiires arvutis** vali „kõrge“. Kui pilt liigub sujuvalt, proovi resolutsiooni 125 % või 150 %.
+
+**Kui mäng pärast graafika muutmist ei avane,** kustuta mängu kaustast fail `seaded.json`. Siis kehtivad jälle tavalised arvuti seaded:
+keskmine graafika, täisekraan ja tavalised valjused. Mängijad ja nende edenemine jäävad alles.
 
 ## Salvestused ja teise arvutisse viimine
 

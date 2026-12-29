@@ -14,7 +14,15 @@ const CARE_ACTIONS := ["brush", "comb", "hooves"]
 const FEEDS := ["hay", "oats"]
 const TREATS := ["carrot", "apple", "bread_crust", "sugar_cube", "swede"]
 const REMINDER_OPTIONS := [0, 15, 30, 45, 60]
-const GRAPHICS := ["low", "medium", "high"]
+const GRAPHICS := ["low", "medium", "high", "custom"]
+## FR-039: what a parent can choose for each part of the 3D picture (resolution in percent of the screen), and what the levels mean.
+const PART_CHOICES := {"resolution": [50, 60, 75, 85, 100, 125, 150], "shadows": ["off", "low", "medium", "high"], "smoothing": [0, 2, 4],
+	"grass": ["low", "medium", "high"]}
+const LEVEL_PARTS := {"low": {"resolution": 60, "shadows": "low", "smoothing": 0, "grass": "low"},
+	"medium": {"resolution": 85, "shadows": "medium", "smoothing": 4, "grass": "medium"},
+	"high": {"resolution": 100, "shadows": "high", "smoothing": 4, "grass": "high"}}
+const WINDOW_SIZES := ["1024x576", "1280x720", "1600x900", "1920x1080", "2560x1440"]
+const CONTROLS := ["walk", "ride", "jump", "menu", "press", "care", "skip", "pause"]      # the rows of the page of controls
 const EXPLAIN_TOPICS := ["care", "gate", "riding", "helmet"]
 const MAX_PROFILES := 4
 const NAME_MAX := 20

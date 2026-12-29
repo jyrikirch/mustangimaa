@@ -5,6 +5,9 @@ Date: 2026-12-24 · Author (agent): developer · Status: accepted · Requirement
 Version 1 went without a written threat model, a risk the human accepted for that version only (B962569E). Version 2 adds
 18 MB of downloaded 3D models and textures. This is a short STRIDE-style model of the whole game.
 Amended 2026-12-25 (requirements version 5, SEC-F-19): the downloaded font and recordings, VLC and the speech service (7a to 7d).
+Reviewed 2026-12-29 for requirements version 7 (and 6, SEC-F-21): it still fits. `seaded.json` has new values for the picture and the window
+(threat 1); each is taken only when it is in a fixed list (`machine_settings.gd`), and there is no new outside file, network function or
+release path.
 
 **What is worth protecting**
 1. The child's data: first name or nickname, chosen face, age group, progress. It stays on the family PC.

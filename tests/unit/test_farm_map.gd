@@ -48,9 +48,15 @@ func test_a_long_trip_shows_leaving_and_arriving(t) -> void:
 
 
 func test_every_graphics_level_is_defined_and_never_worse_than_the_one_below(t) -> void:
-	t.check(Quality.LEVELS.keys() == Catalog.GRAPHICS, "the levels are those of the settings")
-	for i in Catalog.GRAPHICS.size() - 1:
-		var a: Dictionary = Quality.LEVELS[Catalog.GRAPHICS[i]]
-		var b: Dictionary = Quality.LEVELS[Catalog.GRAPHICS[i + 1]]
-		for k in a:
-			t.check(b[k] >= a[k], "%s: %s is not below %s" % [k, Catalog.GRAPHICS[i + 1], Catalog.GRAPHICS[i]])
+	t.check(Catalog.LEVEL_PARTS.keys() + ["custom"] == Catalog.GRAPHICS, "the levels are those of the settings")
+	for i in Catalog.LEVEL_PARTS.size():
+		var level: Dictionary = Catalog.LEVEL_PARTS.values()[i]
+		for k in Catalog.PART_CHOICES:
+			var at: int = Catalog.PART_CHOICES[k].find(level[k])
+			t.check(at >= 0, "%s of %s is one of the choices" % [k, Catalog.GRAPHICS[i]])
+			if i > 0:
+				t.check(at >= Catalog.PART_CHOICES[k].find(Catalog.LEVEL_PARTS.values()[i - 1][k]), "%s: %s is not below the level before" % [k, Catalog.GRAPHICS[i]])
+	t.check(Quality.SHADOWS.keys() == Catalog.PART_CHOICES["shadows"].slice(1) and Quality.SMOOTHING.keys() == Catalog.PART_CHOICES["smoothing"]
+		and Quality.GRASS.keys() == Catalog.PART_CHOICES["grass"], "every choice has its values")
+	for list in [Quality.SHADOWS.values().map(func(s): return s["size"]), Quality.SHADOWS.values().map(func(s): return s["reach"]), Quality.GRASS.values()]:
+		t.check(list[0] <= list[1] and list[1] <= list[2], "and they grow: %s" % [list])

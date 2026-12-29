@@ -135,6 +135,29 @@ pause.continue,Jätka
 pause.switch_player,Vaheta mängijat
 pause.quit,Välju
 pause.end_ride,Lõpeta sõit
+pause.controls,Juhtimine
+start.controls,Juhtimine
+controls.title,Juhtimine
+controls.keyboard,Klaviatuur ja hiir
+controls.gamepad,Mängupult
+controls.or,või
+controls.walk,Kõndimine
+controls.ride,Hobuse juhtimine
+controls.ride_note,"üles kiiremini, alla aeglasemalt, küljele pöörab"
+controls.jump,Hüpe
+controls.menu,Talu menüüsse ja tagasi
+controls.press,Nupu valimine ja vajutamine
+controls.care,Hobuse hoolitsemine
+controls.care_note,liiguta hobuse kohal edasi-tagasi
+controls.skip,Selgituse vahelejätmine
+controls.pause,Paus ja tagasi
+key.arrows,nooled
+key.space,tühik
+key.click,hiireklõps
+key.mouse,hiir
+pad.stick,juhtkang
+pad.dpad,ristnupp
+pad.menu,menüünupp
 parent.title,Lapsevanemale
 parent.question,Kirjuta vastus numbritega
 parent.ok,Ava seaded
@@ -152,6 +175,32 @@ settings.graphics,Graafika
 gq.low,Madal
 gq.medium,Keskmine
 gq.high,Kõrge
+gq.custom,Oma
+settings.graphics_more,Graafika täpsemalt
+graphics.title,Graafika
+graphics.resolution,Resolutsioon
+graphics.percent,protsenti
+graphics.shadows,Varjud
+shadows.off,Väljas
+shadows.low,Lihtsad
+shadows.medium,Keskmised
+shadows.high,Täpsed
+graphics.smoothing,Servade silumine
+smoothing.0,Väljas
+smoothing.2,2×
+smoothing.4,4×
+graphics.grass,Muru
+grass.low,Hõre
+grass.medium,Keskmine
+grass.high,Tihe
+graphics.window,Akna suurus
+graphics.window_note,"Akna suurus kehtib siis, kui mängid aknas. Selle valimiseks lülita täisekraan välja."
+window.1024x576,Väga väike
+window.1280x720,Väike
+window.1600x900,Keskmine
+window.1920x1080,Suur
+window.2560x1440,Väga suur
+graphics.advice,"Väiksem resolutsioon ja lihtsamad varjud teevad mängu kiiremaks. Kui pilt hakib, vali madal."
 settings.fullscreen,Täisekraan
 settings.reminder,Mänguaja meeldetuletus
 settings.minutes,minutit

@@ -195,7 +195,12 @@ func debug_place_player(p: Vector2) -> void:
 
 
 func set_quality(level: String) -> void:
-	_shadow_size = Quality.apply(level, get_viewport(), _landscape.sun, _plants)
+	set_picture(Catalog.LEVEL_PARTS[level])
+
+
+## FR-039: the four parts of the 3D picture.
+func set_picture(parts: Dictionary) -> void:
+	_shadow_size = Quality.apply(parts, get_viewport(), _landscape.sun, _plants)
 
 
 ## FR-020 AC-1: the hooves that are seen moving, under a rider or led by hand: {gait, surface}, or {} when the chosen horse

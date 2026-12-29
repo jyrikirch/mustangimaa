@@ -10,7 +10,7 @@ const MAIN := "res://src/game/main.tscn"
 const LETTERS := ["lower", "upper", "cursive"]
 const AGES := ["3-4", "5-6", "7-9", "10-12", "13+"]
 const STEP := 0.05
-const SCREENS := 60            # it looks at 80 now; far fewer mean that the way through the game was cut short
+const SCREENS := 80            # it looks at 89 now; far fewer mean that the way through the game was cut short
 
 var _project := ""
 var _faults := []
@@ -248,6 +248,9 @@ func _play(name: String) -> void:
 	await _look("course")
 	_core.pause()
 	await _look("pause")
+	_core.open_controls()
+	await _look("controls")
+	_core.close_controls()
 	_core.pause_select("continue")
 	await _until(func(): return not _core.ride_state()["on_course"], 180.0)
 	await _look("result")
@@ -261,6 +264,14 @@ func _play(name: String) -> void:
 	g = _core.open_parent_gate()
 	_core.answer_parent_gate(str(int(g["a"]) * int(g["b"])))
 	await _look("settings")
+	_core.open_graphics()
+	await _look("graphics")
+	_core.close_graphics()
+	_core.set_setting("fullscreen", false)      # then the sizes of the window are on the page
+	_core.open_graphics()
+	await _look("graphics in a window")
+	_core.close_graphics()
+	_core.set_setting("fullscreen", true)
 	_core.request_delete_profile(_core.profile()["id"])
 	await _look("delete question")
 	_core.cancel_delete()

@@ -8,6 +8,7 @@ const MathTasks = preload("res://src/core/math_tasks.gd")
 const Riding = preload("res://src/core/riding.gd")
 const Store = preload("res://src/core/profile_store.gd")
 const Schema = preload("res://src/core/profile_schema.gd")
+const MachineSettings = preload("res://src/core/machine_settings.gd")
 const GameLog = preload("res://src/core/game_log.gd")
 const Bars = preload("res://src/core/bars.gd")
 const Mathprog = preload("res://src/core/math_progress.gd")
@@ -18,9 +19,6 @@ const AUTOSAVE_DELAY := 1.0
 const PERIODIC_SAVE := 60.0
 const SIGNAL_REPEAT := 15.0
 const PRAISE_KEYS := ["praise.1", "praise.2", "praise.3", "praise.4", "praise.5", "praise.6", "praise.7", "praise.8"]
-const MACHINE_FILE := "seaded.json"
-const MACHINE_DEFAULTS := {"graphics_quality": "medium", "fullscreen": true, "volume_music": 70,
-	"volume_sfx": 80, "volume_voice": 100}
 const BUSES := {"volume_music": "Music", "volume_sfx": "SFX", "volume_voice": "Voice"}
 
 var _exe_dir := ""
@@ -31,7 +29,8 @@ var _base_dir := ""
 var _save_dir := ""
 var _store: Store
 var _log: GameLog
-var _machine := {}
+var _machine: MachineSettings
+var _display: Callable        # answers what the screen is like; empty: the system does
 
 var _profiles := {}          # id -> {profile, from_backup}
 var _unreadable := []
@@ -53,6 +52,7 @@ var _parent := {}
 var _last_pair := ""
 var _settings_back := "start"
 var _pause_back := ""
+var _controls_back := "start"
 var _reminder_back := "farm"
 var _delete_id := ""
 var _session_time := 0.0
@@ -66,6 +66,7 @@ func _init(config: Dictionary = {}) -> void:
 	_docs_dir = str(config.get("documents_dir", OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS))).replace("\\", "/")
 	_clock = config.get("clock", Callable(self, "_system_clock"))
 	_voice_length = config.get("voice_length", Callable())
+	_display = config.get("display", Callable())
 	if config.has("seed"):
 		_rng.seed = int(config["seed"])
 	else:
@@ -81,7 +82,8 @@ func _system_clock() -> float:
 func start() -> void:
 	_choose_folders()
 	_log = GameLog.new(_base_dir)
-	_load_machine()
+	_machine = MachineSettings.new(_base_dir, _display)
+	_machine.load_file()
 	_ensure_buses()
 	_apply_volumes()
 	_store = Store.new(_save_dir)
@@ -110,42 +112,6 @@ func _choose_folders() -> void:
 		DirAccess.make_dir_recursive_absolute(_save_dir)
 
 
-func _load_machine() -> void:
-	_machine = MACHINE_DEFAULTS.duplicate()
-	var path := _base_dir + "/" + MACHINE_FILE
-	if not FileAccess.file_exists(path):
-		return
-	var f := FileAccess.open(path, FileAccess.READ)
-	if f == null or f.get_length() > 65536:
-		return
-	var json := JSON.new()
-	var ok := json.parse(f.get_as_text()) == OK
-	f.close()
-	if not ok or not (json.data is Dictionary):
-		return
-	for k in MACHINE_DEFAULTS:
-		if json.data.has(k) and _machine_value_ok(k, json.data[k]):
-			_machine[k] = json.data[k] if typeof(MACHINE_DEFAULTS[k]) != TYPE_INT else int(json.data[k])
-
-
-func _machine_value_ok(key: String, v) -> bool:
-	match key:
-		"graphics_quality":
-			return Catalog.GRAPHICS.has(v)
-		"fullscreen":
-			return typeof(v) == TYPE_BOOL
-	return (typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT) and float(v) >= 0.0 and float(v) <= 100.0
-
-
-func _save_machine() -> void:
-	var f := FileAccess.open(_base_dir + "/" + MACHINE_FILE, FileAccess.WRITE)
-	if f == null:
-		write_log("machine settings could not be written")
-		return
-	f.store_string(JSON.stringify(_machine, "\t"))
-	f.close()
-
-
 func _ensure_buses() -> void:
 	for key in BUSES:
 		var name: String = BUSES[key]
@@ -159,7 +125,7 @@ func _ensure_buses() -> void:
 func _apply_volumes() -> void:
 	for key in BUSES:
 		var idx := AudioServer.get_bus_index(BUSES[key])
-		var v := float(_machine[key])
+		var v := float(_machine.volumes[key])
 		AudioServer.set_bus_mute(idx, v <= 0.0)
 		AudioServer.set_bus_volume_db(idx, -80.0 if v <= 0.0 else linear_to_db(v / 100.0))
 
@@ -1132,7 +1098,7 @@ func pause() -> bool:
 
 func pause_menu() -> Array:
 	var out := []
-	var ids := ["continue", "switch_player", "quit"]
+	var ids := ["continue", "controls", "switch_player", "quit"]
 	if _ride != null and _ride.on_course:
 		ids.append("end_ride")
 	for id in ids:
@@ -1151,6 +1117,8 @@ func pause_select(id: String) -> void:
 				_ride.stop()
 				_last_result = {}
 			_screen = _pause_back
+		"controls":
+			open_controls()
 		"switch_player":
 			_close_profile()
 			_screen = "start"
@@ -1158,10 +1126,30 @@ func pause_select(id: String) -> void:
 			request_quit()
 
 
+## FR-038: the page of controls, from the start screen or the pause. It needs no parent, and everything stands still.
+func open_controls() -> bool:
+	if not _screen in ["start", "pause"]:
+		return false
+	_controls_back = _screen
+	_screen = "controls"
+	_read(controls_speech())
+	return true
+
+
+func close_controls() -> void:
+	if _screen == "controls":
+		_screen = _controls_back
+		_voice.clear()      # the rest of the page is not read behind the menu
+
+
+func controls_speech() -> Array:
+	return Catalog.CONTROLS.map(func(id): return "controls." + id)
+
+
 func open_parent_gate() -> Dictionary:
 	if _screen == "parent_gate":
 		return {"a": _parent["a"], "b": _parent["b"]}
-	if _screen in ["quit", "settings", "confirm_delete"]:
+	if _screen in ["quit", "settings", "graphics", "controls", "confirm_delete"]:
 		return {}
 	_parent = _new_parent_task(_screen, "settings")
 	_screen = "parent_gate"
@@ -1198,7 +1186,7 @@ func answer_parent_gate(text) -> bool:
 
 
 func settings() -> Dictionary:
-	var s := _machine.duplicate()
+	var s := _machine.now()
 	s["save_dir"] = _save_dir
 	var has := not _cur.is_empty()
 	s["age_group"] = _cur["age_group"] if has else ""
@@ -1209,14 +1197,12 @@ func settings() -> Dictionary:
 
 
 func set_setting(key: String, value) -> bool:
-	if _screen != "settings":
+	if not _screen in ["settings", "graphics"]:
 		return false
-	if _machine.has(key):
-		if not _machine_value_ok(key, value):
-			return false
-		_machine[key] = int(roundf(float(value))) if BUSES.has(key) else value
+	if _machine.choose(key, value):
 		_apply_volumes()
-		_save_machine()
+		if not _machine.save_file():
+			write_log("machine settings could not be written")
 		return true
 	if _cur.is_empty() or not _profile_setting(key, value):
 		return false
@@ -1254,6 +1240,38 @@ func _profile_setting(key: String, value) -> bool:
 func close_settings() -> void:
 	if _screen == "settings":
 		_screen = _settings_back
+
+
+## FR-039: the page of the parent's own graphics choices, only from the settings.
+func open_graphics() -> bool:
+	if _screen != "settings":
+		return false
+	_screen = "graphics"
+	return true
+
+
+func close_graphics() -> void:
+	if _screen == "graphics":
+		_screen = "settings"
+
+
+## What can be chosen on this screen now.
+func graphics_options() -> Dictionary:
+	return _machine.options()
+
+
+## The parts of the 3D picture that hold now. The game asks every frame, and settings() is more than it needs.
+func picture_parts() -> Dictionary:
+	return _machine.parts()
+
+
+func window_rect() -> Rect2i:
+	return _machine.window_rect()
+
+
+## Another number each time a window or full screen was chosen.
+func window_turn() -> int:
+	return _machine.window_turn
 
 
 func reminder_options() -> Array:

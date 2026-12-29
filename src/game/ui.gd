@@ -8,6 +8,8 @@ const Catalog = preload("res://src/core/catalog.gd")
 const Style = preload("res://src/game/ui_style.gd")
 const Focus = preload("res://src/game/ui_focus.gd")
 const SettingsUi = preload("res://src/game/ui_settings.gd")
+const GraphicsUi = preload("res://src/game/ui_graphics.gd")
+const ControlsUi = preload("res://src/game/ui_controls.gd")
 const GateUi = preload("res://src/game/ui_gate.gd")
 const Overlay = preload("res://src/game/ui_overlay.gd")
 const ICON := "res://assets/ui/%s.svg"
@@ -23,7 +25,7 @@ const MESSAGE_ROOM := 104.0
 const BOTTOM_ROOM := 28.0
 const START_CARD := 262.0
 const WIDTH := {"profile_create": 1660, "gate": 880, "pause": 560, "parent_gate": 680, "settings": 1700,
-	"confirm_delete": 780, "reminder": 780, "farm": 1080}      # farm: naming a horse
+	"controls": 1740, "graphics": 900, "confirm_delete": 780, "reminder": 780, "farm": 1080}      # farm: naming a horse
 const GAP := 12
 const TILE_MARGIN := 11.0       # above and below what is on a tile of the side panel
 ## The tone of every action of the stable (FR-036 AC-3).
@@ -51,6 +53,7 @@ var _focus_next: Control     # the control that gets the focus after a rebuild (
 var _home: Control           # the control that has the focus when the screen opens; null: the first one of the menu
 var _rebuilt_at := 0
 var _mouse_moved_at := 0
+var _mouse_held := false     # the left button is down on a button
 var _delay_focus: Control    # gets the focus after _delay_left seconds (the ride result, UX-19)
 var _delay_left := 0.0
 var _skipping := false       # the skip key is still held down
@@ -64,10 +67,27 @@ func _input(event: InputEvent) -> void:
 		_skipping = event.is_pressed()
 		core.skip_explanation()
 		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("menu") and _walk_view() and menu_focused():      # FR-038 AC-2: Tab and Y lead back to walking
+		leave_menu()
+		get_viewport().set_input_as_handled()
 	if event is InputEventMouseMotion:
 		_mouse_moved_at = Time.get_ticks_msec()
-	elif event is InputEventMouseButton and event.pressed and _walk_view():
-		leave_menu.call_deferred()   # a mouse click on the farm leaves no focus behind: the arrow keys walk again
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_mouse_held = event.pressed and get_viewport().gui_get_hovered_control() is BaseButton
+		if not event.pressed:
+			# FR-037: only when the click is over and has done its work. Letting go of the focus breaks off a click that is still held.
+			_after_click.call_deferred()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:      # the release will never be heard of
+		_mouse_held = false
+
+
+## A mouse click on the farm leaves no focus behind: the arrow keys walk again (FR-037 AC-4).
+func _after_click() -> void:
+	if core != null:
+		leave_menu()
 
 
 func setup(c) -> void:
@@ -85,6 +105,9 @@ func setup(c) -> void:
 ## Rebuilds the screen when it changed; refreshes live values every frame.
 func refresh(delta: float, force := false) -> void:
 	var key := _screen_key()
+	if key != _shown and _mouse_held and not force:      # nothing is built anew or moved under a button that is being clicked
+		_overlay.update(delta)
+		return
 	if key != _shown or force:
 		var same_screen := key.get_slice("/", 0) == _shown.get_slice("/", 0)
 		_shown = key
@@ -138,6 +161,8 @@ func _screen_key() -> String:
 			_form.get("panel", ""), core.horses_needing_name().size(), core.travel_state().is_empty()]
 	if s == "ride":
 		return "ride/%s/%s" % [core.ride_state()["on_course"], not core.last_ride_result().is_empty()]
+	if s == "graphics":      # the sizes on the page change with the window
+		return "graphics/%s/%s" % [core.settings()["fullscreen"], core.graphics_options()]
 	return s
 
 
@@ -173,8 +198,10 @@ func _rebuild(same_screen := false, then := "") -> void:
 		"gate": GateUi.build(self, core)
 		"ride": _ride()
 		"pause": _pause()
+		"controls": ControlsUi.build(self, core)
 		"parent_gate": _parent_gate()
 		"settings": SettingsUi.build(self, core)
+		"graphics": GraphicsUi.build(self, core)
 		"confirm_delete": _confirm()
 		"reminder": _reminder()
 	for i in 3:      # widths first, then the heights that follow from them
@@ -195,13 +222,13 @@ func _rebuild(same_screen := false, then := "") -> void:
 	elif keep == "" or not Focus.named(_box, keep):
 		_focus_menu()
 	_quiet = false
-	if _side_panel() and _root.is_inside_tree() and not get_tree().process_frame.is_connected(_link_rows):
+	if _at_side() and _root.is_inside_tree() and not get_tree().process_frame.is_connected(_link_rows):
 		get_tree().process_frame.connect(_link_rows, CONNECT_ONE_SHOT)      # once the controls have their places
 
 
 func _make_panel() -> void:
 	_panel = PanelContainer.new()
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _side_panel() else Control.PRESET_CENTER)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT if _at_side() else Control.PRESET_CENTER)
 	_root.add_child(_panel)
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(_panel_width(), 0)
@@ -232,9 +259,9 @@ func inner_width() -> float:
 	return _panel_width() - 2.0 * Style.RING_ROOM
 
 
-## The room above a panel in the middle. No message comes while the settings are open, and they need the height.
+## The room above a panel in the middle. No message comes while the settings or the controls are open, and they need the height.
 func _top_room() -> float:
-	return BOTTOM_ROOM if core.screen() == "settings" else MESSAGE_ROOM
+	return BOTTOM_ROOM if core.screen() in ["settings", "controls"] else MESSAGE_ROOM
 
 
 ## Lays out everything in a card at once. Godot does it only at the end of the frame, and a wrapped text says until then that it is
@@ -261,10 +288,10 @@ func _fit() -> void:
 	_fitted_in = _root.size
 	_fitted = want
 	var margins := _panel.get_theme_stylebox("panel").get_minimum_size().y
-	var room := _root.size.y - (2.0 * SIDE_AT if _side_panel() else _top_room() + BOTTOM_ROOM)
+	var room := _root.size.y - (2.0 * SIDE_AT if _at_side() else _top_room() + BOTTOM_ROOM)
 	_scroll.custom_minimum_size.y = minf(want.y, room - margins)
 	_panel.reset_size()
-	_panel.position = Vector2(SIDE_AT, SIDE_AT) if _side_panel() else Vector2((_root.size.x - _panel.size.x) / 2.0,
+	_panel.position = Vector2(SIDE_AT, SIDE_AT) if _at_side() else Vector2((_root.size.x - _panel.size.x) / 2.0,
 		maxf(_top_room(), (_root.size.y - _panel.size.y) / 2.0))
 
 
@@ -273,13 +300,18 @@ func _side_panel() -> bool:
 	return core.screen() == "ride" or core.screen() == "farm" and core.horses_needing_name().is_empty()
 
 
+## The panel stands at the left edge, so that the picture beside it is seen: the side panel, and the graphics page (FR-039 AC-8).
+func _at_side() -> bool:
+	return _side_panel() or core.screen() == "graphics"
+
+
 ## Where the part of the screen beside the menu starts.
 func side_room() -> float:
 	return SIDE_END if _side_panel() else 0.0
 
 
 func _apply_style() -> void:
-	var theme := Style.theme(load(core.font_path(core.profile().get("letter_case", "lower"))), _side_panel())
+	var theme := Style.theme(load(core.font_path(core.profile().get("letter_case", "lower"))), _at_side())
 	_root.theme = theme
 	_overlay.theme = theme
 
@@ -325,7 +357,7 @@ func _focus_menu() -> void:
 
 
 func _link_rows() -> void:
-	if is_instance_valid(_box) and _side_panel():
+	if is_instance_valid(_box) and _at_side():
 		Focus.link_rows(_box)
 
 
@@ -551,23 +583,29 @@ func select(b: Button, on: bool) -> Button:
 	return b
 
 
-## One question whose answers are chips in a row. items: [value, text, spoken name]; on_pick gets the value. Returns the chosen one.
-func chips(items: Array, chosen, on_pick: Callable, fid: String, parent: Node = null) -> Button:
-	var r := line(parent)
+## One question whose answers are chips in a row, or in rows of `columns`. items: [value, text, spoken name]; on_pick gets the value.
+## Returns the chosen one.
+func chips(items: Array, chosen, on_pick: Callable, fid: String, parent: Node = null, high := 64.0, columns := 0) -> Button:
+	var r: Container = line(parent) if columns == 0 else grid(columns, parent)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.add_theme_constant_override("v_separation", 7)
 	var taken: Button = null
 	for it in items:
 		var value = it[0]
 		var b := button("", func(): on_pick.call(value), "Chip", r)
 		b.text = it[1]
-		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_font_size_override("font_size", 26 if columns == 0 else 24)
 		b.add_theme_constant_override("line_spacing", -6)
-		b.custom_minimum_size.y = 64.0
+		b.custom_minimum_size.y = high
+		if high < 64.0:      # low ones have room for one line only, so a long name gets more of the row
+			b.custom_minimum_size.x = _root.theme.default_font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x + 20.0
 		b.size_flags_stretch_ratio = 1.5 if items.size() > 4 and b.text.length() > 14 else 1.0
 		b.set_meta("fid", "%s|%s" % [fid, value])
 		voice(b, it[2])
 		if select(b, value == chosen).button_pressed:
 			taken = b
-	Focus.link_along(r.get_children())      # Godot itself would go from a chip to a slider close below it
+	if columns == 0:
+		Focus.link_along(r.get_children())      # Godot itself would go from a chip to a slider close below it
 	return taken
 
 
@@ -578,9 +616,41 @@ func choices(ids: Array, prefix: String) -> Array:
 
 ## An on/off choice as two chips "Sees" / "Väljas", shown like every other choice (a switch would show its state only by a small
 ## picture). on_change gets the new value.
-func on_off(title_key: String, on: bool, on_change: Callable) -> void:
-	sub(title_key)
-	chips([[true, core.text("settings.on"), "settings.on"], [false, core.text("settings.off"), "settings.off"]], on, on_change, title_key)
+## With `high` for a page with little room, everything stands on one line.
+func on_off(title_key: String, on: bool, on_change: Callable, high := 0.0) -> void:
+	var r: HBoxContainer = null
+	if high > 0.0:
+		r = line()
+		var name := plain(core.text(title_key), r)
+		name.theme_type_variation = "Sub"
+		name.custom_minimum_size.x = 300.0
+	else:
+		sub(title_key)
+	chips([[true, core.text("settings.on"), "settings.on"], [false, core.text("settings.off"), "settings.off"]], on, on_change, title_key, r, high if high > 0.0 else 64.0)
+
+
+## "Tagasi" at the right end of a heading.
+func back_button(action: Callable, heading: Node) -> void:
+	var b := button("common.back", action, "", heading, "menu/back")
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.custom_minimum_size = Vector2(230, 60)
+
+
+## A key of the keyboard, or a round button of the gamepad, as it looks there.
+func key_cap(name: String, is_round: bool, parent: Node) -> Label:
+	var cap := plain(name, parent)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cap.custom_minimum_size = Vector2(46, 46)
+	cap.add_theme_font_size_override("font_size", 26)
+	var look := Style.frame(Style.box(Color.WHITE, 23 if is_round else 12), 3, Style.EDGE)
+	if not is_round:
+		look.border_width_bottom = 7
+		if name.length() > 1:
+			look.content_margin_left = 14.0
+			look.content_margin_right = 14.0
+	cap.add_theme_stylebox_override("normal", look)
+	return cap
 
 
 ## FR-019 AC-2: the control says its name (a text key, or several one after the other) on keyboard or gamepad focus and after
@@ -683,6 +753,7 @@ func _start() -> void:
 		tile(core.text("start.new_player"), load(ICON % "menu/new_player"), func(): core.begin_new_profile(), "Card", r, START_CARD, 130.0, "start.new_player")
 	if s["message_key"] != "":
 		sub(s["message_key"])
+	button("start.controls", func(): core.open_controls(), "", null, "menu/controls")
 
 
 func _face(avatar: Dictionary) -> Texture2D:

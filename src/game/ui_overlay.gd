@@ -171,14 +171,7 @@ func _skip_keys(parent: Node) -> void:
 			space.custom_minimum_size.x = 24.0
 			row.add_child(space)
 		_ui.picture(load(_ui.ICON % ("menu/keyboard" if is_key else "menu/gamepad")), row, Vector2(44, 44))
-		var cap: Label = _ui.plain(OS.get_keycode_string(e.keycode) if is_key else PAD_NAMES.get(e.button_index, ""), row)
-		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cap.custom_minimum_size = Vector2(46, 46)
-		cap.add_theme_font_size_override("font_size", 26)
-		var look := Style.frame(Style.box(Color.WHITE, 12 if is_key else 23), 3, Style.EDGE)
-		if is_key:
-			look.border_width_bottom = 7
-		cap.add_theme_stylebox_override("normal", look)
+		_ui.key_cap(OS.get_keycode_string(e.keycode) if is_key else PAD_NAMES.get(e.button_index, ""), not is_key, row)
 
 
 func _show_explanation() -> void:
