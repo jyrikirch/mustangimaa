@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
+  "stage": "release",
   "iteration": 14,
-  "status": "in_progress",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -615,6 +615,18 @@
       "iteration": 14,
       "result": "DEV_COMPLETE: 314/314; CODE-50 and CODE-51 fixed; exported game 0 faults, checked by the orchestrator; speed measured with the screen unlocked",
       "ts": "2026-12-29T07:47:08.093Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 14,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on ea47674",
+      "ts": "2026-12-29T08:22:00.311Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 14,
+      "result": "PASS (9D007BA3). Waiting for the human: Avaldame mängu?",
+      "ts": "2026-12-29T08:40:50.405Z"
     }
   ]
 }

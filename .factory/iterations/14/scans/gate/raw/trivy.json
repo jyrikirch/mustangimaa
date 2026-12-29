@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2c0e8-750f-7188-adae-067509c9f51e",
+  "CreatedAt": "2026-12-29T10:26:29.5191005+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-AuZIai/tree",
+  "ArtifactType": "filesystem"
+}
