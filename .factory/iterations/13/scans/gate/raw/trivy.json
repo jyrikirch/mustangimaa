@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2bf2a-129a-7146-b5dd-3483b9f5b949",
+  "CreatedAt": "2026-12-29T02:18:55.2580835+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-MsBfys/tree",
+  "ArtifactType": "filesystem"
+}

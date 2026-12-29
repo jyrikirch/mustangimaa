@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
+  "stage": "release",
   "iteration": 13,
-  "status": "in_progress",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -591,6 +591,18 @@
       "iteration": 13,
       "result": "DEV_COMPLETE: 314/314; exported game 0 faults, checked by the orchestrator",
       "ts": "2026-12-28T23:41:50.202Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 13,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on 9e4c867",
+      "ts": "2026-12-29T00:15:03.386Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 13,
+      "result": "PASS (67BA20F3); the human tries the exe before anything is merged; CODE-51 must be fixed or accepted by name before the merge",
+      "ts": "2026-12-29T00:26:17.667Z"
     }
   ]
 }
