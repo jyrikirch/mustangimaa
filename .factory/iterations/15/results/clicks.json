@@ -1,0 +1,141 @@
+{
+    "exe_sha256":  "092712ad54df97dab44f9b21d8282d2cc43917fa1ef05c8ee62df2326eb5a9d0",
+    "sent_by":  "window messages",
+    "window":  "1280x720",
+    "full_screen":  false,
+    "clicks":  [
+                   {
+                       "button":  "start",
+                       "held_ms":  141.6,
+                       "before":  "01-start-enne.png",
+                       "after":  "01-start-parast.png",
+                       "effect":  "the start screen opens the page Juhtimine"
+                   },
+                   {
+                       "button":  "controls",
+                       "held_ms":  140.1,
+                       "before":  "02-controls-enne.png",
+                       "after":  "02-controls-parast.png",
+                       "effect":  "Tagasi on the page Juhtimine leads to the start screen"
+                   },
+                   {
+                       "button":  "start",
+                       "held_ms":  141.5,
+                       "before":  "03-start-enne.png",
+                       "after":  "03-start-parast.png",
+                       "effect":  "the player opens, the farm is shown"
+                   },
+                   {
+                       "button":  "farm_menu",
+                       "held_ms":  142.4,
+                       "before":  "04-farm_menu-enne.png",
+                       "after":  "04-farm_menu-parast.png",
+                       "effect":  "Vaheta hobust: the name above the bars changes"
+                   },
+                   {
+                       "button":  "farm_menu",
+                       "held_ms":  141.7,
+                       "before":  "05-farm_menu-enne.png",
+                       "after":  "05-farm_menu-parast.png",
+                       "effect":  "Toit: hay and oats are shown"
+                   },
+                   {
+                       "button":  "farm_menu",
+                       "held_ms":  139.8,
+                       "before":  "06-farm_menu-enne.png",
+                       "after":  "06-farm_menu-parast.png",
+                       "effect":  "Heinad: the horse eats, the yellow bar grows"
+                   },
+                   {
+                       "button":  "pause",
+                       "held_ms":  138.9,
+                       "before":  "07-pause-enne.png",
+                       "after":  "07-pause-parast.png",
+                       "effect":  "the pause menu opens"
+                   },
+                   {
+                       "button":  "pause",
+                       "held_ms":  140.2,
+                       "before":  "08-pause-enne.png",
+                       "after":  "08-pause-parast.png",
+                       "effect":  "Juhtimine opens from the pause"
+                   },
+                   {
+                       "button":  "controls",
+                       "held_ms":  138.8,
+                       "before":  "09-controls-enne.png",
+                       "after":  "09-controls-parast.png",
+                       "effect":  "Tagasi leads back to the pause"
+                   },
+                   {
+                       "button":  "pause",
+                       "held_ms":  139.2,
+                       "before":  "10-pause-enne.png",
+                       "after":  "10-pause-parast.png",
+                       "effect":  "Jatka: the farm goes on"
+                   },
+                   {
+                       "button":  "gear",
+                       "held_ms":  140.5,
+                       "before":  "11-gear-enne.png",
+                       "after":  "11-gear-parast.png",
+                       "effect":  "the gate for parents opens"
+                   },
+                   {
+                       "button":  "settings",
+                       "held_ms":  141.2,
+                       "before":  "12-settings-enne.png",
+                       "after":  "12-settings-parast.png",
+                       "effect":  "Madal is chosen, the 3D picture is coarser"
+                   },
+                   {
+                       "button":  "settings",
+                       "held_ms":  140.3,
+                       "before":  "13-settings-enne.png",
+                       "after":  "13-settings-parast.png",
+                       "effect":  "Graafika tapsemalt opens the graphics page"
+                   },
+                   {
+                       "button":  "graphics",
+                       "held_ms":  141.2,
+                       "before":  "14-graphics-enne.png",
+                       "after":  "14-graphics-parast.png",
+                       "effect":  "resolution 100 %: the level becomes Oma"
+                   },
+                   {
+                       "button":  "graphics",
+                       "held_ms":  140.6,
+                       "before":  "15-graphics-enne.png",
+                       "after":  "15-graphics-parast.png",
+                       "effect":  "shadows off"
+                   },
+                   {
+                       "button":  "graphics",
+                       "held_ms":  138.9,
+                       "before":  "16-graphics-enne.png",
+                       "after":  "16-graphics-parast.png",
+                       "effect":  "smoothing 4x"
+                   },
+                   {
+                       "button":  "graphics",
+                       "held_ms":  139.4,
+                       "before":  "17-graphics-enne.png",
+                       "after":  "17-graphics-parast.png",
+                       "effect":  "thick grass"
+                   },
+                   {
+                       "button":  "graphics",
+                       "held_ms":  138.1,
+                       "before":  "18-graphics-enne.png",
+                       "after":  "18-graphics-parast.png",
+                       "effect":  "Tagasi leads to the settings"
+                   },
+                   {
+                       "button":  "settings",
+                       "held_ms":  141.1,
+                       "before":  "19-settings-enne.png",
+                       "after":  "19-settings-parast.png",
+                       "effect":  "Sulge leads to the farm"
+                   }
+               ]
+}

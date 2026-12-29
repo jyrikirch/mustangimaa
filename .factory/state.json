@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "review",
+  "stage": "release",
   "iteration": 15,
-  "status": "in_progress",
+  "status": "awaiting_human",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -669,6 +669,18 @@
       "iteration": 15,
       "result": "DEV_COMPLETE: 346/346; the orchestrator repeated the 0.13 s click in the delivered exe and it works; exported game 0 faults",
       "ts": "2026-12-29T15:18:39.621Z"
+    },
+    {
+      "stage": "review",
+      "iteration": 15,
+      "result": "4 reviews pass, 0 critical, 0 high; UI skipped; CI green on a9b7c95",
+      "ts": "2026-12-29T15:37:45.268Z"
+    },
+    {
+      "stage": "approval",
+      "iteration": 15,
+      "result": "PASS (309EB27E). Waiting for the human: Avaldame mängu?",
+      "ts": "2026-12-29T15:49:55.069Z"
     }
   ]
 }
