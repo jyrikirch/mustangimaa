@@ -149,21 +149,46 @@ func mouse_to(at: Vector2, relative := Vector2.ZERO) -> void:
 	send(m)
 
 
+## How long a person holds the button down in a click (FR-037). The game goes on meanwhile, so press and release never come in
+## the same frame.
+const HOLD := 0.13
+
+
 ## A left click in the middle of a control. A control further down a scroll area is scrolled to first.
-func click(c: Control) -> void:
+func click(c: Control, seconds := HOLD) -> void:
 	await scroll_to(c)
 	var at := c.get_global_rect().get_center()
-	mouse_to(at)
-	for down in [true, false]:
-		var b := InputEventMouseButton.new()
-		b.button_index = MOUSE_BUTTON_LEFT
-		b.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		b.position = at
-		b.global_position = at
-		b.pressed = down
-		send(b)
+	await hold_mouse(at, at, seconds)
 	await step(0.02)
 	await step(0.02)
+
+
+func mouse_button(at: Vector2, down: bool) -> void:
+	var b := InputEventMouseButton.new()
+	b.button_index = MOUSE_BUTTON_LEFT
+	b.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	b.position = at
+	b.global_position = at
+	b.pressed = down
+	send(b)
+
+
+## Presses the left button at one place, holds it while the game goes on, and lets it go at the same or another place. A second
+## takes 8 longer frames, a short click frames of 1/60 s. With 0 seconds both come in one frame.
+func hold_mouse(from: Vector2, to: Vector2, seconds: float) -> void:
+	mouse_to(from)
+	mouse_button(from, true)
+	var frames := clampi(ceili(seconds * 60.0), 0, 8)
+	for i in frames:
+		if to != from:
+			var m := InputEventMouseMotion.new()
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT
+			m.position = from.lerp(to, (i + 1.0) / frames)
+			m.global_position = m.position
+			m.relative = (to - from) / frames
+			send(m)
+		await step(seconds / frames)
+	mouse_button(to, false)
 
 
 func scroll_to(c: Control) -> void:

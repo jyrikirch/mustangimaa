@@ -151,3 +151,30 @@ None. Defaults are listed under "Sinu eest otsustatud" (part for version 6).
 ### Result
 REQUIREMENTS.md v6 written, status AWAITING_HUMAN_SIGNOFF. New: FR-004 AC-4 to AC-8, FR-020 AC-8 and AC-9, A-13. Changed:
 FR-020 AC-2.
+
+## Round 7 (2026-12-29), requirements-analyst: mouse clicks, controls page, own graphics settings (requirements version 7)
+
+Input: the human tried the exe of iteration 14 and did not accept it (2EC0C0D0): "Mis nuppudega saan mängu juhtida? Hiirega
+vajutades menüü nuppudele siis need ei toimi. Tahan valida ka resolutsiooni või muid parameetreid, et graafikat parandada või
+muuta kehvemaks ning arvutile sobivamaks." Reopened by 3BCCB4F2. The v6 sign-off is archived in `signoffs/v6.json`.
+
+### Interpretation
+- FR-037: the length of a click was named nowhere. The locked `click()` in `ui_suite.gd` sends press and release without a
+  frame between them.
+- FR-039: "resolutsioon" is the size of the 3D picture in percent, with its pixels shown. The menus stay sharp, so no choice
+  can make the way back unreadable. Values above 100 % are there because the human also wants a better picture.
+- A-14: drawing the 3D picture larger than the screen was not tried in the game; the developer checks it first.
+- FR-032 AC-5 gets one exception (shadows off), only for own settings.
+- The present JUHEND.md has a section "Juhtimine" with the keys and names neither silent voices nor simple shapes. The old
+  copy in `iterations/2/reviews/ux-screens/work/` is another file. So only the graphics part of JUHEND.md needs new text.
+- New texts need new voice lines (FR-019 AC-4).
+
+### Questions asked
+None. Defaults are listed under "Sinu eest otsustatud" (part for version 7).
+
+### Result
+REQUIREMENTS.md v7 written, status AWAITING_HUMAN_SIGNOFF. New: FR-037, FR-038, FR-039, A-14. Changed: FR-026 AC-3, FR-029
+AC-1, FR-032 AC-5, FR-034 (introduction and AC-4), FR-036 (list of screens), NFR-008.
+
+### Sign-off (2026-12-29)
+- The human signed off version 7: "Kinnitan, tee lõpuni" (48E2A556). No default was objected to.

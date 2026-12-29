@@ -1,6 +1,8 @@
 # Nõuded: Mustangimaa
-Status: SIGNED_OFF · Version: 6 · Sign-off decision ID: 16298447-35E8-4449-992E-AED3FCA437A6
+Status: SIGNED_OFF · Version: 7 · Sign-off decision ID: 48E2A556-CA7A-4A5A-99F5-C62F26B390F9
 Web interface: no
+
+Muudatus nõuete versioonis 7: menüünupud töötavad tavalise hiireklõpsuga, mängus on juhtimise leht ja lapsevanem saab valida resolutsiooni ning muud graafika osad ise (otsused 2EC0C0D0 ja 3BCCB4F2). Uued on FR-037, FR-038 ja FR-039; täpsustatud on FR-026 AC-3, FR-029 AC-1, FR-032 AC-5, FR-034 (sissejuhatus ja AC-4), FR-036 (ekraanide loetelu) ja NFR-008. Kolm valmis graafikataset, lapsevanema värav, mängu reeglid, helifailid, salvestatud mängijad ja kinnitamise pildid (NFR-015) ei muutu.
 
 Muudatus nõuete versioonis 6: kõndides keerab vaade sujuvalt tegelaskuju selja taha ja hobuste mälumine kostab lähedal valjemini kui kaugel (otsus 15D43604). Uued on FR-004 AC-4 kuni AC-8 ning FR-020 AC-8 ja AC-9; täpsustatud on FR-020 AC-2. Mängu reeglid, tekstid, ettelugemise hääled, helifailid, ratsutamise vaade, salvestused ja kinnitamise pildid (NFR-015) ei muutu. FR-032 AC-7 ja NFR-008 kehtivad muutmata ka pöörduva vaatega.
 
@@ -49,6 +51,7 @@ Lapsed tahavad mängida hobusemängu, kus saab hobuste eest hoolitseda ja nendeg
 | A-11 | Kasutaja kinnitas välimuse viie seisva pildi järgi. Liikumist (samm, traav, galopp, hüpe) ta veel hinnanud ei ole; seda hindab ta välimuse kinnitamisel (NFR-015). | kõrge | kõrge | kasutaja otsuse sisu (C0EBC65D) |
 | A-12 | Näidis andis kasutaja arvutis (Ryzen 5 5500U, integreeritud Radeon, 1920 × 1080) talus 41, sõidul 41, lähivaates 46 ja hüppel 26 kaadrit sekundis. Hüppe vaade vajab kiirendamist; tase „madal“ joonistab vähem, seega eeldatakse, et 30 on sellel tasemel saavutatav. | keskmine | kõrge | mõõdetakse NFR-008 võrdlusstseeniga |
 | A-13 | Vaate pööramise kiirus (FR-004 AC-4) ja mälumise kaugused (FR-020 AC-8) on lapsele meeldivad. Arvud on valitud talu mõõtude järgi (talli ees on hobused 5 m, aedikus 15 m, väljakul üle 40 m kaugusel) ja neid ei ole veel lapsega proovitud. | keskmine | keskmine | kasutaja, mängu proovimisel |
+| A-14 | Mängumootori kasutatav joonistusviis (gl_compatibility) oskab 3D-pilti joonistada ka ekraanist suuremana (FR-039, 125 % ja 150 %). Kasutaja arvutis on tase „kõrge“ mõõdetud 64–80 kaadrit sekundis, seega on paremaks pildiks varu. | keskmine | madal | arendaja, esimese asjana; kui ei oska, jäävad need kaks valikut ära ja kasutajale öeldakse seda |
 
 ## 4. Funktsionaalsed nõuded (Functional requirements)
 Mõisted: **mänguaeg** on aeg, mil mäng on avatud ja ei ole pausil; **vanuserühmad** on „3–4“, „5–6“, „7–9“, „10–12“ ja „13+“; „väikesed“ tähendab rühmi 3–4 ja 5–6; **lihtkuju** on ühevärviline kast, silinder, kera või muu mängumootori valmis põhikujund.
@@ -274,7 +277,7 @@ Seadete juurde pääseb täiskasvanu, kes lahendab korrutustehte.
 Priority: must · Persona: Lapsevanem · Area: Lapsevanema seaded
 - AC-1: **Given** seaded on avatud **When** lapsevanem muudab profiili vanuserühma **Then** muudatus salvestub ja arvutamine jätkub uue vanuserühma 1. astmest; muu edenemine (hobused, autasud, rajad) jääb alles.
 - AC-2: **Given** seaded on avatud **When** lapsevanem muudab tähetüüpi või lülitab ettelugemise sisse või välja **Then** muudatus kehtib kohe ja salvestub profiili.
-- AC-3: **Given** seaded on avatud **When** lapsevanem valib graafikakvaliteedi (madal, keskmine, kõrge) või täisekraani/akna **Then** muudatus kehtib ilma mängu taaskäivitamiseta ja salvestub arvuti seadetena (mitte profiili juures); tasemete erinevused on kirjas nõudes FR-034.
+- AC-3: **Given** seaded on avatud **When** lapsevanem valib graafikakvaliteedi (madal, keskmine, kõrge) või täisekraani/akna **Then** muudatus kehtib ilma mängu taaskäivitamiseta ja salvestub arvuti seadetena (mitte profiili juures); tasemete erinevused on kirjas nõudes FR-034 ja oma valikud nõudes FR-039.
 - AC-4: **Given** seaded on avatud **When** lapsevanem kustutab profiili ja kinnitab kustutamise teisel ekraanil **Then** profiili fail ja selle varufail kustutatakse ning profiil kaob algusekraanilt.
 - AC-5: **Given** mäng käivitatakse esimest korda selles arvutis **When** graafikakvaliteeti pole valitud **Then** kasutatakse „keskmist“.
 - AC-6: **Given** lapsevanema värav lahendati klaviatuuri või mängupuldiga **When** seaded avanevad ja sama kinnitusklahvi (Enter või mängupuldi A) vajutatakse kohe veel üks kord **Then** profiil ja arvuti seaded ei muutu: fookus on avamisel valikul, mis juba kehtib, või nupul „Sulge“. Juba kehtiva vanuserühma uuesti valimine ei muuda arvutusastet.
@@ -290,7 +293,7 @@ Priority: could · Persona: Lapsevanem · Area: Lapsevanema seaded
 
 ### FR-029 Paus ja väljumine
 Priority: must · Persona: Väike laps, Koolilaps · Area: Mängu käivitamine ja profiilid
-- AC-1: **Given** mäng käib **When** mängija vajutab Esc või mängupuldi menüünuppu **Then** mäng peatub (ribad ei lange, mänguaeg ei kulge) ja menüüs on „Jätka“, „Vaheta mängijat“ ja „Välju“, igaüks pildiga.
+- AC-1: **Given** mäng käib **When** mängija vajutab Esc või mängupuldi menüünuppu **Then** mäng peatub (ribad ei lange, mänguaeg ei kulge) ja menüüs on „Jätka“, „Juhtimine“ (FR-038), „Vaheta mängijat“ ja „Välju“, igaüks pildiga.
 - AC-2: **Given** pausimenüü **When** valitakse „Vaheta mängijat“ või „Välju“ **Then** profiil salvestatakse ning avaneb algusekraan või mäng sulgub.
 
 ### FR-030 Päris hobuse moodi hobune
@@ -322,7 +325,7 @@ Kõik kohad, kus mängija käib, on näidise välimusega.
 - AC-1: **Given** mängija on tallis, aedikus, treeningväljakul või niidul **When** vaadet kontrollitakse **Then** talli hoone, kaks boksikohta, joogikoht, aedade ja väravate osad, puud, põõsad, kivid ning stardi- ja finišimärgid on mudelid või projektis tehtud tekstuuriga kujundid; ükski neist ei ole lihtkuju.
 - AC-2: **Given** mängija on mis tahes kohas **When** maapinda vaadatakse **Then** murul on murutekstuur koos rohututtide ja lilledega ning treeningväljakul liivatekstuur; ükski maapind ei ole ühevärviline.
 - AC-3: **Given** mängija on ühes neljast kohast **When** ta vaatab ümber **Then** näha on puid vähemalt kolmest liigist (kask, muu lehtpuu, okaspuu).
-- AC-4: **Given** mis tahes koht ja graafikakvaliteet **When** 3D-vaade on avatud **Then** taevas on pilvedega, valgus tuleb päikesest ning hobune, ratsanik, tegelaskuju, hoone ja tõkked heidavad maapinnale varju.
+- AC-4: **Given** mis tahes koht ja graafikakvaliteet **When** 3D-vaade on avatud **Then** taevas on pilvedega, valgus tuleb päikesest ning hobune, ratsanik, tegelaskuju, hoone ja tõkked heidavad maapinnale varju. Ainus erand on lapsevanema oma valik „Varjud: väljas“ (FR-039).
 - AC-5: **Given** uued mudelid on paigas **When** tegelaskuju kõnnib vastu nähtavat hoonet, aeda või puutüve **Then** see peatab ta (FR-004 AC-3), nähtamatuid takistusi vabal maal ei ole ning kõik „Kuhu lähme?“ teed ja mõlemad rajad on läbitavad nagu enne.
 - AC-6: **Given** tegelaskuju kõnnib või hobune kannab ratsanikku kõikjal, kuhu mäng lubab minna **When** jalg või kabi on maas **Then** selle vahe maapinnaga on kuni 5 cm (keegi ei hõlju ega vaju maa sisse).
 - AC-7: **Given** kõndimine kõigis neljas kohas ja mõlema raja läbimine **When** kaamera liigub kaasa **Then** kaamera ei ole kunagi mudeli sees ega maapinna all.
@@ -338,11 +341,11 @@ Hüppe reeglid ja ajastus (FR-014, FR-015) ei muutu; muutub see, mida mängija n
 
 ### FR-034 Graafikakvaliteedi tasemed
 Priority: must · Persona: Lapsevanem · Area: Välimus ja 3D-maailm
-Tasemed „madal“, „keskmine“ ja „kõrge“ muudavad pildi peensust, mitte seda, mis maailmas on.
+Tasemed „madal“, „keskmine“ ja „kõrge“ muudavad pildi peensust, mitte seda, mis maailmas on. Nende kõrval on lapsevanema oma valikud (FR-039); „iga tase“ tähendab siin neid kolme valmis taset.
 - AC-1: **Given** iga tase **When** mängitakse **Then** samad on hobuse, ratsaniku, hoonete, aedade, tõkete ja puude mudelid, animatsioonid, maapinna tekstuurid ja taevas ning hobusel ja ratsanikul on vari.
 - AC-2: **Given** tasemeid võrreldakse **When** tase tõuseb madalast keskmisele ja keskmisest kõrgele **Then** 3D-pildi eraldusvõime tõuseb igal sammul ning varjude täpsus, varjude kaugus, servade silumine ja rohututtide arv ei vähene kummalgi sammul.
 - AC-3: **Given** tase on „kõrge“ **When** 3D-pilti joonistatakse **Then** see on ekraani täies eraldusvõimes ja servad on silutud; tasemel „madal“ on servade silumine väljas ja rohututte on kuni pool „kõrge“ hulgast.
-- AC-4: **Given** iga tase **When** kuvatakse menüüsid ja tekste **Then** need on ekraani täies eraldusvõimes.
+- AC-4: **Given** iga tase või oma valik (FR-039) **When** kuvatakse menüüsid ja tekste **Then** need on ekraani (aknas mängides akna) täies eraldusvõimes.
 - AC-5: **Given** sama sõit samade vajutustega **When** see tehakse eri tasemetel **Then** aeg, vead ja tähed on samad.
 
 ### FR-035 Menüüpaneel jätab maailma nähtavale
@@ -356,7 +359,7 @@ Priority: should · Persona: Väike laps, Koolilaps, Lapsevanem · Area: Välimu
 Priority: must · Persona: Väike laps, Koolilaps, Noor, Lapsevanem · Area: Välimus ja 3D-maailm
 Kõik menüüd, paneelid ja nupud on kinnitatud näidise 1 stiilis. Siduvad on näidise värvid, ümarused, varjud ja kirjatüüp. Näidise sõnad, nuppude valik, paigutus ja ribade pildid ei ole siduvad: need jäävad nii, nagu teised nõuded ütlevad. Näidisel on aediku uks ja seaded ühel kaardil, mängus on need kaks eraldi ekraani.
 
-Ekraanid: algusekraan, uue mängija loomine, hobuse nimetamine, talu menüüpaneel koos toidu, maiuste ja auhinnakapiga, hoolitsemine, aediku uks, ratsutamine, tulemus, pausimenüü, lapsevanema värav, seaded, kustutamise kinnitus ja meeldetuletus. „Näidise värv“ tähendab erinevust kuni ΔE CIE76 5.
+Ekraanid: algusekraan, uue mängija loomine, hobuse nimetamine, talu menüüpaneel koos toidu, maiuste ja auhinnakapiga, hoolitsemine, aediku uks, ratsutamine, tulemus, pausimenüü, juhtimise leht (FR-038), lapsevanema värav, seaded, graafika leht (FR-039), kustutamise kinnitus ja meeldetuletus. „Näidise värv“ tähendab erinevust kuni ΔE CIE76 5.
 
 - AC-1: **Given** iga loetletud ekraan **When** selle paneele kontrollitakse **Then** iga paneel on valge kaart: läbipaistmatus vähemalt 90 %, nurga raadius 28–40 pikslit, pehme vari (ulatus vähemalt 16 pikslit, tugevus kuni 35 %) ja ilma tumeda raamita.
 - AC-2: **Given** iga loetletud ekraan **When** selle nuppe kontrollitakse **Then** nurga raadius on vähemalt 20 pikslit, tumedat raami ei ole ja nupu taust on üks neist: helehallikassinine (näidise #EEF3F7) väikestel abinuppudel (seaded, paus, kõlar), valimata valikutel ja kõrvalnuppudel (nt „Tagasi“); heledad pastelltoonid (HSL heledus vähemalt 85 %) tumeda tekstiga (näidise #22313F) tegevusnuppudel; valge pehme varjuga kaart pildi- ja vastusevalikutel; sinakasroheline põhivärv (näidise #0B7A6F) valge tekstiga ekraani põhitegevusel. Ühel ekraanil on kuni üks põhitegevus; uue mängija loomisel on see „Alustame!“, pausimenüüs „Jätka“.
@@ -366,6 +369,52 @@ Ekraanid: algusekraan, uue mängija loomine, hobuse nimetamine, talu menüüpane
 - AC-6: **Given** hobuse viis riba **When** need on ekraanil **Then** igaühel on oma värv näidise järgi: kõht täis kollane, janu sinine, energia oranž, puhtus pruun, tuju roosa (iga kahe vahe ΔE CIE76 vähemalt 15); riba tühi osa on heleda rööpana näha kogu pikkuses (vahe kaardi värvist ΔE CIE76 vähemalt 5) ning täite või selle sama tooni tumedama serva kontrast tühja osaga on vähemalt 3:1. Ribade pildid jäävad samaks (FR-006 AC-1).
 - AC-7: **Given** profiili tähetüüp on suured või väikesed trükitähed **When** kuvatakse mis tahes tekst **Then** font on Nunito (SIL OFL, paksus vähemalt 700) ja selles on olemas kõik märgid, mida mängu tekstid ja ülesanded kasutavad, sh õ, ä, ö, ü, š, ž, numbrid ja tehtemärgid. Kirjatähtede font jääb samaks.
 - AC-8: **Given** iga loetletud ekraan ja iga tähetüüp **When** nupp on tavaolekus, hiire all, vajutatud, valitud või fookuses **Then** kehtivad endiselt teksti kontrast 4,5:1, tekst vähemalt 24 pikslit, nupp vähemalt 48 × 48 pikslit ja nähtav fookuse rõngas (NFR-003) ning menüüpaneeli suurus (FR-035); ühelgi ekraanil ei ole eelmise kujunduse rohelisi nuppe ega beeže paneele.
+
+### FR-037 Hiireklõps töötab igal nupul
+Priority: must · Persona: Väike laps, Koolilaps, Noor, Lapsevanem · Area: Mängu käivitamine ja profiilid
+Inimese klõps kestab: nupp on all kümnendik sekundit või kauem. Selline klõps peab töötama kõikjal. „Iga ekraan“ tähendab FR-036 loetelu ekraane, talu menüüpaneelil ka hammasratta ja pausi nuppu.
+- AC-1: **Given** iga ekraani iga kasutatav nupp **When** hiire vasak nupp vajutatakse sellel alla ja lastakse samal kohal lahti 0,05, 0,13, 0,5 või 1 sekund hiljem (vajutus ja lahtilaskmine on eri kaadrites) **Then** nupu tegevus toimub täpselt üks kord. Enne exe andmist kasutajale kontrollitakse valmis exe-s 0,13-sekundilise klõpsuga vähemalt talu menüü, hammasratta, pausi ja seadete nuppe.
+- AC-2: **Given** hiire nupp on mängu nupul alla vajutatud **When** osuti liigub enne lahtilaskmist kuni 10 pikslit, kuid jääb nupu kohale **Then** tegevus toimub ikka; kui hiir lastakse lahti väljaspool nuppu, ei juhtu midagi.
+- AC-3: **Given** liugur või tekstiväli **When** liuguril klõpsatakse või seda lohistatakse 0,05–1 sekundi jooksul või tekstiväljal klõpsatakse sama kaua ja siis kirjutatakse **Then** liuguri väärtus muutub osuti kohale ja kirjutatud tähed ilmuvad väljale.
+- AC-4: **Given** mängija on talus jalgsi **When** ta klõpsab paneeli nuppu või tühja kohta ja klõpsu järel on talu endiselt ekraanil (hoolitsemist, hobuse nimetamist ega nupuga alustatud teekonda ei ole pooleli) **Then** hiljemalt 0,2 sekundit pärast lahtilaskmist kõnnib tegelaskuju jälle nooleklahvide ja WASD-ga, ilma et peaks midagi muud vajutama.
+
+### FR-038 Juhtimise leht
+Priority: must · Persona: Väike laps, Koolilaps, Noor, Lapsevanem · Area: Mängu käivitamine ja profiilid
+Mängus on leht „Juhtimine“, mis näitab piltidega, millega mängu juhitakse.
+- AC-1: **Given** algusekraan või pausimenüü (talus ja ratsutades) **When** vajutatakse nuppu „Juhtimine“ (hiire, klaviatuuri või mängupuldiga) **Then** avaneb juhtimise leht ilma lapsevanema väravata; mäng on samal ajal peatunud. „Tagasi“, Esc ja mängupuldi B viivad tagasi sinna, kust tuldi.
+- AC-2: **Given** juhtimise leht on avatud **When** seda vaadatakse **Then** iga allpool nimetatud tegevuse juures on pilt, lühike nimetus ning klaviatuuri klahvid, hiir (kui see sobib) ja mängupuldi nupp:
+  - kõndimine: nooled või WASD; juhtkang või ristnupp;
+  - hobuse juhtimine: nooled või WASD (üles kiiremini, alla aeglasemalt, küljele pöörab); juhtkang või ristnupp;
+  - hüpe: tühik; A;
+  - talu menüüsse ja tagasi: Tab; Y;
+  - nupu valimine ja vajutamine: hiireklõps või nooled ja Enter; ristnupp ja A;
+  - hobuse hoolitsemine: hiirega hobuse kohal liigutamine või see klahv ja nupp, mis mängus tegelikult töötab;
+  - selgituse vahelejätmine: E; X;
+  - paus ja tagasi: Esc; menüünupp.
+- AC-3: **Given** lehel näidatud klahv või mängupuldi nupp **When** see vajutatakse vastavas olukorras **Then** juhtub lehel kirjutatu; lehel ei ole ühtegi klahvi, mis mängus ei tööta.
+- AC-4: **Given** ekraan on 1920 × 1080 ja mis tahes tähetüüp **When** leht avatakse **Then** kõik mahub kerimata ära ning tegevused loetakse ette nagu muud tekstid (FR-019).
+
+### FR-039 Oma graafikavalikud ja resolutsioon
+Priority: must · Persona: Lapsevanem · Area: Lapsevanema seaded
+Valmis tasemete kõrval saab lapsevanem pildi osad ise valida, et pilt oleks ilusam või arvutile kergem. Seadete graafika real on „madal“, „keskmine“, „kõrge“ ja „oma“ ning nupp „Graafika täpsemalt“, mis avab graafika lehe.
+
+Valikud graafika lehel:
+- **Resolutsioon** on 3D-pildi suurus võrreldes ekraaniga (aknas mängides aknaga): 50, 60, 75, 85, 100, 125 ja 150 %. Iga valiku juures on selle suurus pikslites, nt „75 % · 1440 × 810“. Üle 100 % valikuid pakutakse ainult siis, kui 3D-pilt ei tule laiem kui 3840 pikslit. Ekraani enda (Windowsi) resolutsiooni mäng ei muuda.
+- **Varjud**: väljas, lihtsad, keskmised, täpsed (kolm viimast on samad mis tasemetel madal, keskmine ja kõrge).
+- **Servade silumine**: väljas, 2×, 4×.
+- **Muru**: hõre, keskmine, tihe (samad mis kolmel tasemel).
+- **Täisekraan** (sees, väljas) ja **akna suurus**: väga väike 1024 × 576, väike 1280 × 720, keskmine 1600 × 900, suur 1920 × 1080, väga suur 2560 × 1440.
+
+- AC-1: **Given** kehtib valmis tase **When** graafika leht avatakse **Then** iga osa juures on valitud selle taseme väärtus (resolutsioon: 60, 85 või 100 %; silumine: väljas, 4× või 4×).
+- AC-2: **Given** graafika leht on avatud **When** lapsevanem muudab resolutsiooni, varje, silumist või muru **Then** muutub ainult see osa, muutus on 3D-pildis hiljemalt 1 sekundi pärast ilma taaskäivitamiseta ning tasemeks saab „oma“, mille ülejäänud osad on samad mis enne muutmist.
+- AC-3: **Given** iga resolutsiooni valik **When** see kehtib **Then** 3D-pilt joonistatakse nimetatud suuruses (±1 piksel) ning menüüd ja tekstid jäävad sama suureks ja teravaks (FR-034 AC-4).
+- AC-4: **Given** kehtib „oma“ **When** lapsevanem valib „madal“, „keskmine“ või „kõrge“ (seadetes või graafika lehel) **Then** kõik neli pildi osa on kohe selle taseme väärtustega; hiljem „oma“ valides tulevad tagasi viimased oma valikud. Kui oma valikuid ei ole tehtud, võetakse aluseks parajasti kehtiv tase.
+- AC-5: **Given** täisekraan on väljas **When** valitakse akna suurus **Then** akna sisu on hiljemalt 1 sekundi pärast selle suurusega ning kogu aken koos tiitliribaga on ekraani tööala sees. Pakutakse ainult suurusi, mis tööalasse mahuvad; väikseimat pakutakse alati ja vajadusel tehakse aken veel väiksemaks. Esimesel korral on aken suurim, mis mahub. Kui täisekraan on sees, ei saa akna suurust valida ja lehel on kirjas, et see kehtib aknas mängides.
+- AC-6: **Given** valikud on tehtud **When** mäng suletakse ja avatakse uuesti või vahetatakse mängijat **Then** kehtivad samad valikud: need on arvuti seaded failis `seaded.json`, mitte mängija juures. Kui fail puudub, on katki või mõni väärtus ei ole lubatud, kasutatakse selle asemel vaikimisi väärtust („keskmine“, täisekraan) ja mäng käivitub. Kui mängu kaust viiakse arvutisse, kus salvestatud akna suurus või üle 100 % resolutsioon ei sobi, kasutatakse suurimat sobivat.
+- AC-7: **Given** mis tahes valikute kombinatsioon **When** mängitakse **Then** kehtivad FR-034 AC-1 (samad mudelid, animatsioonid, maapind ja taevas; varju võib puududa ainult valikuga „väljas“) ja FR-034 AC-5 (sama sõit annab sama tulemuse).
+- AC-8: **Given** ekraan on 1920 × 1080 ja taustal on talu või sõit **When** graafika leht on avatud **Then** see katab kuni poole ekraani laiusest, ülejäänud osas on 3D-pilt tumendamata näha ja kõik valikud mahuvad kerimata ära. Lehel on kirjas, et väiksem resolutsioon ja lihtsamad varjud teevad mängu kiiremaks ning hakkimise korral aitab „madal“. „Tagasi“, Esc ja mängupuldi B viivad seadetesse.
+- AC-9: **Given** ettelugemine on sees **When** valik saab fookuse **Then** loetakse ette selle nimi (nt „75 protsenti“, „väike“); pikslite arve ette ei loeta.
+- AC-10: **Given** `JUHEND.md` **When** seda loetakse **Then** seal on kirjas graafika valikud, mida valida aeglases ja mida kiires arvutis, ning et kui mäng pärast muutmist ei avane, siis taastab faili `seaded.json` kustutamine tavalised arvuti seaded (ka valjused) ja mängijad jäävad alles.
 
 ## 5. Mittefunktsionaalsed nõuded (Non-functional requirements)
 - NFR-001 Paigatavus: kui Godot avaldab turvaparanduse või meie koodi/varusid muudetakse, ehitab CI uue exe, käivitab kõik testid ja avaldab väljalaske kokku kuni 25 minutiga ilma käsitsi sammudeta (kasutaja otsus 5AA218FF). Ainus käsitsi samm on kasutaja jah-sõna, kui seda on vaja (allpool); selle ootamist 25 minuti sisse ei arvata. Godoti versioon ja CI tegevused on lukustatud täpse versiooni või räsiga ning Renovate pakub uuendusi automaatselt (uus versioon ootab 3 päeva, SMB-DEP-8).
@@ -384,6 +433,7 @@ Ekraanid: algusekraan, uue mängija loomine, hobuse nimetamine, talu menüüpane
   - Tulemusfailis on iga vaate ja iga kvaliteeditaseme keskmine kaadrisagedus, aeglasima 1 % kaadrite aeg, aeg algusekraanini ning protsessori ja graafikakaardi nimi. Profiilinimesid failis ei ole.
   - Nõue on täidetud, kui tasemel „madal“ on Poniraja, hüppe ja Niiduraja keskmine igaühes vähemalt 30 kaadrit sekundis ja algusekraanini jõutakse kuni 15 sekundiga. Kui mõni arv ei täida nõuet, väljalaset ei tehta; kui see selgub alles järelkontrollis, võetakse väljalase tagasi (NFR-015).
   - Tasemete „keskmine“ ja „kõrge“ arvud näidatakse kasutajale koos piltidega (NFR-015); neile piirarvu ei ole. Kui vaikimisi tase „keskmine“ jääb mõnes vaates alla 30, öeldakse see kasutajale eraldi välja.
+  - Lapsevanema oma valikutele (FR-039) kiiruse nõuet ei ole ja võrdlusstseen neid ei mõõda: see mõõdab ainult kolme valmis taset täisekraani suuruses 1920 × 1080.
   - Viitearvuti on kasutaja arvuti (Ryzen 5 5500U, integreeritud Radeon). CI-s, kus graafikakaarti ei ole, kontrollitakse ainult, et võrdlusstseen jõuab lõpuni ja kirjutab kõik vaated faili.
 - NFR-009 Platvorm: Windows 11 x64 ja Windows 10 22H2 x64. Teisi platvorme esimeses versioonis ei toetata.
 - NFR-010 Keel: kogu mängu tekst on eesti keeles; kõik tekstid on ühes tõlkefailis (Godoti sisseehitatud tõlkesüsteem), et hiljem saaks lisada teisi keeli (SMB-UX-4).
@@ -438,6 +488,18 @@ Esimesse versiooni ei kuulu (hilisemad etapid koondkirjelduse järgi):
 Lahtisi küsimusi ei ole. Kõik otsused on tehtud soovitatud vaikimisi valikuga ja on kirjas allpool; neid saab ülevaatusel muuta.
 
 ## 9. Sinu eest otsustatud (Decided for you)
+Hiire, juhtimise lehe ja graafika kohta (nõuete versioon 7):
+- Kolm valmis taset jäävad ja nende kõrvale tuleb „oma“. Miks: enamasti piisab ühest vajutusest, kuid soovi korral saab kõike ise seada. Alternatiiv: ainult üksikud valikud, ilma valmis tasemeteta.
+- Resolutsioon tähendab mängumaailma pildi suurust, 50–150 % ekraanist; menüüd ja tekstid jäävad alati teravaks. Miks: ekraani enda resolutsiooni mängumootor ei muuda ja nii jääb tekst väikese resolutsiooniga loetavaks. Alternatiiv: muuta resolutsiooni Windowsi seadetes, siis on ka tekst udune.
+- Aknas mängides saab valida ka akna suuruse viie seast. Alternatiiv: akent saab ainult hiirega venitada.
+- Ise saab valida nelja asja: resolutsioon, varjud, servade silumine ja muru. Miks: neist on aru saada ja just need muudavad pilti ja kiirust. Alternatiiv: rohkem valikuid (nt kaadrisageduse piirang), mis teevad lehe keerulisemaks.
+- Varjud saab oma valikutes päris välja lülitada, kuigi valmis tasemetel on need alati. Miks: see teeb nõrgas arvutis mängu kergemaks. Alternatiiv: varjud jäävad alati alles.
+- Muudatus on kohe pildis näha ja „keskmine“ taastab tavalise pildi ühe vajutusega. Miks: ükski valik ei tee menüüsid loetamatuks, seega kinnitust ei küsita. Alternatiiv: iga muudatuse järel küsida „Kas jätan nii?“.
+- Graafika valikud jäävad lapsevanema värava taha ja kehtivad kõigile selle arvuti mängijatele. Alternatiiv: igal mängijal oma graafika või valikud ilma väravata.
+- Kiiruse lubadus (vähemalt 30 kaadrit sekundis) kehtib tasemele „madal“; oma valikute kiirust ei lubata. Miks: kombinatsioone on liiga palju. Alternatiiv: keelata valikud, mis võivad olla aeglased.
+- Juhtimise leht avaneb pausimenüüst ja algusekraanilt, ilma väravata. Miks: seda vajab ka laps. Alternatiiv: ainult juhendifailis, kus klahvid on juba kirjas.
+- Kinnitamise pilte juurde ei tule; hiirt, juhtimise lehte ja graafika lehte proovid mängus ise. Alternatiiv: lisada kaks pilti.
+
 Kaasa keerava vaate ja hobuste mälumise kohta (nõuete versioon 6):
 - Vaade keerab rahulikult: pööre küljele võtab kuni poolteist sekundit, ümberpööre kuni kaks ja pool sekundit. Miks: kiirem keeramine võib lapsel pea ringi ajada. Alternatiiv: kiirem või aeglasem vaade.
 - Kui tegelane seisab, siis vaade ei keera. Miks: seistes on pilt rahulik. Alternatiiv: vaade keerab ka seistes lõpuni selja taha.

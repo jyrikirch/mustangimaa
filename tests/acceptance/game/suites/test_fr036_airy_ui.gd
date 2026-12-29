@@ -9,7 +9,7 @@ const ACTIONS := ["care.brush", "care.comb", "care.hooves", "care.water", "stall
 const HELPERS := ["parent.title", "pause.title", "common.speaker", "common.back"]
 const PASSES := [["lower", "5-6"], ["upper", "7-9"], ["cursive", "5-6"]]
 const SCREENS := ["start", "new player", "naming", "stall", "stall.feed", "stall.treats", "cabinet", "brushing", "gate", "mounted", "riding", "result",
-	"pause in a ride", "parent gate", "settings", "deleting", "reminder"]
+	"pause in a ride", "controls", "parent gate", "settings", "graphics", "deleting", "reminder"]
 ## The handwriting font of iteration 8, which stays.
 const HANDWRITING := "5e7c6fa9d1fb3cdd388c0968e1ca2df1f600703d37bd658582fc8b86c4c4763b"
 
@@ -118,6 +118,10 @@ func _choices_taken() -> void:
 	var on := func(v) -> String: return core.text("settings.on" if v else "settings.off")
 	_exactly("settings", [core.text("age." + s["age_group"]), core.text("case." + s["letter_case"]), on.call(s["read_aloud"]), on.call(false),
 		core.text("gq." + s["graphics_quality"]), on.call(s["fullscreen"])])
+	if _offers("open_graphics") and core.open_graphics():
+		await step(0.05)
+		_exactly("graphics", [core.text("gq.medium"), "85 % · 1632 × 918", core.text("shadows.medium"), core.text("smoothing.4"), core.text("grass.medium"), on.call(true)])
+		core.close_graphics()
 	core.close_settings()
 	core.pause()
 	core.pause_select("switch_player")

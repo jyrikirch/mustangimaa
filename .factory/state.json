@@ -1,8 +1,8 @@
 {
   "project": "mustangimaa",
-  "stage": "release",
-  "iteration": 14,
-  "status": "awaiting_human",
+  "stage": "development",
+  "iteration": 15,
+  "status": "in_progress",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -627,6 +627,42 @@
       "iteration": 14,
       "result": "PASS (9D007BA3). Waiting for the human: Avaldame mängu?",
       "ts": "2026-12-29T08:40:50.405Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 14,
+      "result": "Not accepted: mouse clicks at human speed do nothing in the farm menu (reproduced in the exe), and own graphics settings are wanted. Requirements reopened as version 7; nothing merged",
+      "ts": "2026-12-29T10:40:33.913Z"
+    },
+    {
+      "stage": "requirements",
+      "iteration": 14,
+      "result": "READY_FOR_REVIEW: web=no, version 7",
+      "ts": "2026-12-29T10:46:30.397Z"
+    },
+    {
+      "stage": "prototype",
+      "iteration": 14,
+      "result": "skipped: no web interface",
+      "ts": "2026-12-29T10:46:30.397Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 14,
+      "result": "Waiting for the human: Kas kinnitad muudatused?",
+      "ts": "2026-12-29T10:46:30.397Z"
+    },
+    {
+      "stage": "requirements-review",
+      "iteration": 15,
+      "result": "SIGNED_OFF v7 (48E2A556), run to release after the human accepts the exe",
+      "ts": "2026-12-29T13:41:29.569Z"
+    },
+    {
+      "stage": "tests",
+      "iteration": 15,
+      "result": "TESTS_READY: 346 tests, 32 new; the click tests fail on the present game, as they should",
+      "ts": "2026-12-29T14:18:40.783Z"
     }
   ]
 }

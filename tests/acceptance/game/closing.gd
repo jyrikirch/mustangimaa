@@ -61,6 +61,8 @@ func _run() -> void:
 				e.global_position = e.position
 				e.pressed = down
 				root.push_input(e)
+				if down:
+					await create_timer(0.13).timeout      # held as long as a person does (FR-037)
 
 
 ## Saves again and again, with a different whole number in all bars each time.

@@ -1,6 +1,6 @@
 # Mustangimaa acceptance tests (locked)
 
-Written by the test designer from the signed-off requirements (version 6, decision 16298447). **Locked:** the developer may not edit
+Written by the test designer from the signed-off requirements (version 7, decision 48E2A556). **Locked:** the developer may not edit
 anything under `tests/acceptance/` (see `.lock`). Make the tests pass by building the game; when a test looks
 wrong, report it, do not change it.
 
@@ -20,7 +20,7 @@ on in the same project folder at once. Only do not play the game from the projec
 Keep the whole output of a failed run.
 
 Release-only check: `MUSTANGIMAA_EXE=<path to built exe> node --test tests/acceptance/static/*.test.mjs` also checks the
-exe size (NFR-007). CI's release job must set it. Always name the files: Node 24 does not accept the folder.
+exe size (NFR-007). CI's release job must set it. `MUSTANGIMAA_CLICKS=<folder>` checks the clicks in the finished exe, see "The mouse". Always name the files: Node 24 does not accept the folder.
 
 ## Fixed file locations (the tests read these)
 
@@ -62,13 +62,14 @@ expected to drive the game through this same facade; the tests use only what is 
 | `documents_dir` | absolute Documents folder (production: `OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)`) |
 | `clock` | `Callable` returning wall-clock Unix seconds (float); used only for "last played" ordering |
 | `seed` | int, seeds all randomness |
+| `display` | `Callable` returning the screen now: `{screen: Vector2i, usable: Rect2i, frame: {left, top, right, bottom}, window: Vector2i}` = size of the screen, its work area in screen coordinates, what Windows adds around the contents of a window, present size of the contents. Ask it each time, it can change. Without it the game asks `DisplayServer`; without it and headless (benchmark, export check, `closing.gd`) it takes a screen and work area of 1920 × 1080 with no frame |
 
 All paths use forward slashes. The game writes only inside `exe_dir` (save folder `exe_dir/save`, machine
 settings, logs), or, when `exe_dir/save` cannot be written, in `documents_dir/Mustangimaa/save` (FR-022, NFR-006).
 
 ### Time and events
 - `start()` loads machine settings and profiles. `screen()` is then `"start"`, or `"profile_create"` if there is no profile.
-- `screen() -> String`, one of `start, profile_create, farm, gate, ride, pause, parent_gate, settings, confirm_delete, reminder, quit`.
+- `screen() -> String`, one of `start, profile_create, farm, gate, ride, pause, controls, parent_gate, settings, graphics, confirm_delete, reminder, quit`.
   `farm` covers all four places of the home farm, `ride` means mounted at the arena or meadow.
 - `advance(seconds: float)` lets real time pass. **Game time** (mänguaeg: bar changes, time on a math stage, play
   time) passes only while a profile is open and the screen is `farm`, `gate` or `ride`. Autosave timers,
@@ -173,13 +174,24 @@ save folder is a profile candidate.
 - After a course ends the rider stays mounted at the course and may start again.
 
 ### Pause, parent gate, settings
-- `pause() -> bool`; `pause_menu() -> [{id, icon}]` ids `continue`, `switch_player`, `quit` (+ `end_ride` on a course); `pause_select(id)`.
+- `pause() -> bool`; `pause_menu() -> [{id, icon}]` ids `continue`, `controls`, `switch_player`, `quit` (+ `end_ride` on a course); `pause_select(id)`.
+- `open_controls() -> bool` from `start` and `pause` (also `pause_select("controls")`): `screen()` is `controls` and everything stands still. `close_controls()` goes back to where it was opened.
 - `open_parent_gate() -> {a, b}` (`screen()=="parent_gate"`; when the gate is already showing, e.g. after the
   reminder's "continue", it returns the task shown), `answer_parent_gate(text) -> bool`. Works from the start
   screen too (deleting profiles when there are 4).
 - `settings() -> {age_group, letter_case, read_aloud, volume_music, volume_sfx, volume_voice, graphics_quality,
   fullscreen, reminder_minutes, save_dir}`; `set_setting(key, value) -> bool` only while `screen()=="settings"`;
   `close_settings()`.
+- Graphics (FR-039): `settings()` also has `resolution` (percent, int), `shadows` (`off`, `low`, `medium`, `high`), `smoothing` (0, 2, 4), `grass` (`low`, `medium`,
+  `high`) and `window_size` (`"1280x720"`): **what holds now**, so at `graphics_quality: "low"` they are the values of that level. `graphics_quality` is `low`, `medium`, `high` or `custom` ("oma").
+  - `open_graphics() -> bool` only from `settings` (`screen()` is `graphics`), `close_graphics()` back to them. `set_setting()` works on both screens and takes only what is offered now; `window_size` is
+    refused while full screen is on.
+  - Setting one of the four parts takes the other three from what holds at that moment, makes these the own choices, and the level `custom`. A level leaves the own choices alone.
+  - `graphics_options() -> {resolution: [{value, size: Vector2i}], shadows, smoothing, grass, window_size: [...]}` what is offered now, in the order of the requirements. The size of the picture goes by
+    `display.screen` with full screen on and by `display.window` without.
+  - `window_rect() -> Rect2i` where the contents of the window belong on the screen, so that with `frame` around it all lies in `usable`; empty with full screen on.
+  - `seaded.json` holds all of it on its top level under the names of `settings()`. There `resolution`, `shadows`, `smoothing` and `grass` are the last own choices, whatever level holds. Each value that is
+    missing or not allowed is replaced by itself (parts: those of `medium`); the others stay. A saved window or resolution that does not suit this screen is not thrown away, only the largest that suits is used.
 - `reminder_options() -> [0, 15, 30, 45, 60]` (0 = off); `reminder_menu() -> [{id}]` ids `end_game`, `continue`;
   `reminder_select(id)`.
 - `request_delete_profile(id) -> bool` (`screen()=="confirm_delete"`), `confirm_delete() -> bool`, `cancel_delete()`.
@@ -350,11 +362,12 @@ They know no node names. What they rely on:
 
 - **A text counts as shown** when a `Label`, `RichTextLabel`, `Button` or `LineEdit` with it is visible, at least 30 % opaque and
   fully inside the screen and every scroll or clipping area. Line breaks do not matter.
+- **Every click lasts 0.13 s** (`ui_suite.gd`, `HOLD`) while the game goes on, see "The mouse".
 - **A button's name** is its text, the text of a `Label` inside it, or its tooltip, and equals `core.text(<key>)`. Its picture is its
   `icon` or a `TextureRect` inside it, loaded straight from the file, so that `texture.resource_path` is the path.
 - Buttons are found by these keys: `start.new_player`, `create.*`, `age.*`, `case.*`, `common.done`, `common.back`, `common.close`,
   `common.next`, `common.speaker`, `care.*`, `stall.*`, `food.*`, `place.*`, `act.*`, `pause.*`, `parent.title`, `gq.*`, `settings.*`,
-  `confirm.*`.
+  `confirm.*`, `start.controls`, and those of "The controls page" and "The graphics page".
 - **Ages (FR-002 AC-4):** each age button has the picture of `age_groups()[i].icon`.
 - **Kuhu lähme (FR-004 AC-2), ages 3-6:** on the farm a button `place.<id>` with a picture for each place except the present one. It
   takes the character there alone (`travel_to`). All of FR-035 AC-1 still holds.
@@ -394,8 +407,8 @@ They know no node names. What they rely on:
 - **Names (FR-019 AC-2):** also answers without a voice line of their own: a time ("veerand" + number) and numbers over 1000 in parts.
 - **The time (FR-015 AC-1):** between `ride.time` and `ride.faults` the numbers read are the seconds and then the tenths (`num.45`, `num.9` for
   "45,9"); tenths of 0 may be left out. The same by itself and with the speaker button.
-- **Without a mouse (NFR-003):** every button that is shown can be reached with the D-pad alone and with the keyboard alone (arrows and Tab), except on
-  the course and while brushing. The style `focus` is a ring of at least 3 pixels with contrast 3:1.
+- **Without a mouse (NFR-003):** every button that is shown can be reached with the D-pad alone and with the keyboard alone (arrows and Tab; **on the farm the arrows alone**, because
+  Tab goes back to walking there, FR-038 AC-2), except on the course and while brushing. The style `focus` is a ring of at least 3 pixels with contrast 3:1.
 - **Focus of a panel (NFR-003):** after `stall.feed`, `stall.treats` or `stall.cabinet` is pressed with the keyboard or gamepad, the focus is on the first food,
   or on `common.speaker` or `common.back` of the cabinet; after `common.back`, on the button that opened it.
 - **Focus of the settings (FR-026 AC-6, `suites/test_fr026_settings_focus.gd`):** when the gate was solved with Enter or gamepad A, the settings open with the focus on a choice
@@ -404,6 +417,66 @@ They know no node names. What they rely on:
   is taken is measured with the text colour and background of its own state.
 - **Speaker button (FR-019 AC-3):** `common.speaker` reads **all** its texts, one after the other, with read-aloud on or off.
 - The mouse is measured in real time (0.5 s); everything else follows `_process(delta)`.
+
+## The mouse (FR-037, `suites/test_fr037_mouse.gd`, `static/mouse.test.mjs`)
+
+A person holds the button for a tenth of a second or longer, so press and release come in different frames. Until iteration 14 every test sent both in one frame, and nobody noticed
+that the farm let go of the focus on the press, which breaks off a click that is still held.
+- Every `BaseButton` acts through its signal `pressed`, once per click of 0.05 to 1 s, also with 10 pixels of movement on it. Let go outside, nothing happens. A tap within one frame still works.
+- The tests take the game's handlers off `pressed` and `toggled` for a moment to count, so keep actions there and not in `gui_input` or `button_down`. No screen may be built anew while a button is held.
+- A slider follows the pointer (8 of 100 allowed, for the width of the grabber). A field takes letters after a click of any length.
+- 0.2 s after a click on the farm, on a button, the edge of the panel or the 3D view, arrows and WASD walk, also when the menu had the focus before.
+
+**In the finished exe** (before it is given to the user; not in CI, which has no graphics card): `tools/release/click-exe.ps1 -Exe <exe> -Out <folder>`
+- starts a copy of the exe in a new empty folder, as a player does: no `--script`, no other main pack, nothing from inside the game. A `save` folder and a `seaded.json` (a window instead of full
+  screen) may be laid beside it beforehand, with a made-up player.
+- clicks with **window messages** (`PostMessage`: `WM_MOUSEMOVE`, `WM_LBUTTONDOWN`, 130 ms, `WM_LBUTTONUP`) or `SendInput`. Window messages leave the user's own mouse alone, and Godot 4.8 takes them: tried on
+  2026-12-29 with a button in a window of its own, which acted after 125 ms. Text and Enter for the parent's gate go the same way (`WM_CHAR`, `WM_KEYDOWN`).
+- writes `clicks.json`: `{exe_sha256, sent_by: "window messages" | "SendInput", clicks: [{button, held_ms, before, after, effect}]}`. `button` is at least once each of `farm_menu` (a button of the
+  farm panel), `gear`, `pause` and `settings` (a choice in the settings); `held_ms` is measured; `before` and `after` are pictures of the window in the same folder, `effect` says what changed.
+- then `MUSTANGIMAA_EXE=<exe> MUSTANGIMAA_CLICKS=<folder> node --test tests/acceptance/static/mouse.test.mjs`. Look at the pictures yourself too: the test only sees that they differ. `RUNBOOK.md` names this step.
+
+## The controls page (FR-038, `suites/test_fr038_controls.gd`)
+
+- `controls.title`, `pause.controls` and `start.controls` are all "Juhtimine". `common.back`, Esc and gamepad B lead back; Esc must not go on with the game at once.
+- One row for each action, with the name `controls.walk`, `controls.ride`, `controls.jump`, `controls.menu`, `controls.press`, `controls.care`, `controls.skip`, `controls.pause` as a text of its own (`Label`). **Everything
+  of a row is in one container that holds no other row's name**: the name, a picture of at least 40 pixels, and the keys as `Label`s.
+- Keys are named by these texts: `key.arrows` (nooled), `key.space` (tühik), `key.click` (hiireklõps), `key.mouse` (hiir), `pad.stick` (juhtkang), `pad.dpad` (ristnupp), `pad.menu` (menüünupp), and
+  literally WASD (or W A S D), Tab, Enter, Esc, E, A, B, X, Y. Pictures of keys may stand beside them. Every key named is pressed by the tests. Beside those of AC-2 only gamepad B (`controls.menu`) and
+  Space (`controls.press`) may be named, because they work too.
+- **Tab goes back to walking** when the menu of the farm has the focus, like Y: AC-2 says "talu menüüsse ja tagasi: Tab; Y", and AC-3 that every key does what the page says. Before, Tab went on to the next button.
+  In all other menus Tab goes on as before.
+- With read-aloud on, all eight names are read by themselves when the page opens. With it off nothing is.
+
+## The graphics page (FR-039, `suites/test_fr039_settings.gd`, `test_fr039_page.gd`, `test_fr039_world.gd`)
+
+- The settings keep their row of levels under `settings.graphics`, now with `gq.custom` ("Oma"), and full screen (FR-026 AC-3). `settings.graphics_more` ("Graafika täpsemalt") opens the page.
+- **On the page:** the four levels again (AC-4), the titles `graphics.resolution`, `graphics.shadows`, `graphics.smoothing`, `graphics.grass`, `settings.fullscreen`, `graphics.window`, the advice about speed (with the words resolutsioon, varjud, kiiremaks, hakib and madal), and `common.back`.
+  New texts may only use characters the handwriting font has: it must stay as it is (FR-036 AC-7), and it has no „ and “.
+- **Choices** are buttons with `toggle_mode`; all choices of one question, and no others, have the same parent (a `GridContainer` for several lines). Their texts: `gq.*`; `"75 % · 1440 × 810"`; `shadows.off/low/medium/high`
+  (väljas, lihtsad, keskmised, täpsed); `smoothing.0/2/4` (väljas, 2×, 4×); `grass.low/medium/high` (hõre, keskmine, tihe); `settings.on/off`; `"väike · 1280 × 720"` from `window.1024x576`, `window.1280x720`,
+  `window.1600x900`, `window.1920x1080`, `window.2560x1440` (väga väike, väike, keskmine, suur, väga suur).
+- With full screen on the window sizes are left out, or disabled with none shown as taken, and `graphics.window_note` says why.
+- **Read on focus:** `num.75` and then a key with the text "protsenti"; `window.1280x720`; the others their own text. No pixels.
+- The page is at most 960 pixels wide and everything fits in every letter case, also with full screen off. Nothing dark or tinted lies over the rest, and light and camera stay as they were.
+- **In the picture**, within 1 s: `scaling_3d_scale` of the main window (bilinear), `msaa_3d` (no other smoothing), `shadow_enabled` of the sun with `world.shadow_size()` and the distance as on the level, grass as on
+  the level. Everything else of FR-034 AC-1 stays.
+- Headless the game leaves the window alone (size and full screen). With a real screen it must have the size of `window_rect()`.
+
+### Above 100 % (assumption A-14)
+Measured on the reference PC on 2026-12-29 (Godot 4.8, `gl_compatibility`, AMD Radeon) in an empty project: at 125 and 150 % the engine really draws 1200 × 675 and 1440 × 810 pixels for a window of 960 × 540, with
+and without 4× smoothing; the test of step 6 also passed at 125 and 150 % in the main scene of the game on the full screen. So 125 and 150 % are asked for.
+- **What counts as evidence**, for or against, is only the size the 3D picture is drawn in, read from its own pixels: step 6 of the display run. The value of `scaling_3d_scale`, a slow picture or one that looks no better
+  prove nothing.
+- If that test fails for 125 or 150 % **and** the same shader (`RULER` in `test_fr039_world.gd`) in an empty project fails too, the engine cannot do it. Then the developer changes nothing and leaves nothing out:
+  he reports the output of both, the renderer and the graphics card. The orchestrator tells the human, and after the answer the test designer shortens `RESOLUTIONS` in `game/suite.gd`, from which all tests take
+  the sizes. If only the game fails, it is a fault of the game.
+
+## The exported game (`tools/ci/check-export.sh`)
+
+All other tests run from the project folder, where every file is there anyway; once the exe had no texts and nobody noticed. So every new screen belongs in `tools/ci/check_export.gd`: in `_play()` call
+`open_controls()` and then `_look("controls")`, `open_graphics()` and then `_look("graphics")` (in every letter case, once with full screen off), and raise `SCREENS`. `static/mouse.test.mjs` looks for these calls. Run it
+on the pack and on the finished exe.
 
 ## Release rules (NFR-001, NFR-008, NFR-015; `static/release.test.mjs`)
 
@@ -483,3 +556,6 @@ Headless Godot draws nothing. These need a real screen and graphics card:
 4. The user looks at the pictures and the video (NFR-015) and, when a sound file has changed since the last yes, listens in the game to the sounds and music of
    stable, farm, arena and meadow.
 5. The answer is recorded in `release/approvals.json`. After a small engine update steps 2 to 5 follow within 7 days of the release.
+6. When the graphics choices or the engine changed: `godot --path . --disable-vsync -s res://tests/acceptance/game/runner.gd -- "--filter=FR-039 / AC-3 and"` measures the size of the 3D picture by its own pixels, and
+   `"--filter=FR-039 / AC-5: choosing"` looks at the real window (it changes the window and full screen while it runs).
+7. The clicks in the finished exe, see "The mouse".

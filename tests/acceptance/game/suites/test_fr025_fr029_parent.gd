@@ -14,7 +14,7 @@ func define() -> void:
 	test("FR-027 / AC-1: reminder options off, 15, 30, 45, 60 minutes; off by default", "t_fr027_ac1")
 	test("FR-027 / AC-2: after 30 minutes the horse says it wants to rest, the game saves, offers End game, going on needs the parent gate", "t_fr027_ac2")
 	test("FR-028 / AC-1: math progress shows age group, stage and its name, tasks solved, last-20 percent and play time per profile", "t_fr028_ac1")
-	test("FR-029 / AC-1: Esc or the gamepad menu pauses (bars and play time stop) with Continue, Switch player and Exit, each with a picture", "t_fr029_ac1")
+	test("FR-029 / AC-1: Esc or the gamepad menu pauses (bars and play time stop) with Continue, Controls, Switch player and Exit, each with a picture", "t_fr029_ac1")
 	test("FR-029 / AC-2: Switch player and Exit save the profile and open the start screen or close the game", "t_fr029_ac2")
 	test("SEC-005: settings and profile deletion are only reachable through the parent gate", "t_sec005")
 
@@ -308,7 +308,7 @@ func t_fr029_ac1():
 	expect_eq(core.screen(), "pause", "pause screen")
 	var menu: Array = core.pause_menu()
 	var ids := menu.map(func(x): return x.get("id", ""))
-	for want in ["continue", "switch_player", "quit"]:
+	for want in ["continue", "controls", "switch_player", "quit"]:
 		expect(ids.has(want), "pause menu needs " + want)
 	for item in menu:
 		var icon: String = str(item.get("icon", ""))

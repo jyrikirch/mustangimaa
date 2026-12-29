@@ -7,6 +7,14 @@ const BARS := ["food", "water", "energy", "clean", "mood"]
 const AGE_GROUPS := ["3-4", "5-6", "7-9", "10-12", "13+"]
 const SMALL := ["3-4", "5-6"]
 const OLDER := ["7-9", "10-12", "13+"]
+## FR-039: sizes of the 3D picture in percent. Assumption A-14: without 125 and 150 only this line changes (README, "Above 100 %").
+const RESOLUTIONS := [50, 60, 75, 85, 100, 125, 150]
+const WINDOW_SIZES := ["1024x576", "1280x720", "1600x900", "1920x1080", "2560x1440"]
+const PARTS := ["resolution", "shadows", "smoothing", "grass"]
+## What the three levels mean in the parts a parent can choose.
+const LEVEL_PARTS := {"low": {"resolution": 60, "shadows": "low", "smoothing": 0, "grass": "low"},
+	"medium": {"resolution": 85, "shadows": "medium", "smoothing": 4, "grass": "medium"},
+	"high": {"resolution": 100, "shadows": "high", "smoothing": 4, "grass": "high"}}
 const TEXTS_CSV := "res://i18n/texts.csv"
 const VOICE_DIR := "res://assets/voice"
 
@@ -105,7 +113,16 @@ func new_env(label := "env") -> Dictionary:
 	var docs := base + "/Documents"
 	DirAccess.make_dir_recursive_absolute(exe)
 	DirAccess.make_dir_recursive_absolute(docs)
-	return {"exe_dir": exe, "documents_dir": docs, "clock": Callable(self, "_now"), "seed": 1000 + _env_counter}
+	var env := {"exe_dir": exe, "documents_dir": docs, "clock": Callable(self, "_now"), "seed": 1000 + _env_counter}
+	if DisplayServer.get_name() == "headless":
+		env["display"] = test_display      # with a real screen the game asks the system itself
+	return env
+
+
+## The screen of the tests (FR-039): full HD with a task bar of 48 pixels, and windows with a usual Windows frame.
+static func test_display() -> Dictionary:
+	return {"screen": Vector2i(1920, 1080), "usable": Rect2i(0, 0, 1920, 1032), "frame": {"left": 8, "top": 31, "right": 8, "bottom": 8},
+		"window": (Engine.get_main_loop() as SceneTree).root.size}
 
 
 ## An environment whose exe folder cannot be written: its parent is a file, so no folder can be created there.

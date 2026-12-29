@@ -31,6 +31,11 @@ func define() -> void:
 
 # ---------------------------------------------------------------- through all screens
 
+## A page of requirements version 7 that is not there yet is reported by name.
+func _offers(method: String) -> bool:
+	return expect(core.has_method(method), "NOT IMPLEMENTED: core.gd has no method %s" % method)
+
+
 ## Brings a new player to every screen and calls look(name) there. The start screen and the new-player form belong to no
 ## player and come last.
 func _everywhere(age: String, opts: Dictionary, look: Callable) -> void:
@@ -71,6 +76,11 @@ func _everywhere(age: String, opts: Dictionary, look: Callable) -> void:
 		core.pause()
 		await step(0.05)
 		await look.call("pause in a ride")
+		if _offers("open_controls") and core.open_controls():
+			await step(0.05)
+			await look.call("controls")
+			core.close_controls()
+			await step(0.05)
 		core.pause_select("continue")
 		await _finish(1)
 		await steps(1.0, 0.05)
@@ -95,6 +105,11 @@ func _everywhere(age: String, opts: Dictionary, look: Callable) -> void:
 	core.set_setting("reminder_minutes", 15)
 	await step(0.05)
 	await look.call("settings")
+	if _offers("open_graphics") and core.open_graphics():
+		await step(0.05)
+		await look.call("graphics")
+		core.close_graphics()
+		await step(0.05)
 	core.request_delete_profile(id)
 	await step(0.05)
 	await look.call("deleting")
@@ -576,6 +591,8 @@ func t_names():
 			# "15 minutit" is read as its number; a field or slider has no name on itself.
 			var key: String = core.speaking()[0] if not core.speaking().is_empty() else ""
 			var name := name_of(c) if c is BaseButton else ""
+			if where == "graphics":
+				name = name.get_slice(" · ", 0)      # the size in pixels is not read (FR-039 AC-9)
 			if key == "" or name != "" and norm(core.text(key)) != name and not (key.begins_with("num.") and name.begins_with(key.substr(4) + " ")):
 				silent["%s: %s" % [where, name if name != "" else c.get_class()]] = key
 		tree().root.gui_release_focus()
@@ -657,10 +674,11 @@ func _focusable() -> Array:
 
 
 ## Ways from a control: {what to press: control}. The arrows move the cursor of a field, left and right also a slider; Tab goes
-## on from everything, but a gamepad has no Tab.
+## on from everything, but a gamepad has no Tab, and on the farm Tab goes back to walking (FR-038 AC-2).
 func _ways(c: Control, device: String) -> Dictionary:
 	var out := {}
-	if device == "keyboard" and c.find_next_valid_focus() != null:
+	var farm: bool = core.screen() == "farm" and core.horses_needing_name().is_empty()
+	if device == "keyboard" and not farm and c.find_next_valid_focus() != null:
 		out["tab"] = c.find_next_valid_focus()
 	for way in SIDES:
 		if c is LineEdit and device == "keyboard" or (c is LineEdit or c is Slider) and way in ["left", "right"]:
