@@ -687,6 +687,12 @@
       "iteration": 15,
       "result": "The user tried the exe and said publish; merging pull request 10",
       "ts": "2026-12-30T05:48:30.727Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 15,
+      "result": "Pull request 10 merged (f8b1938); the yes to release goes in as a separate pull request",
+      "ts": "2026-12-30T05:57:11.925Z"
     }
   ]
 }

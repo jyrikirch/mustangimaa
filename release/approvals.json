@@ -1,3 +1,37 @@
 {
-  "records": []
+  "records": [
+    {
+      "decision": "yes",
+      "by": "human",
+      "decision_id": "F71C69AF-4358-4FA4-8D8C-48290C80ECF0",
+      "date": "2026-12-30T05:48:30Z",
+      "godot": "4.8-stable",
+      "game_hash": "300098f7b54b1852fc2308b772f21106b83a7be3da1a891b520f18c1da9e0bc9",
+      "pictures": {
+        "pilt-01.png": "bf20dc120e1f27c1c9c25b6de39ed032336ed36a56992e0ed1d416f70d6784d9",
+        "pilt-02.png": "a0b71a740bee0a0e87fbe2fb47874a72c410418445456984964d0e16e193fd0b",
+        "pilt-03.png": "dda25de21188ff204eb31ff20fcae58ba3dd662a3637e84736c34689ae5955fb",
+        "pilt-04.png": "550a82be3b210f8b79420ea4fb62da111312605b49bb68c8f9bd0d9291d94787",
+        "pilt-05.png": "fe3504afe8c74bacb36aec2793e3b0b21e7226f7b3668d617bd4a72fb5c1a92d",
+        "pilt-06.png": "6cc096c6302e01a6b82ab028a890b0796aa83d57e0df77e2fbf175b9bd8a30a3",
+        "pilt-07.png": "ed868cd3bcb0ab4aef38c3ec8c6c84b2fef0f3e3a77f10180dd5e75976f670d1",
+        "pilt-08.png": "10cd39af715c5736500e24b713377bb69819859a0e417dd60be6356f3a494408",
+        "pilt-09.png": "469c748f04d93f295a50a556c66d3daaa2d06647dcbd5dede823152ed0e20aa1",
+        "pilt-10.png": "e1dbe57f0e61740a06e93c47f9a7641ebc98531178c808aefeaef5edf3f7a387",
+        "pilt-11.png": "cab825e51083b9e76ef52d2a05c0f19c3f20155857bb1dac92f12cab4b9eec7f",
+        "pilt-12.png": "6607eb226a9e467a8acfdfdb673e195e0cdf3246ea0738cff6c0e467593a0f14",
+        "pilt-13.png": "32ea99115d3711c0b355aa95a813d4612b929a723eed284ef3ecce9a4947b52f",
+        "pilt-14.png": "86aee1f7df69fe5958ee56c7cff7169355e1c5d2606f02f0324f4a8210aad068",
+        "pilt-15.png": "99e0326ead75f22aab37c8bd0a1b09d4bae6188296975f07edcdf2917d1b11e2",
+        "pilt-16.png": "851685f6f188f4008fbc7d8e7047d408743b5902756be5eea4f918e004a1d687",
+        "video.avi": "d6c0461d5a7b2c2b748286a30e294aeda4a7df1f1d27a43bf677d000a7db9721"
+      },
+      "bench": {
+        "pony_course": 164.8,
+        "jump": 156.1,
+        "meadow_course": 138.1,
+        "start_screen_seconds": 5.01
+      }
+    }
+  ]
 }
