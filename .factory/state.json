@@ -2,7 +2,7 @@
   "project": "mustangimaa",
   "stage": "release",
   "iteration": 15,
-  "status": "awaiting_human",
+  "status": "approved",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -681,6 +681,12 @@
       "iteration": 15,
       "result": "PASS (309EB27E). Waiting for the human: Avaldame mängu?",
       "ts": "2026-12-29T15:49:55.069Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 15,
+      "result": "The user tried the exe and said publish; merging pull request 10",
+      "ts": "2026-12-30T05:48:30.727Z"
     }
   ]
 }
