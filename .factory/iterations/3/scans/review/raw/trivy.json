@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a294ae-c4d8-78ab-a79b-a466286981e7",
+  "CreatedAt": "2026-12-20T20:20:11.3525682+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-Uvjs5B/tree",
+  "ArtifactType": "filesystem"
+}

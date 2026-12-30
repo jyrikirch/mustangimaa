@@ -1,0 +1,10 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.77.0"
+  },
+  "ReportID": "01a2ac7f-8f08-76fb-a24d-118272b3a3d4",
+  "CreatedAt": "2026-12-25T11:19:30.5684577+02:00",
+  "ArtifactName": "C:/Users/jyrik/AppData/Local/Temp/factory-scan-CeZXAm/tree",
+  "ArtifactType": "filesystem"
+}

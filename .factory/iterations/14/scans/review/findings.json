@@ -1,0 +1,12 @@
+[
+ {
+  "id": "SCAN-133d25ca",
+  "tool": "semgrep",
+  "rule": "javascript.lang.security.detect-child-process.detect-child-process",
+  "severity": "ERROR",
+  "file": ".github\\security-scan\\scan.mjs",
+  "line": 46,
+  "title": "Detected calls to child_process from a function argument `cmd`. This could lead to a command injection if the input is user controllable. Try to avoid calls to ",
+  "blocking": true
+ }
+]

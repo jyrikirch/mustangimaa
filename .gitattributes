@@ -1,0 +1,15 @@
+# Keep LF everywhere, also on Windows checkouts (GitHub's Windows runners set core.autocrlf=true), so the
+# acceptance-test lock hashes and the shell scripts stay byte-identical on every machine.
+* text=auto eol=lf
+*.ogg binary
+*.wav binary
+*.ttf binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.fbx binary
+*.bin binary
+# Downloaded models stay byte for byte as they came (their License.txt too)
+assets/models/**/*.gltf -text
+assets/models/**/License.txt -text

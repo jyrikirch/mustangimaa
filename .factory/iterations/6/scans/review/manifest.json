@@ -1,0 +1,189 @@
+{
+ "tool": "factory security-scan",
+ "schema": 1,
+ "config": "tools/security-scan/scanners.json",
+ "config_sha256": "4be08d7bc10a108ec2d22d59ed50aa33b2d2b71fbe4c81f825efb37309d743c1",
+ "repo": "mustangimaa",
+ "git_head": "a2bfc0495508ce121c4853370ebe17582b196258",
+ "source": {
+  "files": 2955,
+  "tree_sha256": "5cfc16fc66317703e055395309326e1868fdb6092afd731ca2b64ccbb5aa1fd9",
+  "excluded": [
+   ".factory"
+  ],
+  "links_skipped": []
+ },
+ "started": "2026-12-24T12:10:45Z",
+ "finished": "2026-12-24T12:12:28Z",
+ "complete": true,
+ "problems": [],
+ "scanners": {
+  "semgrep": {
+   "required": true,
+   "status": "ran",
+   "version": "1.189.0",
+   "pinned": "1.189.0",
+   "canary": "detected",
+   "command": [
+    "semgrep",
+    "scan",
+    "--metrics=off",
+    "--disable-version-check",
+    "--json",
+    "--time",
+    "--no-git-ignore",
+    "--exclude",
+    ".factory",
+    "--config",
+    "p/default",
+    "--config",
+    "p/owasp-top-ten",
+    "--config",
+    "p/secrets",
+    "--config",
+    "p/supply-chain",
+    "--config",
+    "p/javascript",
+    "--config",
+    "p/typescript",
+    "--config",
+    "p/nodejs",
+    "--config",
+    "p/nodejsscan",
+    "--config",
+    "p/java",
+    "--config",
+    "p/dockerfile",
+    "--config",
+    "p/github-actions",
+    "--exclude-rule",
+    "package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age",
+    "--exclude-rule",
+    "package_managers.renovate.renovate-missing-minimum-release-age.renovate-missing-minimum-release-age",
+    "."
+   ],
+   "exit_code": 0,
+   "coverage": {
+    "rules": 695,
+    "files": 1615,
+    "errors": 2
+   },
+   "output": "raw/semgrep.json",
+   "output_sha256": "2ec0f4fbd5bf6ebaca9d31833e380772b64adac8e51359a7464b146046ae3868",
+   "findings": 1,
+   "blocking": 1
+  },
+  "gitleaks": {
+   "required": true,
+   "status": "ran",
+   "version": "8.30.1",
+   "pinned": "8.30.1",
+   "canary": "detected",
+   "command": [
+    "gitleaks dir <scan-tree> --no-banner --redact --report-format json --exit-code 0",
+    "gitleaks git <repo> --no-banner --redact --report-format json --exit-code 0"
+   ],
+   "exit_code": 0,
+   "coverage": {
+    "files": 2955,
+    "commits": 10
+   },
+   "output": "raw/gitleaks.json",
+   "output_sha256": "7c352376df347c66832ef759f3bc2fa483a62eb549a96be55903cd49b46ee237",
+   "findings": 0,
+   "blocking": 0
+  },
+  "trivy": {
+   "required": true,
+   "status": "ran",
+   "version": "0.77.0",
+   "pinned": "0.77.0",
+   "canary": "detected",
+   "command": [
+    "trivy",
+    "fs",
+    "--quiet",
+    "--scanners",
+    "vuln,misconfig,secret",
+    "--format",
+    "json",
+    "<scan-tree>"
+   ],
+   "exit_code": 0,
+   "coverage": {
+    "targets": 0
+   },
+   "output": "raw/trivy.json",
+   "output_sha256": "5b6c6021b2fa33f839d671a87a0fe65fdfd7fe91d4b3da8d6489b7286dd8a91a",
+   "findings": 0,
+   "blocking": 0
+  },
+  "npm-audit": {
+   "required": "when package-lock.json exists",
+   "status": "not_applicable",
+   "version": null,
+   "pinned": "any",
+   "canary": "skipped",
+   "command": null,
+   "exit_code": null,
+   "coverage": null,
+   "reason": "no package-lock.json",
+   "findings": 0,
+   "blocking": 0
+  }
+ },
+ "excluded_rules": [
+  {
+   "id": "package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age",
+   "reason": "Demands 7 days; the factory policy is 3 days (SMB-DEP-8, human decision 2026-12-13). Replaced by the scan's own check release-age-npm, which enforces at least 3."
+  },
+  {
+   "id": "package_managers.renovate.renovate-missing-minimum-release-age.renovate-missing-minimum-release-age",
+   "reason": "Demands 7 days; the factory policy is 3 days (SMB-DEP-8, human decision 2026-12-13). Replaced by the scan's own check release-age-renovate, which enforces at least 3."
+  }
+ ],
+ "coverage_gaps": {
+  "code_files_semgrep_did_not_scan": 20,
+  "examples": [
+   ".github/security-scan/install-pinned-scanner.sh",
+   ".github/security-scan/scan.mjs",
+   ".github/security-scan/scanners.json",
+   ".github/workflows/ci.yml",
+   "tests/acceptance/static/content.test.mjs",
+   "tests/acceptance/static/graphics.test.mjs",
+   "tests/acceptance/static/lib.mjs",
+   "tests/acceptance/static/security.test.mjs",
+   "tests/acceptance/static/supply-chain.test.mjs",
+   "tools/art/make_icons.py",
+   "tools/art/prepare_models.py",
+   "tools/audio/make_sounds.py",
+   "tools/ci/godot-log-to-junit.mjs",
+   "tools/ci/install-godot.sh",
+   "tools/ci/run-godot-acceptance.sh",
+   "tools/fonts/make_cursive_font.py",
+   "tools/i18n/numbers_et.py",
+   "tools/release/check-no-appdata.sh",
+   "tools/release/sbom.mjs",
+   "tools/voice/make_voice.py"
+  ]
+ },
+ "suppressions": {
+  "semgrepignore": null,
+  "gitleaks_config": false,
+  "gitleaksignore": null,
+  "trivyignore": null,
+  "inline": {
+   "count": 4,
+   "files": [
+    ".github/security-scan/scan.mjs (3)",
+    "tools/voice/make_voice.py (1)"
+   ]
+  }
+ },
+ "findings": {
+  "total": 1,
+  "blocking": 1,
+  "file": "findings.json",
+  "sha256": "f18bbbee7e836f1458fb832080a7dc3553ffa64564f0908d28b8cde06c5478b2"
+ }
+}

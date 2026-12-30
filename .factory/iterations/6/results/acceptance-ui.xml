@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="158" failures="0">
+  <testsuite name="godot-acceptance" tests="158" failures="0">
+    <testcase classname="godot-acceptance" name="FR-001 / AC-1: with no profiles the game opens profile creation directly" time="0.2"></testcase>
+    <testcase classname="godot-acceptance" name="FR-001 / AC-2: start screen lists every profile with picture and name plus the New player button" time="0.039"></testcase>
+    <testcase classname="godot-acceptance" name="FR-001 / AC-3: choosing a profile resumes in the stall with Tuisk selected and the same bars" time="0.023"></testcase>
+    <testcase classname="godot-acceptance" name="FR-001 / AC-4: with 4 profiles there is no New player button and a spoken parent hint is shown" time="0.043"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-1: names of 1-20 letters, spaces or hyphens are accepted, others rejected kindly" time="0.01"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-2: a name that exists in another letter case is rejected with a message" time="0.016"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-3: boy or girl and at least 8 faces; the chosen picture shows on the start screen" time="0.02"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-4: five age groups, each with a picture" time="0.009"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-5: read-aloud defaults on for 3-6 and off for 7+" time="0.009"></testcase>
+    <testcase classname="godot-acceptance" name="FR-002 / AC-6: confirming creates the profile file and starts on the home farm" time="0.011"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-001: only name, picture, age group, progress and settings are stored; the name hint suggests a nickname" time="0.024"></testcase>
+    <testcase classname="godot-acceptance" name="FR-003 / AC-1: with CAPITAL letters every game text is upper case, including Õ Ä Ö Ü Š Ž" time="0.023"></testcase>
+    <testcase classname="godot-acceptance" name="FR-003 / AC-2: with small print letters texts keep normal case in the print font" time="0.018"></testcase>
+    <testcase classname="godot-acceptance" name="FR-003 / AC-3: with joined-up letters the handwriting font has every character of every game text" time="0.01"></testcase>
+    <testcase classname="godot-acceptance" name="FR-003 / AC-4: a parent's letter-case change applies at once and is saved in the profile" time="0.023"></testcase>
+    <testcase classname="godot-acceptance" name="FR-004 / AC-1: arrow keys, WASD and the gamepad are mapped to movement" time="0"></testcase>
+    <testcase classname="godot-acceptance" name="FR-004 / AC-2: ages 3-6 reach any place from the Where shall we go menu without steering" time="0.039"></testcase>
+    <testcase classname="godot-acceptance" name="FR-005 / AC-1: a new profile has a pony and a horse in their own stalls and is asked to name both" time="0.012"></testcase>
+    <testcase classname="godot-acceptance" name="FR-005 / AC-2: horse names follow the profile-name rules and show on the stall sign" time="0.01"></testcase>
+    <testcase classname="godot-acceptance" name="FR-005 / AC-3: at least 6 real coat colours with Estonian names and voice" time="0.009"></testcase>
+    <testcase classname="godot-acceptance" name="FR-005 / AC-4: horse name and colour are the same after quitting and resuming" time="0.024"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-1: five bars, each with its own picture so they are told apart without colour" time="0.011"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-2: from full bars no bar falls below 25 in 20 minutes without care" time="0.098"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-3: riding drains energy and cleanliness faster than standing in the stall" time="0.04"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-4: bars do not fall while the game is closed" time="0.024"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-5: a bar under 25 makes the horse signal within 5 s and its picture blink at most once a second" time="0.056"></testcase>
+    <testcase classname="godot-acceptance" name="FR-006 / AC-6: mood falls when another bar is under 25 and does not fall when all are over 50" time="0.087"></testcase>
+    <testcase classname="godot-acceptance" name="FR-007 / AC-1: brushing from 40 raises cleanliness by at least 20, never over 100, and the horse is content" time="0.02"></testcase>
+    <testcase classname="godot-acceptance" name="FR-007 / AC-2: combing mane and tail raises cleanliness and mood" time="0.012"></testcase>
+    <testcase classname="godot-acceptance" name="FR-007 / AC-3: cleaning all four hooves raises cleanliness" time="0.013"></testcase>
+    <testcase classname="godot-acceptance" name="FR-007 / AC-4: filling the water bucket raises thirst bar by at least 40" time="0.016"></testcase>
+    <testcase classname="godot-acceptance" name="FR-007 / AC-5: for ages 3-6 every stroke over the horse moves the care action forward" time="0.02"></testcase>
+    <testcase classname="godot-acceptance" name="FR-008 / AC-1: hay or oats raise the food bar by at least 30" time="0.026"></testcase>
+    <testcase classname="godot-acceptance" name="FR-008 / AC-2: each treat raises mood and the horse shows joy" time="0.068"></testcase>
+    <testcase classname="godot-acceptance" name="FR-008 / AC-3: a fourth treat within 10 minutes gives a tummy ache, a kind message and no riding" time="0.057"></testcase>
+    <testcase classname="godot-acceptance" name="FR-008 / AC-4: after 3 minutes the horse is well again and no bar is lowered for good" time="0.089"></testcase>
+    <testcase classname="godot-acceptance" name="FR-009 / AC-1: the gate shows (and with read-aloud speaks) a task from the profile's current stage" time="0.023"></testcase>
+    <testcase classname="godot-acceptance" name="FR-009 / AC-2: a right answer opens the gate with spoken praise and the horse may go on" time="0.015"></testcase>
+    <testcase classname="godot-acceptance" name="FR-009 / AC-3: the task has no time limit" time="0.293"></testcase>
+    <testcase classname="godot-acceptance" name="FR-009 / AC-4: ages 3-6 pick from three pictures; ages 7+ type the number or pick from four" time="0.082"></testcase>
+    <testcase classname="godot-acceptance" name="FR-010 / AC-1: 1000 tasks per stage stay inside the stage and have exactly one right choice" time="1.738"></testcase>
+    <testcase classname="godot-acceptance" name="FR-010 / AC-2: two tasks in a row are never exactly the same" time="0.495"></testcase>
+    <testcase classname="godot-acceptance" name="FR-010 / AC-3: tasks for ages 3-6 show as many pictures as the numbers and can be solved without reading" time="0.412"></testcase>
+    <testcase classname="godot-acceptance" name="FR-010 / AC-4: a new profile's first task is from stage 1 of its age group" time="0.078"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-1: after 2 hours on a stage with at least half right, the next task is from the next stage" time="0.571"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-2: 9 of the last 10 right (10+ solved) moves up at once, whatever the time" time="0.049"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-3: under half right at 2 hours: no move up and a picture hint until half are right again" time="0.566"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-4: on the last stage the stage stays and tasks mix all stages of the group" time="0.308"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-5: the stage never goes down by itself" time="0.897"></testcase>
+    <testcase classname="godot-acceptance" name="FR-011 / AC-6: stage, time on stage and the last 10 results are saved" time="0.075"></testcase>
+    <testcase classname="godot-acceptance" name="FR-012 / AC-1: a first wrong answer takes nothing away, is not called wrong, gives a kind hint and a retry" time="0.013"></testcase>
+    <testcase classname="godot-acceptance" name="FR-012 / AC-2: after the third wrong answer the solution is shown step by step and the shown answer opens the gate" time="0.026"></testcase>
+    <testcase classname="godot-acceptance" name="FR-013 / AC-1: the rider wears a helmet; the first time a voice explains why" time="0.019"></testcase>
+    <testcase classname="godot-acceptance" name="FR-013 / AC-2: ages 7+ speed up one gait, slow down, stop and turn with the arrows and the reins move" time="0.031"></testcase>
+    <testcase classname="godot-acceptance" name="FR-013 / AC-3: ages 3-6 the horse goes along the course by itself and never leaves it" time="0.036"></testcase>
+    <testcase classname="godot-acceptance" name="FR-013 / AC-4: a horse with tummy ache or energy under 10 does not let the rider on and the game says why" time="0.038"></testcase>
+    <testcase classname="godot-acceptance" name="FR-013 / AC-5: the pony rides and jumps like the horse" time="0.064"></testcase>
+    <testcase classname="godot-acceptance" name="FR-014 / AC-1: a jump inside the window is clean (windows 0.60/0.60/0.35/0.25/0.18 s)" time="0.225"></testcase>
+    <testcase classname="godot-acceptance" name="FR-014 / AC-2: a jump before or after the window knocks the rail down, one fault, nobody falls" time="0.288"></testcase>
+    <testcase classname="godot-acceptance" name="FR-014 / AC-3: no jump: the horse stops, one fault, the game says Vajuta hüpet and the horse tries again" time="0.036"></testcase>
+    <testcase classname="godot-acceptance" name="FR-014 / AC-4: the obstacle glows in the window for ages 3-9 and never for 10+" time="0.119"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-1: crossing the finish shows time with one decimal, faults, stars and spoken praise" time="0.028"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-2: time star at or under the target time for 7+, always for 3-6" time="0.007"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-3: clean star only with no faults" time="0.033"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-4: mood star when mood is at least 50 at the finish" time="0.04"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-5: a better result (more stars, then faster) is saved as the horse's best on that course" time="0.075"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015 / AC-6: ending a ride from the Esc menu gives no result and no penalty" time="0.016"></testcase>
+    <testcase classname="godot-acceptance" name="FR-015: two courses: Ponirada 4 low bars 30-40 cm, Niidurada 6 obstacles 50-60 cm with one turn" time="0.008"></testcase>
+    <testcase classname="godot-acceptance" name="FR-016 / AC-1: three stars on Ponirada opens Niidurada with a spoken message" time="0.037"></testcase>
+    <testcase classname="godot-acceptance" name="FR-016 / AC-2: Niidurada opens after 5 finished Ponirada rides even without three stars" time="0.102"></testcase>
+    <testcase classname="godot-acceptance" name="FR-017 / AC-1: the first finished ride on a course gives its rosette" time="0.052"></testcase>
+    <testcase classname="godot-acceptance" name="FR-017 / AC-2: 1, 2 or 3 stars give the bronze, silver or gold medal of the course once" time="0.075"></testcase>
+    <testcase classname="godot-acceptance" name="FR-017 / AC-3: gold on both courses gives the cup" time="0.072"></testcase>
+    <testcase classname="godot-acceptance" name="FR-017 / AC-4: awards are in the trophy cabinet with the course name, read aloud" time="0.031"></testcase>
+    <testcase classname="godot-acceptance" name="FR-018 / AC-1: care, right answers, clean jumps and finished rides get spoken praise, at least 5 different lines" time="0.107"></testcase>
+    <testcase classname="godot-acceptance" name="FR-018 / AC-2: mistakes are never called wrong and there is no game over" time="0.038"></testcase>
+    <testcase classname="godot-acceptance" name="FR-018 / AC-3: first-time voice explanations for care, gate and riding, at most 15 s, skippable, only once" time="0.013"></testcase>
+    <testcase classname="godot-acceptance" name="FR-019 / AC-1: with read-aloud on new texts are spoken automatically; with it off they are not" time="0.025"></testcase>
+    <testcase classname="godot-acceptance" name="FR-019 / AC-3: the speaker button reads a text aloud even with read-aloud off" time="0.011"></testcase>
+    <testcase classname="godot-acceptance" name="FR-019 / AC-4: every spoken part of generated tasks has an Estonian voice file" time="1.462"></testcase>
+    <testcase classname="godot-acceptance" name="FR-019 / AC-5: a new text interrupts the one being read, voices never overlap" time="0.079"></testcase>
+    <testcase classname="godot-acceptance" name="FR-020 / AC-4: music, sound and voice volume 0-100 apply at once and are saved" time="0.043"></testcase>
+    <testcase classname="godot-acceptance" name="FR-021 / AC-1: care, a solved task, a finished ride, a horse name and a settings change are on disk within 2 s" time="0.187"></testcase>
+    <testcase classname="godot-acceptance" name="FR-021 / AC-2: closing the window saves the profile first" time="0.037"></testcase>
+    <testcase classname="godot-acceptance" name="FR-021 / AC-3: an interrupted save leaves a whole old or new profile; the old one is kept as backup" time="0.049"></testcase>
+    <testcase classname="godot-acceptance" name="FR-021 / AC-4: everything saved is the same after loading" time="0.046"></testcase>
+    <testcase classname="godot-acceptance" name="FR-022 / AC-1: each profile is its own file in the save folder next to the exe" time="0.019"></testcase>
+    <testcase classname="godot-acceptance" name="FR-022 / AC-2: when the exe folder is read-only saves go to Documents/Mustangimaa/save without errors" time="0.066"></testcase>
+    <testcase classname="godot-acceptance" name="FR-022 / AC-3: parent settings show the full save folder path" time="0.011"></testcase>
+    <testcase classname="godot-acceptance" name="FR-023 / AC-1: a copied game folder shows all profiles with the same progress" time="0.042"></testcase>
+    <testcase classname="godot-acceptance" name="FR-023 / AC-2: a profile file from another PC appears next to the existing ones" time="0.027"></testcase>
+    <testcase classname="godot-acceptance" name="FR-023 / AC-3: with more than 4 files the 4 last played show and no file is changed" time="0.067"></testcase>
+    <testcase classname="godot-acceptance" name="FR-024 / AC-1: a corrupt profile file does not crash the game and the backup is used" time="0.041"></testcase>
+    <testcase classname="godot-acceptance" name="FR-024 / AC-2: with the backup also broken the profile shows a message, the file becomes .rikutud and others work" time="0.049"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-003: unknown fields are ignored; out-of-range values, oversize, non-UTF-8 and non-object files are rejected" time="0.177"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-003: Godot resources, scenes, scripts and packs in the save folder are never loaded" time="0.046"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-006: deleting removes the backup too; .rikutud files are kept until a parent removes them" time="0.061"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-006: with a writable game folder nothing is written outside it" time="0.024"></testcase>
+    <testcase classname="godot-acceptance" name="FR-025 / AC-1: the gear opens a multiplication a × b with a, b in 6-9, typed in, never read aloud" time="0.01"></testcase>
+    <testcase classname="godot-acceptance" name="FR-025 / AC-2: the right answer opens settings; a wrong one returns to where the player was and the next gate has a new task" time="0.012"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-1: changing the age group saves it and restarts math at stage 1; horses, awards and courses stay" time="0.079"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-2: letter case and read-aloud changes apply at once and are saved in the profile" time="0.022"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-3: graphics quality and full screen apply without restart and are saved for the computer" time="0.027"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-4: deleting a profile needs a second confirmation and removes its file and backup" time="0.03"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-5: on first start the graphics quality is medium" time="0.009"></testcase>
+    <testcase classname="godot-acceptance" name="FR-027 / AC-1: reminder options off, 15, 30, 45, 60 minutes; off by default" time="0.295"></testcase>
+    <testcase classname="godot-acceptance" name="FR-027 / AC-2: after 30 minutes the horse says it wants to rest, the game saves, offers End game, going on needs the parent gate" time="0.235"></testcase>
+    <testcase classname="godot-acceptance" name="FR-028 / AC-1: math progress shows age group, stage and its name, tasks solved, last-20 percent and play time per profile" time="0.09"></testcase>
+    <testcase classname="godot-acceptance" name="FR-029 / AC-1: Esc or the gamepad menu pauses (bars and play time stop) with Continue, Switch player and Exit, each with a picture" time="0.041"></testcase>
+    <testcase classname="godot-acceptance" name="FR-029 / AC-2: Switch player and Exit save the profile and open the start screen or close the game" time="0.039"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-005: settings and profile deletion are only reachable through the parent gate" time="0.014"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-1: pony and horse are skinned models with head, mane, tail and four hoofed legs in every place, no plain shapes" time="2.282"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-2: walk, trot and canter each move all four legs in their own way, trot steps faster than walk" time="0.988"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-2: when the horse stops its legs stop and it breathes in the standing animation" time="0.214"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-2: a horse led by hand walks with all four legs and stands when it arrives" time="0.202"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-3: in trot the diagonal legs lift together and the other pair half a stride later" time="0.001"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-4: gaits blend into each other within 0.1-0.5 s without a jerk" time="0.236"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-5: six clearly different coats on the model, black mane and tail for bay and dun, the same tone on the button" time="0.129"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-6: the pony is 70-80 % of the horse's height and has the same gaits" time="0.888"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-7: a feeding horse eats with its head on the ground" time="0.186"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-7: a groomed horse lowers its head calmly" time="0.083"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-7: a thirsty horse turns its head towards the water" time="0.121"></testcase>
+    <testcase classname="godot-acceptance" name="FR-030 / AC-7: a horse with tummy ache lies calmly on folded legs and gets up when well" time="0.247"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-1: the walking character is a 1.3-1.5 m skinned human that walks, stands and looks where it goes" time="0.341"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-2: the rider sits in the saddle (gap up to 5 cm) with a leg on each side at every speed and in the jump" time="2.974"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-3: the helmet is on the rider's head and moves with it at every speed and in the jump" time="0.219"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-4: saddle and cloth move with the back, the reins reach from both hands to the horse's mouth" time="0.494"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-4 and FR-013 / AC-2: turning moves the hands and the reins" time="0.216"></testcase>
+    <testcase classname="godot-acceptance" name="FR-031 / AC-5: skin and hair of the character and the rider are those of the chosen face" time="0.315"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-1: stable, two stalls, water, fences, gates, trees, bushes, rocks and course marks are models, nothing is a plain shape" time="0.303"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-2: grass and sand are textured ground, with grass tufts and flowers on the grass" time="0.459"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-3: birch, another broadleaf and conifer trees are near every place" time="0.14"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-4: a sky with a cloud picture, one sun, and shadows of horse, rider, character, buildings and obstacles" time="0.121"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-5: visible buildings, fences and tree trunks stop the character" time="0.982"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-5: there are no invisible obstacles on open ground" time="0.827"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-5: every Where shall we go path and both courses are clear" time="1.449"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-6: feet and hooves touch the ground within 5 cm everywhere" time="2.265"></testcase>
+    <testcase classname="godot-acceptance" name="FR-032 / AC-7: the camera is never inside a model or under the ground, on foot and on both courses" time="1.425"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-1: every obstacle has wooden posts and a red-and-white rail at the height of the course (±2 cm)" time="0.109"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-2: a clean jump lifts every hoof over the rail, wherever in the window it is pressed" time="2.55"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-2: the small players' slow horse also clears the high meadow obstacles" time="2.097"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-3: a jump outside the window knocks the rail down within a second, nobody falls, the next ride has all rails up" time="0.661"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-4: without a jump the horse stops visibly in front of the obstacle" time="0.672"></testcase>
+    <testcase classname="godot-acceptance" name="FR-033 / AC-5: the obstacle glows in the window for ages 3-9 only" time="0.904"></testcase>
+    <testcase classname="godot-acceptance" name="FR-026 / AC-3 and FR-034 / AC-1: quality changes at once; models, animations, ground, sky and horse and rider shadows stay the same" time="0.997"></testcase>
+    <testcase classname="godot-acceptance" name="FR-034 / AC-2 and AC-3: each level is sharper; shadows, smoothing and grass never drop; high is full size and smoothed, low has at most half the grass" time="1.167"></testcase>
+    <testcase classname="godot-acceptance" name="FR-034 / AC-4: menus and texts are drawn at full screen resolution on every level" time="0.705"></testcase>
+    <testcase classname="godot-acceptance" name="FR-034 / AC-5: the same ride gives the same time, faults and stars on every level" time="0.879"></testcase>
+    <testcase classname="godot-acceptance" name="FR-035 / AC-1: the farm panel takes at most a quarter of the width and shows all bars and buttons without scrolling, in every letter case" time="2.069"></testcase>
+    <testcase classname="godot-acceptance" name="FR-035 / AC-2: the panel covers neither the character nor the ridden or groomed horse" time="0.344"></testcase>
+    <testcase classname="godot-acceptance" name="FR-035 / AC-4: text over the 3D view has an outline or background with contrast 4.5:1" time="0.057"></testcase>
+    <testcase classname="godot-acceptance" name="FR-035 / AC-3: the button Alustame! is fully visible without scrolling when creating a player" time="0.086"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-008: one command runs the benchmark through all five views on every quality level and writes the numbers" time="0.018"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-008 / NFR-006: the benchmark and the picture command change no saves or settings and write no player names" time="0.004"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-015: one command makes the fixed set of 13 pictures and a video of up to a minute" time="0.001"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-003: every menu works with keyboard only and with gamepad only (ui actions mapped)" time="0"></testcase>
+    <testcase classname="godot-acceptance" name="NFR-014: bad input never crashes the game, shows no technical error and keeps the saved progress" time="0.028"></testcase>
+    <testcase classname="godot-acceptance" name="SEC-004: logs stay in the game folder, never hold profile names, at most 1 MB each, oldest removed" time="0.601"></testcase>
+  </testsuite>
+</testsuites>
