@@ -2,7 +2,7 @@
   "project": "mustangimaa",
   "stage": "release",
   "iteration": 15,
-  "status": "approved",
+  "status": "released",
   "web": false,
   "created": "2026-12-20T06:02:58Z",
   "history": [
@@ -693,6 +693,12 @@
       "iteration": 15,
       "result": "Pull request 10 merged (f8b1938); the yes to release goes in as a separate pull request",
       "ts": "2026-12-30T05:57:11.925Z"
+    },
+    {
+      "stage": "release",
+      "iteration": 15,
+      "result": "RELEASED: Mustangimaa 0.1.23 (v0.1.23), downloaded and checked",
+      "ts": "2026-12-30T06:12:59.484Z"
     }
   ]
 }
